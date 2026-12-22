@@ -1,0 +1,973 @@
+/* Lemon Lane. Paper, birch, and one ochre lemon. Big taps, pictures, no score chase. */
+
+.ll.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding:
+    calc(env(safe-area-inset-top) + 10px)
+    calc(env(safe-area-inset-right) + 14px)
+    calc(env(safe-area-inset-bottom) + 10px)
+    calc(env(safe-area-inset-left) + 14px);
+  color: var(--walnut);
+  background:
+    radial-gradient(ellipse 80% 40% at 50% 100%, rgba(157, 176, 143, 0.35), transparent 70%),
+    var(--paper);
+  overflow: hidden;
+  touch-action: none;
+}
+
+.ll.screen::after {
+  box-shadow: inset 0 0 80px rgba(94, 70, 50, 0.08);
+}
+
+.ll button:focus-visible {
+  outline: 4px solid var(--walnut);
+  outline-offset: 3px;
+}
+
+.ll-bar {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  min-height: 84px;
+}
+
+.ll .home-btn,
+.ll-icon,
+.ll-ing,
+.ll-price,
+.ll-buy,
+.ll-next,
+.ll-play {
+  color: var(--walnut);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 42%),
+    var(--birch);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 6px 0 var(--birch-shade);
+  border-radius: 24px;
+}
+
+.ll .home-btn,
+.ll-icon {
+  position: relative;
+  top: auto;
+  left: auto;
+  width: 84px;
+  height: 84px;
+  min-width: 84px;
+  min-height: 84px;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+
+.ll .home-btn svg,
+.ll-icon svg {
+  width: 46px;
+  height: 46px;
+}
+
+.ll .home-btn:active,
+.ll-icon:active,
+.ll-ing:active,
+.ll-price:active,
+.ll-buy:active,
+.ll-next:active,
+.ll-play:active,
+.ll-customer:active,
+.ll-pitcher:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 var(--birch-shade);
+}
+
+.ll-pitcher:active {
+  transform: translateX(-50%) translateY(3px);
+}
+
+.ll-pitcher.is-tip,
+.ll-pitcher.is-tip:active {
+  transform: translateX(-50%);
+}
+
+.ll-pitcher svg {
+  transform-origin: 76% 70%;
+  transition: transform 0.28s ease;
+}
+
+.ll-pitcher.is-tip svg {
+  transform: rotate(-28deg);
+}
+
+.ll-customer:active {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+
+.ll-price.is-on:active {
+  box-shadow: 0 2px 0 var(--walnut), inset 0 0 0 4px var(--ochre);
+}
+
+.ll-jar {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ll-jar-body {
+  position: relative;
+  flex: none;
+  width: 58px;
+  height: 80px;
+}
+
+.ll-jar-lid {
+  position: absolute;
+  z-index: 2;
+  left: -5px;
+  right: -5px;
+  top: 0;
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(var(--birch), var(--oak));
+  box-shadow: 0 2px 0 rgba(94, 70, 50, 0.28);
+}
+
+.ll-jar-glass {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 7px;
+  bottom: 0;
+  overflow: hidden;
+  border: 2.5px solid var(--walnut);
+  border-radius: 6px 6px 16px 16px;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.7), transparent 28%, rgba(147, 170, 183, 0.28)),
+    rgba(245, 239, 228, 0.55);
+  box-shadow: inset 0 -8px 0 rgba(94, 70, 50, 0.08);
+}
+
+.ll-jar-glass.is-live .ll-jar-coins {
+  visibility: hidden;
+}
+
+.ll-jar-coins {
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  bottom: 5px;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 1px;
+}
+
+.ll-disc {
+  width: 84%;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.72), var(--ochre) 58%, var(--ochre-shade));
+  box-shadow: 0 1px 0 rgba(94, 70, 50, 0.28);
+}
+
+.ll-jar-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.ll-jar-count {
+  font-size: clamp(28px, 3.2vw, 40px);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.ll-pips {
+  position: absolute;
+  z-index: 4;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.ll-pips i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 2px var(--walnut);
+}
+
+.ll-pips i.is-on {
+  background: var(--ochre);
+  box-shadow: inset 0 0 0 2px var(--walnut), inset 0 3px 0 rgba(255, 255, 255, 0.35);
+}
+
+.ll-weather {
+  width: 72px;
+  height: 72px;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+
+.ll-weather svg {
+  width: 64px;
+  height: 64px;
+}
+
+.ll-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ll-line {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.ll-gate {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+}
+
+.ll-play {
+  position: relative;
+  width: min(760px, 100%);
+  height: min(540px, 100%);
+  min-width: 220px;
+  min-height: 220px;
+  display: block;
+  overflow: hidden;
+  padding: 0;
+  border-radius: 32px;
+}
+
+.ll-play > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ll-gate-audrey {
+  position: absolute;
+  z-index: 1;
+  left: 6%;
+  bottom: 4%;
+  width: min(168px, 24%);
+  display: block;
+  filter: drop-shadow(0 8px 0 rgba(94, 70, 50, 0.08));
+}
+
+.ll-gate-audrey svg {
+  width: 100%;
+  height: auto;
+}
+
+.ll-stand {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.ll-scene {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-radius: 28px;
+  overflow: hidden;
+  background: var(--sage);
+  box-shadow:
+    inset 0 0 0 3px rgba(94, 70, 50, 0.16),
+    0 8px 0 rgba(201, 167, 124, 0.55);
+}
+
+.ll-scene > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ll-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.ll-recipe {
+  position: absolute;
+  z-index: 4;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 4px;
+  align-items: flex-end;
+  max-width: calc(100% - 24px);
+  padding: 6px 8px;
+  border-radius: 18px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.4), transparent 40%),
+    var(--paper);
+  box-shadow: 0 4px 0 var(--birch-shade);
+  pointer-events: none;
+}
+
+.ll-slot {
+  width: clamp(44px, 5.6vw, 58px);
+  height: clamp(44px, 5.6vw, 58px);
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: rgba(230, 213, 184, 0.45);
+  box-shadow: inset 0 0 0 2px rgba(94, 70, 50, 0.12);
+}
+
+.ll-slot svg {
+  width: 100%;
+  height: 100%;
+}
+
+.ll-slot.is-cup {
+  background: transparent;
+  box-shadow: none;
+  margin-right: 4px;
+}
+
+.ll-slot.is-in {
+  background: rgba(157, 176, 143, 0.55);
+  box-shadow: inset 0 0 0 2px var(--walnut);
+}
+
+.ll-customer {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  bottom: 0;
+  width: min(180px, 28%);
+  height: 68%;
+  max-height: 280px;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  place-items: end center;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 28px;
+}
+
+.ll-customer svg {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 10px 0 rgba(94, 70, 50, 0.05));
+}
+
+.ll-customer.is-ready {
+  background: transparent;
+}
+
+.ll-customer.is-ready svg {
+  filter: drop-shadow(0 0 0.4px var(--sage)) drop-shadow(0 10px 0 rgba(94, 70, 50, 0.05));
+}
+
+.ll-serve-cup {
+  position: absolute;
+  z-index: 4;
+  left: max(22%, calc(50% - 220px));
+  bottom: 8%;
+  width: 100px;
+  height: 116px;
+  pointer-events: none;
+}
+
+.ll-serve-cup svg {
+  width: 100%;
+  height: 100%;
+}
+
+.ll-crew {
+  position: absolute;
+  z-index: 2;
+  right: 1%;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 0;
+  pointer-events: none;
+}
+
+.ll-audrey,
+.ll-mia {
+  display: block;
+}
+
+.ll-audrey svg {
+  width: min(188px, 24vw);
+  height: auto;
+}
+
+.ll-mia svg {
+  width: min(160px, 20vw);
+  height: auto;
+}
+
+.ll-pitcher {
+  position: absolute;
+  z-index: 4;
+  left: min(70%, calc(50% + 40px));
+  bottom: 7%;
+  width: 156px;
+  height: 176px;
+  min-width: 0;
+  min-height: 0;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 28px;
+  transition: transform 0.28s ease;
+}
+
+.ll-pitcher svg {
+  width: 156px;
+  height: auto;
+}
+
+.ll-pitcher.is-ready {
+  background: transparent;
+  box-shadow: 0 0 0 4px var(--sage);
+  border-radius: 36px;
+}
+
+.ll-tag {
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  transform: translateX(-50%);
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 18px;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--walnut);
+  background: var(--paper);
+  box-shadow: 0 3px 0 var(--birch-shade);
+  pointer-events: none;
+}
+
+.ll-tag.is-serve {
+  font-size: 22px;
+  padding: 6px 18px;
+  background: var(--sage);
+  box-shadow: 0 4px 0 var(--walnut);
+}
+
+.ll-tray,
+.ll-prices {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  gap: 10px;
+  flex: none;
+}
+
+.ll-ing,
+.ll-price {
+  position: relative;
+  flex: 1 1 84px;
+  max-width: 148px;
+  height: 108px;
+  min-width: 84px;
+  min-height: 84px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 6px 4px 4px;
+  overflow: hidden;
+}
+
+.ll-ing-art {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+}
+
+.ll-ing-art svg {
+  width: 54px;
+  height: 54px;
+  display: block;
+}
+
+.ll-ing-name,
+.ll-price-name {
+  font-size: 16px;
+  line-height: 1.1;
+  pointer-events: none;
+}
+
+.ll-need {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 6px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--paper);
+  background: var(--clay);
+  box-shadow: 0 0 0 3px var(--birch);
+  pointer-events: none;
+}
+
+.ll-need.is-done {
+  background: var(--sage);
+  color: var(--walnut);
+}
+
+.ll-need svg {
+  width: 20px;
+  height: 20px;
+}
+
+.ll-ing.is-done {
+  background: var(--paper);
+}
+
+.ll-ing.is-done .ll-ing-art {
+  opacity: 0.6;
+}
+
+.ll-group-name {
+  align-self: center;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--walnut);
+}
+
+.ll-coins {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  max-width: 100px;
+  min-height: 28px;
+}
+
+.ll-coin {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  display: block;
+}
+
+.ll-coin svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+.ll-price.is-on {
+  background: var(--paper);
+  box-shadow: 0 6px 0 var(--walnut), inset 0 0 0 4px var(--ochre);
+}
+
+.ll-market {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  gap: 12px;
+  overflow: auto;
+}
+
+.ll-buy {
+  width: min(210px, 46%);
+  min-width: 140px;
+  min-height: 168px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px;
+  border-radius: 28px;
+}
+
+.ll-buy-art {
+  width: 84px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+}
+
+.ll-buy-art svg {
+  width: 72px;
+  height: 72px;
+}
+
+.ll-buy-name {
+  font-size: 22px;
+  line-height: 1.1;
+}
+
+.ll-buy.is-can {
+  background: var(--paper);
+  box-shadow: 0 6px 0 var(--walnut), inset 0 0 0 4px var(--ochre);
+}
+
+.ll-buy.is-wait {
+  opacity: 0.72;
+}
+
+.ll-cost-pips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  max-width: 176px;
+}
+
+.ll-coin-pip {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 2px rgba(94, 70, 50, 0.4);
+}
+
+.ll-coin-pip.is-have {
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.7), var(--ochre));
+  box-shadow: inset 0 0 0 1px rgba(94, 70, 50, 0.4);
+}
+
+.ll-cost {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 26px;
+  line-height: 1;
+}
+
+.ll-cost svg {
+  width: 28px;
+  height: 28px;
+}
+
+.ll-buy.is-owned {
+  background: var(--sage);
+}
+
+.ll-shelf-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.ll-shelf,
+.ll-new {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.ll-pin {
+  width: 128px;
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: var(--walnut);
+  font-size: 18px;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.ll-pin svg {
+  width: 96px;
+  height: 96px;
+}
+
+.ll-pin:not(.is-on) {
+  opacity: 0.55;
+}
+
+.ll-credit {
+  margin: 0;
+  max-width: 420px;
+  font-size: 14px;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--walnut);
+}
+
+.ll[data-view="dusk"] {
+  background:
+    radial-gradient(circle at 78% 18%, rgba(212, 168, 87, 0.55) 0 28px, transparent 30px),
+    var(--sky);
+}
+
+.ll-dusk {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+}
+
+.ll-dusk-card {
+  width: min(560px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 16px 20px;
+  border-radius: 32px;
+  background: var(--paper);
+  box-shadow: 0 8px 0 var(--birch-shade);
+}
+
+.ll-dusk-card .ll-jar {
+  flex: none;
+  justify-content: center;
+}
+
+.ll-dusk-card .ll-jar-count,
+.ll-earned-count {
+  font-size: 40px;
+}
+
+.ll-earned {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  margin: 0;
+}
+
+.ll-earned .ll-coin {
+  width: 26px;
+  height: 26px;
+}
+
+.ll-earned .ll-coin svg {
+  width: 26px;
+  height: 26px;
+}
+
+.ll-next {
+  min-width: 120px;
+  min-height: 120px;
+  padding: 8px 28px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 24px;
+}
+
+.ll-next svg {
+  width: 72px;
+  height: 72px;
+}
+
+.ll-ghost,
+.ll-fly-coin {
+  position: fixed;
+  z-index: 12;
+  width: 64px;
+  height: 64px;
+  margin-left: -32px;
+  margin-top: -32px;
+  pointer-events: none;
+}
+
+.ll-fly-coin {
+  z-index: 20;
+  width: 32px;
+  height: 32px;
+  margin-left: -16px;
+  margin-top: -16px;
+}
+
+.ll-ghost svg,
+.ll-fly-coin svg {
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes ll-nod {
+  50% { transform: translateY(6px); }
+}
+
+@keyframes ll-settle {
+  50% { transform: translateY(3px); }
+}
+
+.ll-customer.is-patient {
+  animation: ll-nod 0.45s ease;
+}
+
+.ll-ing.is-soft,
+.ll-buy.is-soft {
+  animation: ll-settle 0.35s ease;
+}
+
+@media (orientation: landscape) {
+  .ll-stand {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr) 118px;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .ll-tray {
+    grid-column: 1;
+    grid-row: 1;
+    flex-direction: column;
+    width: 112px;
+  }
+
+  .ll-scene {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .ll-prices {
+    grid-column: 3;
+    grid-row: 1;
+    flex-direction: column;
+    width: 118px;
+  }
+
+  .ll-ing,
+  .ll-price {
+    width: 108px;
+    max-width: 118px;
+    height: auto;
+    flex: 1 1 64px;
+    min-height: 0;
+    max-height: 140px;
+  }
+
+  .ll-coins {
+    max-width: 92px;
+  }
+
+  .ll-group-name {
+    flex: none;
+  }
+
+  .ll-market {
+    flex-wrap: nowrap;
+    align-items: center;
+    align-content: center;
+    overflow: auto;
+  }
+
+  .ll-buy {
+    width: auto;
+    flex: 1 1 140px;
+    align-self: center;
+    max-width: 220px;
+    min-height: 240px;
+    height: auto;
+  }
+
+  .ll-customer {
+    width: min(160px, 24%);
+    height: 64%;
+    max-height: 240px;
+  }
+
+  .ll-audrey svg {
+    width: 150px;
+  }
+
+  .ll-mia svg {
+    width: 132px;
+  }
+
+  .ll-pitcher {
+    left: min(68%, calc(50% + 36px));
+    width: 148px;
+    height: 168px;
+    bottom: 8%;
+  }
+
+  .ll-pitcher svg {
+    width: 140px;
+  }
+
+  .ll-serve-cup {
+    left: max(18%, calc(50% - 200px));
+    width: 96px;
+    height: 112px;
+    bottom: 9%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ll-customer.is-patient,
+  .ll-ing.is-soft,
+  .ll-buy.is-soft,
+  .ll-pitcher.is-tip,
+  .ll-pitcher.is-tip svg {
+    animation: none;
+    transition: none;
+  }
+}
