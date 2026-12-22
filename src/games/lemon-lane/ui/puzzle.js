@@ -13,6 +13,7 @@ import { jugView } from './jug.js';
 import { boardView } from './board.js';
 import { roofView } from './roof.js';
 import { ledgerView } from './ledger.js';
+import { counterGifts } from './gifts.js';
 
 const KINDS = { coin: counterView, mix: jugView, tally: boardView, sky: roofView, ledger: ledgerView };
 const PRIMARY = {
@@ -208,6 +209,7 @@ export function puzzleView(app, scene, props) {
   }
 
   const view = KINDS[puzzle.kind](shell, props);
+  if (['coin', 'mix', 'ledger'].includes(puzzle.kind)) counterGifts(shell, app.o === 'l' ? { x: 124, y: 694 } : { x: 120, y: 862 });
 
   // ---- entry lines ----------------------------------------------------------------------------
   if (props.intro) {

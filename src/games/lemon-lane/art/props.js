@@ -241,3 +241,9 @@ export function card(title, rows) {
   });
   return `<g class="card">${s}</g>`;
 }
+
+/** A glass jar with a lid and coins in it; `heavy` shows it full. Origin at the base centre, about 100 wide. */
+export function jar(heavy = true) {
+  const spots = heavy ? [[-24, -22, 2], [10, -16, 1], [28, -34, 5], [-6, -40, 2], [-30, -58, 1], [14, -56, 2], [-16, -74, 5], [20, -78, 1]] : [[-24, -22, 2], [10, -16, 1]];
+  return `<g class="jar"><ellipse cx="4" cy="4" rx="58" ry="9" fill="${P.shadow}" opacity="0.32" style="mix-blend-mode:multiply"/>${path('M-46 -108H46V-6Q46 0 40 0H-40Q-46 0 -46 -6Z', '#DFF4F6', { opacity: 0.85 })}${path('M-46 -108H46V-6Q46 0 40 0H-40Q-46 0 -46 -6Z', 'none', { stroke: '#7FA8C8', 'stroke-width': 4 })}${path(slab(-52, -124, 104, 18, 41, 6), '#B8884A')}${spots.map(([x, y, v]) => `<g transform="translate(${x} ${y}) scale(.5)">${coin(v, { shade: false })}</g>`).join('')}${path('M-36 -100L-32 -20', 'none', { stroke: '#FFFFFF', 'stroke-width': 5, opacity: 0.6, 'stroke-linecap': 'round' })}</g>`;
+}

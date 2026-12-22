@@ -217,6 +217,11 @@ ${sealed ? `<g transform="translate(${tw - 30} ${rowH / 2 - 3})"><circle r="20" 
       g.innerHTML = `<rect x="${-hit / 2}" y="${-hit / 2}" width="${hit}" height="${hit}" fill="transparent" pointer-events="all"/>${PR.coin(c, { shade: false })}`;
       bindPress(g, (e) => {
         if (!shell.active()) return;
+        if (drag.selected) {
+          const sel = drag.selected;
+          if (mend(sel.data.value, 1)) drag.select(null);
+          return;
+        }
         const at = nearestIndex(dishG, e);
         mend(shell.state().coins[selected][at] ?? c, -1);
       });

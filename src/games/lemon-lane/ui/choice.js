@@ -17,7 +17,7 @@ const PICS = {
   give: `<g transform="translate(100 96)"><g transform="translate(-16 -30) rotate(-52)">${PR.ewer(1)}</g><path d="M-34 -2Q-30 22 -26 54" stroke="#8FD3F2" stroke-width="7" fill="none" stroke-linecap="round"/><g transform="translate(-22 76) scale(1.2)">${PR.tumbler()}</g></g>`,
   wait: `<g transform="translate(100 90)"><path d="M-44 36Q-52 -6 -40 -34Q-34 -46 -26 -34V-4M-26 -42Q-24 -62 -14 -52V-8M-14 -56Q-8 -72 2 -60V-6M2 -52Q10 -66 18 -52V-2M18 -30Q26 -42 32 -30L28 16Q22 48 -4 54Q-34 54 -44 36Z" fill="${P.skin}" stroke="${P.skinShade}" stroke-width="3" stroke-linejoin="round"/><path d="M-30 20Q-4 30 24 14" stroke="${P.skinShade}" stroke-width="3" fill="none" opacity="0.7"/></g>`,
   ran: `<g transform="translate(100 82) scale(.5) translate(-100 -180)">${person('audrey', 'run')}</g><path d="M10 164H48M18 150H44" stroke="${P.cobaltLight}" stroke-width="5" stroke-linecap="round" opacity="0.6"/>`,
-  jar: `<g transform="translate(100 150)"><ellipse cx="3" cy="4" rx="54" ry="8" fill="${P.shadow}" opacity="0.3"/>${'<path d="M-46 -108H46V-6Q46 0 40 0H-40Q-46 0 -46 -6Z" fill="#DFF4F6" opacity="0.85" stroke="#7FA8C8" stroke-width="4"/>'}${'<rect x="-52" y="-124" width="104" height="18" rx="6" fill="#B8884A"/>'}${[[-24, -22, 2], [10, -16, 1], [28, -34, 5], [-6, -40, 2], [-30, -58, 1], [14, -56, 2]].map(([x, y, v]) => `<g transform="translate(${x} ${y}) scale(.5)">${PR.coin(v, { shade: false })}</g>`).join('')}</g>`,
+  jar: `<g transform="translate(100 150)">${PR.jar(true)}</g>`,
   low: sign(1),
   fair: sign(2),
   high: sign(6),

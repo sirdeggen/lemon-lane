@@ -161,6 +161,17 @@ function scaleLab(app, scene, holder, lay) {
         const hit = Math.max(art.px(64) / (0.56 * K), 100);
         c.innerHTML = `<rect x="${-hit / 2}" y="${-hit / 2}" width="${hit}" height="${hit}" fill="transparent" pointer-events="all"/>${PR.coin(v, { shade: false })}`;
         bindPress(c, (e) => {
+          if (drag.selected) {
+            const sel = drag.selected;
+            const mine = who === 'left' ? st.left : st.right;
+            if (mine.length < 10) {
+              mine.push(sel.data.value);
+              app.sfx.coinTink(sel.data.value);
+              drag.select(null);
+              refresh();
+            }
+            return;
+          }
           const at = nearestIndex(g, e);
           list.splice(at < 0 ? i : at, 1);
           app.sfx.coinBack();

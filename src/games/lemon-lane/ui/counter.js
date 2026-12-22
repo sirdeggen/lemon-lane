@@ -225,6 +225,12 @@ export function counterView(shell, props) {
       g.innerHTML = `<rect x="${-hit / 2}" y="${-hit / 2}" width="${hit}" height="${hit}" fill="transparent" pointer-events="all"/>${PR.coin(v, { shade: false })}`;
       bindPress(g, (e) => {
         if (!shell.active()) return;
+        // with a coin in her hand (tap, tap), the dish is where it goes, even over the coins already in it
+        if (drag.selected) {
+          const sel = drag.selected;
+          if (doPlace(sel.data.value)) drag.select(null);
+          return;
+        }
         // coins in the dish overlap a little: the one nearest the finger comes back
         const at = nearestIndex(dishG, e);
         const n = coin.take(puzzle, run.st, run.st.dish[at] ?? v);

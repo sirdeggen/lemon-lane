@@ -146,7 +146,9 @@ export function lighthouse(x, y, k, L) {
 /** Cobbles filling a polygon region: stone slabs with violet gaps. */
 export function cobbles(x, y, w, h, seed, L, { rows = 6, base = P.stone } = {}) {
   const r = rand(seed * 337 + 1);
-  let s = rect(x, y, w, h, mix(base, P.shadow, 0.28));
+  // paving in several pigments, with deep violet gaps: warm stone, rose clay, cool lilac and the odd blue-grey slab
+  const tints = ['#FFF6DC', '#D9B98A', '#E3A7A6', '#AFA6D6', '#9DB7D8'];
+  let s = rect(x, y, w, h, mix(base, P.shadow, 0.4));
   for (let rr = 0; rr < rows; rr += 1) {
     const t0 = rr / rows;
     const t1 = (rr + 1) / rows;
@@ -156,9 +158,10 @@ export function cobbles(x, y, w, h, seed, L, { rows = 6, base = P.stone } = {}) 
     const cw = w / nPer;
     for (let c = -1; c < nPer; c += 1) {
       const cx = x + c * cw + (rr % 2) * (cw / 2) + (r() - 0.5) * 6;
-      const col = mix(base, r() > 0.5 ? '#FFF6DC' : '#D9B98A', 0.16 + r() * 0.25);
+      const col = mix(base, tints[Math.floor(r() * tints.length)], 0.22 + r() * 0.3);
       s += path(slab(cx + 2, yy + 2, cw - 4, hh - 3, seed * 50 + rr * 30 + c, 5), col);
-      if (r() > 0.55) s += path(slab(cx + 5, yy + 4, (cw - 8) * 0.5, Math.max(2, hh * 0.28), 5, 3), '#FFFFFF', { opacity: 0.35 });
+      if (r() > 0.55) s += path(slab(cx + 5, yy + 4, (cw - 8) * 0.5, Math.max(2, hh * 0.28), 5, 3), '#FFFFFF', { opacity: 0.3 });
+      if (r() > 0.8) s += path(slab(cx + cw * 0.4, yy + hh * 0.55, cw * 0.5, Math.max(2, hh * 0.3), 6, 3), P.shadow, { opacity: 0.12 });
     }
   }
   return s;
