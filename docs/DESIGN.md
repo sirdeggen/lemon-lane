@@ -351,3 +351,210 @@ Quiet help: after 25 seconds without any pointer input in a puzzle, the Hint til
 
 `nextStep(puzzle, state)` in each engine returns the step with the smallest edit distance from the current pieces to the nearest stored or enumerated solution (ties: the stored solution). It is also what `window.__sparkleTest.solution()` returns.
 
+## 4. Puzzles
+
+### 4.1 Rules of the materials (shared by data and engines)
+
+- **Coins.** The currency is the lane's own coin, no unit name; coins are called by their number ("the five"). Denominations are exactly 1, 2, 5 and 10, so that every amount from 1 to 10 can be made in more than one way and real change can be counted up. Chapter 1 uses 1 and 2; chapter 3 adds 5 (p08) and 10 (p09). Drawn sizes: 1 is 56 px, 2 is 64 px, 5 is 72 px, 10 is 80 px (at 1024 wide), numeral engraved on every coin.
+- **Pay mode.** Solved when `sum(dish) == price`, `count(dish) <= slots` if slots is set. **Change mode.** Solved when `price + sum(dish) == paid` and the slot rule holds. A puzzle with `swap: true` allows breaking a coin in the purse or till into any smaller coins of the same total (denominations 1, 2, 5), unlimited supply of the small coins, one coin at a time.
+- **Jug.** `L` lemons, `S` sugar spoons, `W` cups of water, each at most `cap`. A jug is **good** for a taster when `L*b == S*a` (the card's ratio `[a, b]` is lemons to spoons) and `W == cpl * L` and `minCups <= W <= maxCups` and `L >= 1`. Rosa's rule on the card: one lemon makes three cups (`cpl = 3`) and a lemon likes one spoon (ratio `[1, 1]`).
+- **Graph.** One picture is `unit` glasses; a half picture is `unit / 2`. A row is covered when `whole * unit + half * unit / 2 == count`.
+- **Sky.** `weather(cloud, vane)`: cumulus gives sun, stratus gives cloud, cumulonimbus gives rain if the vane points to the sea and sun if the vane points to the land (a weathervane points into the wind, toward where it blows from; storms travel with the wind). `jugs(weather) = history[weather] / jugCups` (9, 6, 3 glasses give 3, 2, 1 jugs).
+- **Ledger.** A sale `{price, paid, change}` is true when `price + change == paid`.
+- **Facts checked.** Cumulus: puffy heaps, usually fair weather. Stratus: a flat grey layer, dull and mostly dry. Cumulonimbus: tall storm cloud with rain and thunder. A weathervane points into the wind. Weather is carried by the wind. Bougainvillea's pink parts are leaves (bracts). A pictograph key says what one picture stands for. Cicadas sing loudest in hot sun. None of the numbers imply real prices.
+
+### 4.2 The puzzle list
+
+| # | Ch | Title | The one new idea | Diff | Kind | Strand | Solutions | Min steps |
+|---|---|---|---|---|---|---|---|---|
+@@TABLE@@
+
+### 4.3 Exact data
+
+`solution` is the stored solution used for "Show me" and for the solvability test. The verifier also enumerates every solution of the puzzle by brute force and checks that the stored one is among them. Hints are the three rungs of the ladder in 3.7. `say` is spoken by `who` on entry; `rule` (if present) is spoken by the narrator after it and also printed on the material; `done` is spoken by the narrator when she has handed over, poured or sealed.
+
+```json puzzles
+{
+  "rules": { "coins": [1,2,5,10], "jugCups": 3 },
+  "puzzles": [
+    { "id": "p01", "ch": "c1", "n": 1, "title": "Three Coins", "kind": "coin", "diff": 1,
+      "idea": "A scale tells you when the coins match the price.", "strands": ["coins"],
+      "who": "mia", "say": "Three coins for an ice, please. Take them from my purse.",
+      "done": "Three coins. The scale is level.",
+      "hints": ["Look at the scale. The ice side is low.", "Put copper coins in the dish, one at a time.", "Watch. I will show you."],
+      "data": { "mode": "pay", "goods": ["ice"], "price": 3, "purse": {"1": 5}, "slots": null, "swap": false },
+      "solution": { "dish": {"1": 3} } },
+
+    { "id": "p02", "ch": "c1", "n": 2, "title": "A Glass and an Ice", "kind": "coin", "diff": 2,
+      "idea": "The two coin weighs the same as two ones.", "strands": ["coins"],
+      "who": "luke", "say": "I would like a glass and an ice. Five coins.",
+      "done": "Five coins, and the scale is level.",
+      "hints": ["Look at the dish. Is it low or high?", "A two coin counts as two ones.", "Watch. This is one way to make five."],
+      "data": { "mode": "pay", "goods": ["glass","ice"], "price": 5, "purse": {"1": 3, "2": 3}, "slots": null, "swap": false },
+      "solution": { "dish": {"2": 2, "1": 1} } },
+
+    { "id": "p03", "ch": "c1", "n": 3, "title": "The Little Dish", "kind": "coin", "diff": 3,
+      "idea": "When places are few, use the bigger coins.", "strands": ["coins"],
+      "who": "olivia", "say": "A jug for my family. Six coins, please.",
+      "rule": "This dish holds only three coins.",
+      "done": "Six coins in three places. Big coins carry more.",
+      "hints": ["Look at the dish. It has three places.", "Try the biggest coins you have.", "Watch. Three twos make six."],
+      "data": { "mode": "pay", "goods": ["jug"], "price": 6, "purse": {"1": 4, "2": 3}, "slots": 3, "swap": false },
+      "solution": { "dish": {"2": 3} } },
+
+    { "id": "p04", "ch": "c2", "n": 4, "title": "Too Sour", "kind": "mix", "diff": 2,
+      "idea": "Taste tells you what the jug needs: sour needs sugar.", "strands": ["ratio"],
+      "who": "hugh", "say": "This jug is too sour. Can you sweeten it?",
+      "done": "Now it tastes just right.",
+      "hints": ["Tap the spoon. Taste what the jug needs.", "Sour needs sugar. Add one spoon.", "Watch. I will add a sugar."],
+      "data": { "jugs": [ { "taster": "hugh", "ratio": [1,1], "cpl": 3, "minCups": 3, "maxCups": 9, "start": {"L":3,"S":1,"W":9} } ],
+                "cap": {"L":3,"S":5,"W":9}, "card": "rosa" },
+      "solution": [ {"L":3,"S":3,"W":9} ] },
+
+    { "id": "p05", "ch": "c2", "n": 5, "title": "Mia's Sweet Tooth", "kind": "mix", "diff": 3,
+      "idea": "Different people like different tastes; a card shows how.", "strands": ["ratio"],
+      "who": "mia", "say": "I like it very sweet. My card shows how.",
+      "done": "Sweet, just as Mia likes it.",
+      "hints": ["Look at Mia's card. Count the spoons.", "Two spoons for each lemon.", "Watch. One lemon, two sugars, three cups."],
+      "data": { "jugs": [ { "taster": "mia", "ratio": [1,2], "cpl": 3, "minCups": 3, "maxCups": 6 } ],
+                "cap": {"L":3,"S":6,"W":6}, "card": "taster" },
+      "solution": [ {"L":1,"S":2,"W":3} ] },
+
+    { "id": "p06", "ch": "c2", "n": 6, "title": "Strong and Sharp", "kind": "mix", "diff": 4,
+      "idea": "Strength: how many cups one lemon is spread over.", "strands": ["ratio"],
+      "who": "daddy", "say": "Strong and sour for me. Make it bite!",
+      "done": "Strong and sharp, just right for Daddy.",
+      "hints": ["Look at the card. One lemon makes two cups here.", "Two lemons for each sugar.", "Watch. Two lemons, one sugar, four cups."],
+      "data": { "jugs": [ { "taster": "daddy", "ratio": [2,1], "cpl": 2, "minCups": 4, "maxCups": 8 } ],
+                "cap": {"L":5,"S":3,"W":9}, "card": "taster" },
+      "solution": [ {"L":2,"S":1,"W":4} ] },
+
+    { "id": "p07", "ch": "c2", "n": 7, "title": "Two Jugs", "kind": "mix", "diff": 5,
+      "idea": "Share one small supply between two different tastes.", "strands": ["ratio"],
+      "who": "mia", "say": "Daddy likes it sharp. I like it sweet.",
+      "rule": "Only four lemons and four sugars are left.",
+      "done": "Two jugs, two happy friends.",
+      "hints": ["Make Daddy's jug first. Then see what is left.", "Daddy's jug needs two lemons and one sugar.", "Watch. This is Daddy's jug."],
+      "data": { "jugs": [ { "taster": "daddy", "ratio": [2,1], "cpl": 3, "minCups": 3, "maxCups": 12 },
+                          { "taster": "mia",   "ratio": [1,2], "cpl": 3, "minCups": 3, "maxCups": 12 } ],
+                "cap": {"L":4,"S":4,"W":12}, "card": "taster" },
+      "solution": [ {"L":2,"S":1,"W":6}, {"L":1,"S":2,"W":3} ] },
+
+    { "id": "p08", "ch": "c3", "n": 8, "title": "Change for a Five", "kind": "coin", "diff": 3,
+      "idea": "Change: the price plus the change makes the coin they paid.", "strands": ["change"],
+      "who": "luke", "say": "An ice is three. Here is a five coin.",
+      "done": "Three and two make five. The scale is level.",
+      "hints": ["Put coins in the dish. Count up from three.", "Three and what makes five? Two.", "Watch. Three, then four, then five."],
+      "data": { "mode": "change", "goods": ["ice"], "price": 3, "paid": 5, "purse": {"1": 3, "2": 2, "5": 1}, "slots": null, "swap": false },
+      "solution": { "dish": {"2": 1} } },
+
+    { "id": "p09", "ch": "c3", "n": 9, "title": "Jam for Ten", "kind": "coin", "diff": 4,
+      "idea": "The ten coin: big payments need bigger change.", "strands": ["change"],
+      "who": "olivia", "say": "A jar of lemon jam is seven. Here is ten.",
+      "done": "Seven and three make ten.",
+      "hints": ["Ten is a big coin. Count up from seven.", "How many more to reach ten? Three.", "Watch. Seven, eight, nine, ten."],
+      "data": { "mode": "change", "goods": ["jam"], "price": 7, "paid": 10, "purse": {"1": 3, "2": 1, "5": 1}, "slots": null, "swap": false },
+      "solution": { "dish": {"2": 1, "1": 1} } },
+
+    { "id": "p10", "ch": "c3", "n": 10, "title": "Two Coins Only", "kind": "coin", "diff": 5,
+      "idea": "Make change with the fewest coins.", "strands": ["change"],
+      "who": "bella", "say": "Two glasses, four coins. Here is ten.",
+      "rule": "The dish holds only two coins.",
+      "done": "Six in two coins: a five and a one.",
+      "hints": ["Look at the dish. It holds two coins.", "Six is made of a five and a one.", "Watch. A five and a one."],
+      "data": { "mode": "change", "goods": ["glass","glass"], "price": 4, "paid": 10, "purse": {"1": 2, "2": 2, "5": 2}, "slots": 2, "swap": false },
+      "solution": { "dish": {"5": 1, "1": 1} } },
+
+    { "id": "p11", "ch": "c3", "n": 11, "title": "No Small Coins", "kind": "coin", "diff": 6,
+      "idea": "A coin can be broken into smaller coins of the same value.", "strands": ["change"],
+      "who": "tristan", "say": "An ice and a drop, four coins. Here is ten.",
+      "rule": "Your till has no ones. Break a coin to make some.",
+      "done": "Six coins, made by breaking a coin.",
+      "hints": ["Tap the cabinet. A coin can break into smaller ones.", "Break the two into two ones.", "Watch. A five, and a one."],
+      "data": { "mode": "change", "goods": ["ice","drop"], "price": 4, "paid": 10, "purse": {"5": 1, "2": 1}, "slots": 3, "swap": true },
+      "solution": { "breaks": [ {"coin": 2, "into": [1,1]} ], "dish": {"5": 1, "1": 1} } },
+
+    { "id": "p12", "ch": "c4", "n": 12, "title": "Double the Card", "kind": "mix", "diff": 4,
+      "idea": "To make more, do the same to every part.", "strands": ["doubling"],
+      "who": "daddy", "say": "Six thirsty neighbours. Rosa's card makes three cups.",
+      "done": "Six cups, and the taste is still right.",
+      "hints": ["Look at Rosa's card. It makes three cups.", "Six is two threes. Do everything twice.", "Watch. Two lemons, two sugars, six cups."],
+      "data": { "jugs": [ { "taster": "mommy", "ratio": [1,1], "cpl": 3, "minCups": 6, "maxCups": 6 } ],
+                "cap": {"L":4,"S":4,"W":9}, "card": "rosa" },
+      "solution": [ {"L":2,"S":2,"W":6} ] },
+
+    { "id": "p13", "ch": "c4", "n": 13, "title": "Twelve Sweet Cups", "kind": "mix", "diff": 5,
+      "idea": "Scaling keeps every part in step, even an odd recipe.", "strands": ["doubling","ratio"],
+      "who": "mia", "say": "Twelve friends want my sweet jug.",
+      "done": "Twelve sweet cups. Every part grew four times.",
+      "hints": ["Mia's jug makes three cups. You need twelve.", "Twelve is four threes. Make four of everything.", "Watch. Four lemons, eight sugars, twelve cups."],
+      "data": { "jugs": [ { "taster": "mia", "ratio": [1,2], "cpl": 3, "minCups": 12, "maxCups": 12 } ],
+                "cap": {"L":5,"S":9,"W":12}, "card": "taster" },
+      "solution": [ {"L":4,"S":8,"W":12} ] },
+
+    { "id": "p14", "ch": "c4", "n": 14, "title": "The Thirsty Week", "kind": "tally", "diff": 5,
+      "idea": "A picture graph: one picture for each thing counted.", "strands": ["pictograph"],
+      "who": "narrator", "say": "Make the picture. One glass for each chalk stroke.",
+      "ask": "Which day was the thirstiest?",
+      "done": "Thursday was the thirstiest day.",
+      "hints": ["Look at the chalk. Match each stroke with a glass.", "Wednesday has two strokes. Give it two glasses.", "Watch. One glass for each stroke."],
+      "data": { "mode": "build", "unit": 1, "half": false,
+                "rows": [ {"id":"tue","label":"Tue","count":5}, {"id":"wed","label":"Wed","count":2}, {"id":"thu","label":"Thu","count":6}, {"id":"fri","label":"Fri","count":4} ],
+                "askType": "most" },
+      "solution": { "tokens": {"tue":5,"wed":2,"thu":6,"fri":4}, "answer": "thu" } },
+
+    { "id": "p15", "ch": "c4", "n": 15, "title": "Tonight's Glasses", "kind": "tally", "diff": 7,
+      "idea": "One picture can stand for two, and a half picture for one.", "strands": ["pictograph","doubling"],
+      "who": "bella", "say": "Tonight is as busy as Tuesday and Wednesday together.",
+      "rule": "A whole glass means two. A half glass means one.",
+      "done": "Eleven glasses for tonight.",
+      "hints": ["Count the chalk strokes on both days together.", "Eleven is five twos and one more.", "Watch. Five whole glasses and a half."],
+      "data": { "mode": "sum", "unit": 2, "half": true,
+                "rows": [ {"id":"tue","label":"Tue","count":7}, {"id":"wed","label":"Wed","count":4} ],
+                "sumOf": ["tue","wed"], "target": "Tonight", "capWhole": 8, "capHalf": 8 },
+      "solution": { "whole": 5, "half": 1 } },
+
+    { "id": "p16", "ch": "c5", "n": 16, "title": "Puffy or Grey", "kind": "sky", "diff": 6,
+      "idea": "Cloud kinds tell the weather; the weather tells how many jugs.", "strands": ["weather"],
+      "who": "rosa", "say": "Read the sky. Then stock the stand for tomorrow.",
+      "done": "Puffy clouds and grey ones tell different days.",
+      "hints": ["Tap the clouds. Rosa's book names each kind.", "Puffy clouds, called cumulus, mean a fair day.", "Watch. Fair days need three jugs."],
+      "data": { "history": {"sun": 9, "cloud": 6, "rain": 3}, "jugCups": 3,
+                "facts": { "cumulus": "Cumulus: a puffy heap of cloud. It means a fair day.",
+                           "stratus": "Stratus: a flat grey blanket of cloud. A dull, dry day.",
+                           "cumulonimbus": "Cumulonimbus: a tall storm cloud. It brings rain and thunder.",
+                           "vane": "A weathervane points toward where the wind comes from." },
+                "scenes": [ { "id": "a", "cloud": "cumulus", "vane": "land" }, { "id": "b", "cloud": "stratus", "vane": "sea" } ] },
+      "solution": [ {"weather": "sun", "jugs": 3}, {"weather": "cloud", "jugs": 2} ] },
+
+    { "id": "p17", "ch": "c5", "n": 17, "title": "Which Way Is the Wind?", "kind": "sky", "diff": 8,
+      "idea": "The wind carries a storm: the same cloud means two different days.", "strands": ["weather"],
+      "who": "rosa", "say": "A storm cloud sits over the sea. Which way is it going?",
+      "done": "The wind decides where a storm travels.",
+      "hints": ["A weathervane points toward where the wind comes from.", "Wind from the sea pushes the storm to the lane.", "Watch. This vane says the storm is coming."],
+      "data": { "history": {"sun": 9, "cloud": 6, "rain": 3}, "jugCups": 3,
+                "facts": { "cumulus": "Cumulus: a puffy heap of cloud. It means a fair day.",
+                           "stratus": "Stratus: a flat grey blanket of cloud. A dull, dry day.",
+                           "cumulonimbus": "Cumulonimbus: a tall storm cloud. It brings rain and thunder.",
+                           "vane": "A weathervane points toward where the wind comes from." },
+                "scenes": [ { "id": "a", "cloud": "cumulonimbus", "vane": "sea" }, { "id": "b", "cloud": "cumulonimbus", "vane": "land" } ] },
+      "solution": [ {"weather": "rain", "jugs": 1}, {"weather": "sun", "jugs": 3} ] },
+
+    { "id": "p18", "ch": "c5", "n": 18, "title": "Two Mistakes That Hide", "kind": "ledger", "diff": 10,
+      "idea": "Totals can agree while two mistakes cancel; check every line.", "strands": ["change","honesty"],
+      "who": "rosa", "say": "The till and the tape agree. Check each sale anyway.",
+      "done": "Both mistakes are mended. Every sale is true now.",
+      "hints": ["Weigh each sale on the scale, one by one.", "Two sales do not balance. One has too little change.", "Watch. Olivia was given one coin too few."],
+      "data": { "lines": [
+          {"who":"luke",   "goods":["ice"],          "price":3, "paid":5,  "change":2},
+          {"who":"olivia", "goods":["jug"],          "price":6, "paid":10, "change":3},
+          {"who":"daddy",  "goods":["glass","glass"],"price":4, "paid":5,  "change":1},
+          {"who":"mia",    "goods":["jam"],          "price":7, "paid":10, "change":3},
+          {"who":"hugh",   "goods":["glass","ice"],  "price":5, "paid":10, "change":6},
+          {"who":"bella",  "goods":["jam","drop"],   "price":8, "paid":10, "change":2} ],
+        "till": {"1": 4, "2": 3, "5": 1} },
+      "solution": { "change": [2,4,1,3,5,2] } }
+  ]
+}
+```
+
