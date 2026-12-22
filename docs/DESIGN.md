@@ -270,3 +270,84 @@ After p18, `c5.6` (already said before the till), the puzzle's done line, then t
 
 Every chapter ends at a resting scene: the lane at that chapter's light, with the new thing present, Audrey and Limone sitting, quiet music at half level, no text except the two rest lines; three equal buttons: `rest.stay` (hides the buttons for 20 seconds, lane is tappable, see section 5), `rest.next` and `rest.free`. The next chapter never starts by itself. After the third chapter in one sitting (an in-memory counter, not saved) the rest scene also says `rest.pause` once; a second time in the same sitting it says nothing. After a long pause (page hidden for more than 5 minutes) nothing needs resetting: the save is already complete.
 
+## 3. Core interactions, feedback, control of error, hints
+
+Every puzzle is a hands-on material on a shop counter. There are five kinds; each has one pure-logic engine (`src/games/lemon-lane/engines/<kind>.js`, section 9) which has no DOM and never returns a failed state, so the view only draws and forwards input.
+
+### 3.1 Shared input and feedback rules
+
+- **Placement.** Every movable thing (coin, lemon, spoon, cup, glass token, sky token, jug token) supports both:
+  - *Drag*: pointer down lifts it (scale 1.12, shadow grows, 90 ms), it follows the finger with a 12 px offset above the fingertip so the finger never hides it; release over the target (target hit box grown by 18 px, `hits()` from `kit/touch.js`) places it; release elsewhere returns it with a 220 ms ease-out to where it came from (no sound).
+  - *Tap, tap*: first tap selects (lifts, cobalt ring, targets pulse softly at 0.6 Hz); second tap on a target places it; tap on the selected piece, or on empty counter, deselects.
+  Movement under 24 px between down and up is a tap (`TAP_SLOP`). Multi-touch: each pointer id carries one piece.
+- **Taking back.** Tapping a piece that is already in a dish or jug (or dragging it out) returns it. There is also an **Undo** tile (arrow icon and the word "Undo", 72 px, bottom left, one step per press, unlimited) in every building puzzle, and "Tip out" (empties the dish or jug, 72 px) in coin and mix.
+- **Targets.** Every tappable object has a hit box of at least 64 px; main actions ("Hand it over", "Pour", "Ready", "Next") are 84 px high. Coins have a 64 px hit box at least even though the 1-coin is drawn at 56 px. Safe-area insets are respected; the Home tile is 72 px, always top-left, and never moves.
+- **Never a buzzer.** Soft sounds only. An invalid drop returns the piece. A full slot dish shakes its edge (4 px, 200 ms) and the piece returns.
+- **Praise.** The done line names the effect. A short light (a lemon-yellow halo expanding to 1.4x and fading, 600 ms), a soft bell, the character's glad state, then the tile.
+- **Tile laid.** After each solved puzzle a painted tile flies (700 ms, arc) from the counter into its slot on the lane pavement (shown as a small tile row at the lower edge of the resting scene; section 5) and the next-puzzle button appears: "Next" (84 px, lemon tile). The next puzzle never starts by itself.
+- **Reload.** After every meaningful action the puzzle state is saved (section 8). On reload the same puzzle, with the same pieces in the same places, is shown, and the intro line is not repeated.
+
+### 3.2 Coin scale (p01 to p03 pay, p08 to p11 change, p18 weigh and mend)
+
+Material: a brass balance scale in the middle of the counter, two pans on short chains, a lemon-shaped pointer on the pillar, a painted tile base. A customer stands behind the counter on the right, Audrey on the left, hands visible on the counter edge.
+
+- **Pay mode.** Left pan: the goods and their price, shown as `price` yellow lemon-shaped brass weights (groups of five joined by a ribbon above 5) and a paper tag with the numeral. Right pan: the dish (a shallow glazed bowl). On the counter to the right, the customer's open purse (linen pouch), with its coins laid in rows by value. She moves coins from purse to dish. The beam angle is `clamp((dishTotal - price) * 3.5, -14, 14)` degrees, springing with damping ratio 0.55, period 0.7 s, and the pans stay level by counter-rotation. Heavier side down.
+- **Change mode.** Left pan: the goods (`price` lemons) plus the dish (it sits on the same pan). Right pan: the customer's coin, large, with its numeral. Till (Audrey's coin tray) on the right of the counter. Beam angle = `clamp((price + dishTotal - paid) * 3.5, -14, 14)`. A small count-up strip above the left pan counts aloud with each coin placed: starting at the price, adding each coin ("three... four... five"), spoken through the narrator voice as numerals only (non-blocking, interruptible).
+- **Level.** At exactly zero the beam settles flat, the pointer glows lemon-yellow, a two-note bell plays (E6 then G6, 160 ms each, quiet) and the "Hand it over" tile lights up (full colour; before this it is drawn at 60 percent opacity but still pressable).
+- **Dish with places.** Some puzzles limit the dish to `slots` coins. The dish is drawn with that many round hollows; a coin snaps into the next free hollow. More than that is refused by the shake above.
+- **Cabinet (p11 only).** A small tile-fronted coin cabinet at the left of the counter with the picture "one coin into small coins". Dragging a coin onto it (or tap, tap) opens a fan of the ways to break it (every multiset of smaller denominations of the same total, at most 4 choices drawn, each as a row of small coins); tapping a choice swaps the coin for those coins in the purse or till. A coin once broken can only be swapped back by Undo. Value is always the same, which is the lesson ("a five is two, two and one"); the cabinet shows "5 = 2 2 1" with the numerals.
+- **Hand it over.** If level, the customer counts the coins aloud with her (the dish coins glow one by one, 300 ms apart, a ping each), coins slide to the till (pay) or to the customer's hand (change), the customer gets the goods and the glad state, then done line, tile. If not level, the beam wobbles twice, the scale pointer pulses, and `early.coin` is spoken; nothing is lost.
+- **p18 weighing.** See 3.6.
+
+### 3.3 Lemonade jug (p04 to p07, p12, p13)
+
+Material: a tall glass jug with a painted water scale (marks at every cup, 1 to 12), a crate of lemons, a bowl of sugar with a spoon, a ewer of water with a measuring cup, a squeezer. A taster (customer) stands at the right and a tiny tasting cup stands by the jug. The taste card (a tile-framed card on the wall, p05 onwards) shows the customer's taste as pictures: `ratio [a, b]` as `a` lemons beside `b` spoons, and `cpl` (cups per lemon) as one lemon beside `cpl` small cups. Rosa's card (p04, p12, p13) shows one jug of the recipe in pictures: 1 lemon, 1 sugar spoon (or 2), 3 cups.
+
+- **Adding.** Drag or tap, tap: a lemon from the crate onto the jug (it is cut, squeezed, a drop falls, the half skins sit on the saucer, 700 ms); a spoon of sugar (a white pile spins in); a cup of water (the water level rises exactly one mark, 600 ms). Each unit is one step. The jug mirrors its contents in three picture rows under it (lemon pictures, spoon pictures, cup pictures); tapping a picture takes that unit out again (level or colour falls). Supplies in crate, bowl and ewer are limited by `cap` (a crate holds as many lemons as `cap.L` minus what is in the jug); an empty crate wobbles when tapped and stays empty; this is the "limited supply" of p07.
+- **Colour is strength.** Liquid colour is linear in `L / W` from `#F7F0B8` (0) to `#F3D34A` (1 lemon per 3 cups) to `#E8B820` (1 per 1.5 cups), clamped. Sugar adds clear cloudy swirl `#FFFFFF` at 25 percent that settles to nothing in 1.2 s. So strength can be seen without tasting.
+- **Taste (control of error).** A tap on the tasting cup fills it and the taster sips; this is free and unlimited. The result of `taste(jug, card)`:
+  - `L * b > S * a` (more lemon than the card's ratio): **sour**: eyes squeezed, lips pursed, cheeks drawn in, `taste.sour`.
+  - `L * b < S * a`: **sweet**: heavy lids, tongue out, a string of syrup, `taste.sweet`.
+  - else if `W > cpl * L`: **weak**: flat mouth, raised brows, `taste.weak`.
+  - else if `W < cpl * L`: **strong**: wide eyes, hair lifts, `taste.strong`.
+  - else **good**: eyes closed, a broad smile, a golden glint, `taste.good`.
+  The first applicable line wins (balance first, then strength) so a jug is never described two ways at once. The face and the spoken line always agree.
+- **Pour.** The "Pour" tile (84 px) is pressable always; if the jug is `good` and the cups fit the puzzle (`minCups <= W <= maxCups`), the jug pours into glasses lined up on a tray (one per cup, 120 ms apart, up to 12), the taster drinks, done line, tile. If not, `early.mix` is spoken and the taster waits.
+- **Two jugs (p07).** Two jugs stand side by side with two tasters (Daddy sour on the left, Mia sweet on the right). Each is a complete jug; the shared supply crate shows the remaining counts.
+
+### 3.4 Chalk board graph (p14, p15)
+
+Material: a slate in a tile frame with rows. Each row has a label, chalk tally strokes on the left (groups of five with a diagonal) and an empty lane of dotted circles on the right. A basket of glass tokens at the bottom: whole glass tokens, and in p15 half-glass tokens. The key at the top shows "one picture = N glasses" with the picture.
+
+- **Build (p14).** Drag or tap, tap a glass onto a row (up to the right edge). Tap a placed glass to take it back. As glasses go on, the chalk strokes they cover (in order, `unit` strokes per glass) are circled in cobalt chalk; strokes not yet covered stay white. A glass with no stroke left to cover is drawn as a dotted outline ("nothing to count here") but remains placed so she can lift it. When all four rows are fully circled and have no extra glass, the answer stage opens: the question is spoken and shown ("Which day was the thirstiest?" `p14.ask`), and she taps a row label or its last glass; a tap fixes the choice, "That's my answer" (84 px) confirms. A wrong row is not marked: the rows' lengths are the control, and the hint says "Lay the rows side by side" (the rows can be dragged by their label to stand next to each other for comparison; they ease back when released).
+- **Sum (p15).** Two finished rows (Tuesday: three whole glasses and one half; Wednesday: two whole) sit above a third row "Tonight" with an empty lane. Tuesday and Wednesday's strokes are joined in one long tally under "Tonight" (7 and 4 strokes with a plus sign between them, circled as she covers them). Tokens: whole glass (two strokes) and half glass (one stroke). Any combination of whole and half glasses covering all eleven strokes exactly solves it; two half glasses placed next to each other glow once and a soft "ting" notes that they make a whole (no auto-merge).
+
+### 3.5 Sky and stand (p16, p17)
+
+Material: the roof terrace (ch 5): a rooftop weathervane on the right, the sea and sky window in the middle, Rosa's weather book open on a stool at the left with three pictured pages (puffy cumulus, grey stratus, tall cumulonimbus with the wind note) and a history table of past days (pictograph: one jug = 3 glasses; sunny day 9 glasses, cloudy day 6, rainy day 3, drawn as rows of glasses grouped into jugs). Each scene shows one evening sky with a cloud kind and the vane (pointing to the sea or to the land).
+
+- **Reading.** Tapping a cloud, the vane or a book page shows its name tag with one fact sentence in the sign board ("Cumulus: a puffy heap of cloud. It brings a fair day." and so on, section 4 data field `facts`).
+- **Choosing.** She drags a weather token (sun, cloud or rain, tile-framed) onto the "Tomorrow" frame and then drags jug tokens (a jug carrying three glasses) from the pantry shelf onto the stand shelf; 0 to 4 jugs fit. Both are tap, tap compatible. Undo works.
+- **Ready (84 px).** If the token and jug count match the stored solution for that scene, the night passes (a 2 second painted dusk-to-morning wipe) and the next morning shows that weather and glasses poured; done line. If not, the same wipe plays, the morning shows the real weather, and the consequence is shown kindly: with too few jugs a line of thirsty neighbours waits while the counter's single jug runs out; with too many, the extra jugs go round the neighbours free. Then the evening returns, with the one clue that decides the answer circled in chalk. Nothing is counted against her; she may repeat until it fits.
+- **p17 has two scenes** (two evenings, A then B). Both must be solved in order; the scene index is saved.
+
+### 3.6 Ledger (p18)
+
+Material: the paper tape of the day hanging from a spike, six sales as rows (customer face, goods picture, `price` tag, the customer's coin, the change coins that were given) and two totals at the bottom ("sales" and "till") which agree. The scale stands to the right, the till tray below it.
+
+- **Weigh.** Tapping a row (or dragging it to the scale) puts that sale on the scale in change mode (3.2) with the change already in the dish. If it balances it stays level and the row gets a cobalt tick-less mark (a small lemon seal); if it tips, the beam shows how much and which side.
+- **Mend.** On a tipped sale she edits the dish: too little change, she adds a coin from the till; too much change, she taps a coin and the customer gives it back (it flies from the dish to the till). When level, the row is sealed. All six rows sealed solves the puzzle. The totals at the bottom do not change colour, because they were agreeing all along.
+- **Why it is hard.** The totals look right; one sale is one coin short, another one coin over. The only way to see this is to weigh each sale.
+
+### 3.7 Hint ladder
+
+One Hint tile (a small brass bell with a lemon painted on it, 72 px, labelled "Hint", bottom right in every puzzle). Limone the cat sits next to it. The ladder is per puzzle and resets when the puzzle is solved or restarted; it is saved with the puzzle.
+
+1. **Look here** (first press): the region that matters pulses (the low pan, the jug's taster, the uncovered tally, the clue in the sky, the tipping row) and the puzzle's first hint line is spoken.
+2. **A partial step** (second press): the second hint line, and the single next piece to move glows (the coin value, the ingredient, the token) without moving.
+3. **Show me** (third and later presses): the third hint line is spoken once, and the engine performs the next correct step itself, visibly (the piece flies, 600 ms). Each further press performs the next step. The final step is left for her to press ("Hand it over" and the other action tiles) so completion is always her act.
+
+Quiet help: after 25 seconds without any pointer input in a puzzle, the Hint tile wiggles gently (rotate 6 degrees, 1.2 s, twice) and Limone flicks her tail; this repeats at most every 40 seconds while she is idle, and stops after 3 wiggles per puzzle. Nothing is spoken and no counter is shown. Pressing Hint is never recorded as a failure.
+
+`nextStep(puzzle, state)` in each engine returns the step with the smallest edit distance from the current pieces to the nearest stored or enumerated solution (ties: the stored solution). It is also what `window.__sparkleTest.solution()` returns.
+
