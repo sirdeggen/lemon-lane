@@ -97,7 +97,7 @@ export function plateView(app, scene, props) {
   };
 
   topBar(app, scene, lay, { lane: false });
-  const zone = el('div', 'tapzone');
+  const zone = el('div', 'tapzone', { 'data-name': 'plate:next', 'aria-label': 'Tap to go on' });
   zone.style.cssText = 'position:absolute;inset:0;z-index:0';
   scene.el.prepend(zone);
   zone.addEventListener('pointerdown', (e) => {
@@ -110,7 +110,6 @@ export function plateView(app, scene, props) {
     app.silence();
     finish();
   } });
-  scene.el.append(el('div', 'sr', { 'data-name': 'plate:next' }));
   show(0);
   return {
     destroy() {

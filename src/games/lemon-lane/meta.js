@@ -1,21 +1,23 @@
 export const meta = {
   id: 'lemon-lane',
-  name: 'Stand',
-  tone: 'clay',
+  name: 'Lemon Lane',
+  tone: 'sea',
   icon: `
     <svg viewBox="0 0 160 150" aria-hidden="true">
-      <ellipse cx="80" cy="132" rx="58" ry="10" fill="#9DB08F"/>
-      <path d="M48 100 H116 V112 H48 Z" fill="#E6D5B8" stroke="#5E4632" stroke-width="3" stroke-linejoin="round"/>
-      <path d="M58 112 V130" stroke="#5E4632" stroke-width="3" stroke-linecap="round"/>
-      <path d="M106 112 V130" stroke="#5E4632" stroke-width="3" stroke-linecap="round"/>
-      <path d="M66 52 H98 L92 96 H72 Z" fill="#E6D5B8" stroke="#5E4632" stroke-width="3" stroke-linejoin="round"/>
-      <path d="M74 74 H90 V92 H74 Z" fill="#D4A857"/>
-      <path d="M98 62 H112 L106 78 H98" fill="none" stroke="#5E4632" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-      <circle cx="42" cy="72" r="16" fill="#D4A857" stroke="#5E4632" stroke-width="3"/>
-      <path d="M42 58 V86 M28 72 H56" stroke="#5E4632" stroke-width="2" stroke-linecap="round"/>
-      <path d="M52 60 Q62 50 58 42" fill="none" stroke="#9DB08F" stroke-width="3" stroke-linecap="round"/>
-      <circle cx="122" cy="78" r="14" fill="#D4A857" stroke="#5E4632" stroke-width="3"/>
-      <circle cx="122" cy="78" r="6" fill="none" stroke="#5E4632" stroke-width="2.5"/>
+    <rect x="0" y="0" width="160" height="150" rx="14" fill="#19B3B1"/>
+    <rect x="0" y="0" width="160" height="70" fill="#8FD3F2"/>
+    <circle cx="132" cy="22" r="12" fill="#FBE98A"/>
+    <rect x="14" y="52" width="58" height="76" fill="#F4EFE3"/>
+    <path d="M30 128V88Q30 74 43 74Q56 74 56 88V128Z" fill="#1E4FA8"/>
+    <circle cx="64" cy="64" r="9" fill="#D93E8C"/><circle cx="52" cy="58" r="8" fill="#F08DB8"/><circle cx="22" cy="62" r="8" fill="#D93E8C"/><circle cx="30" cy="54" r="7" fill="#4E7D2B"/>
+    <path d="M52 36H148L154 56H46Z" fill="#F8F5EC"/>
+    <path d="M52 36H68L64 56H46Z M84 36H100L98 56H80Z M116 36H132L132 56H114Z" fill="#1E4FA8"/>
+    <path d="M46 56q6 10 12 0q6 10 12 0q6 10 12 0q6 10 12 0q6 10 12 0q6 10 12 0q6 10 12 0q6 10 12 0Z" fill="#1E4FA8"/>
+    <rect x="38" y="92" width="116" height="48" fill="#F8F5EC"/>
+    <rect x="38" y="92" width="116" height="9" fill="#1E4FA8"/>
+    <path d="M50 112l8 -8l8 8l-8 8z M82 112l8 -8l8 8l-8 8z M114 112l8 -8l8 8l-8 8z" fill="#1E4FA8"/>
+    <ellipse cx="82" cy="86" rx="13" ry="9" fill="#F6D336"/><ellipse cx="108" cy="87" rx="12" ry="8.5" fill="#F6D336"/>
+    <path d="M94 78q10 -10 18 -2q-8 8 -18 2z" fill="#4E7D2B"/>
     </svg>
   `,
 };

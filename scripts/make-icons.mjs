@@ -21,12 +21,14 @@ function blend(img, x, y, r, g, b, a) {
   img.data[i + 3] = out * 255;
 }
 
-const PAPER = [245, 239, 228, 255];
-const BIRCH = [230, 213, 184, 255];
-const OAK = [201, 167, 124, 255];
-const WALNUT = [94, 70, 50, 255];
-const SAGE = [157, 176, 143, 255];
-const OCHRE = [212, 168, 87, 255];
+const COBALT = [30, 79, 168, 255];
+const COBALT_DEEP = [20, 50, 122, 255];
+const TILE = [248, 245, 236, 255];
+const LEMON = [246, 211, 54, 255];
+const LEMON_LIGHT = [251, 233, 138, 255];
+const LEMON_DEEP = [229, 169, 28, 255];
+const LEAF = [78, 125, 43, 255];
+const LEAF_LIGHT = [134, 174, 69, 255];
 
 function fillSolid(img, color) {
   const [r, g, b, a] = color;
@@ -69,8 +71,8 @@ function fillEllipse(img, cx, cy, rx, ry, color, rot = 0) {
       const lx = dx * cos + dy * sin;
       const ly = -dx * sin + dy * cos;
       const d = Math.hypot(lx / rx, ly / ry);
-      const cov = Math.max(0, Math.min(1, 1.08 - d));
-      if (cov > 0) blend(img, x, y, r, g, b, a * cov * 0.92 + (d < 1 ? a * 0.08 : 0));
+      const cov = Math.max(0, Math.min(1, (1 - d) * Math.min(rx, ry) + 0.5));
+      if (cov > 0) blend(img, x, y, r, g, b, a * cov);
     }
   }
 }
@@ -115,35 +117,69 @@ function fillPoly(img, pts, color) {
   }
 }
 
+/** The Lemon Lane icon: a cobalt ground, a tile pinwheel border, a striped awning with scallops, a lemon with a leaf. */
 function drawScene(img, pad) {
-  const s = img.w;
-  const u = (n) => pad + (n / 100) * (s - pad * 2);
-  const span = s - pad * 2;
-  fillCircle(img, u(68), u(28), span * 0.1, OCHRE);
-  fillEllipse(img, u(50), u(74), span * 0.4, span * 0.14, SAGE);
-  fillPoly(img, [
-    [u(30), u(58)],
-    [u(70), u(58)],
-    [u(70), u(82)],
-    [u(30), u(82)],
-  ], PAPER);
-  fillPoly(img, [
-    [u(24), u(60)],
-    [u(50), u(36)],
-    [u(76), u(60)],
-  ], OAK);
-  fillPoly(img, [
-    [u(45), u(68)],
-    [u(55), u(68)],
-    [u(55), u(82)],
-    [u(45), u(82)],
-  ], WALNUT);
+  const span = img.w - pad * 2;
+  const u = (n) => pad + (n / 512) * span;
+  const k = span / 512;
+  // pinwheel tile border, 28 units wide
+  const t = 28;
+  const tiles = 512 / t;
+  const pin = (x, y, dark) => {
+    const a = dark ? COBALT_DEEP : TILE;
+    const b = dark ? TILE : COBALT;
+    fillPoly(img, [[u(x), u(y)], [u(x + t), u(y)], [u(x + t), u(y + t)], [u(x), u(y + t)]], a);
+    fillPoly(img, [[u(x), u(y)], [u(x + t), u(y)], [u(x + t / 2), u(y + t / 2)]], b);
+    fillPoly(img, [[u(x + t), u(y + t)], [u(x), u(y + t)], [u(x + t / 2), u(y + t / 2)]], b);
+    fillCircle(img, u(x + t / 2), u(y + t / 2), 3 * k, LEMON);
+  };
+  for (let i = 0; i < Math.ceil(tiles); i += 1) {
+    pin(i * t, 0, i % 2 === 0);
+    pin(i * t, 512 - t, i % 2 === 1);
+    if (i > 0 && i < Math.ceil(tiles) - 1) {
+      pin(0, i * t, i % 2 === 0);
+      pin(512 - t, i * t, i % 2 === 1);
+    }
+  }
+  // inner ground
+  fillPoly(img, [[u(t), u(t)], [u(512 - t), u(t)], [u(512 - t), u(512 - t)], [u(t), u(512 - t)]], COBALT);
+  // striped awning across the top 22 percent, scalloped
+  const top = t;
+  const aw = 96;
+  const stripes = 8;
+  const sw = (512 - 2 * t) / stripes;
+  for (let i = 0; i < stripes; i += 1) {
+    const x0 = t + i * sw;
+    fillPoly(img, [[u(x0), u(top)], [u(x0 + sw), u(top)], [u(x0 + sw), u(top + aw)], [u(x0), u(top + aw)]], i % 2 ? TILE : COBALT_DEEP);
+    fillEllipse(img, u(x0 + sw / 2), u(top + aw), (sw / 2) * k, 26 * k, i % 2 ? TILE : COBALT_DEEP);
+  }
+  // the lemon
+  const cx = u(256);
+  const cy = u(300);
+  fillEllipse(img, cx + 9 * k, cy + 11 * k, 178 * k, 128 * k, LEMON_DEEP, -0.32);
+  fillPoly(img, [[u(88), u(344)], [u(62), u(362)], [u(118), u(366)]], LEMON_DEEP);
+  fillPoly(img, [[u(424), u(256)], [u(452), u(240)], [u(420), u(290)]], LEMON_DEEP);
+  fillEllipse(img, cx, cy, 175 * k, 125 * k, LEMON, -0.32);
+  fillPoly(img, [[u(86), u(340)], [u(58), u(356)], [u(116), u(360)]], LEMON);
+  fillPoly(img, [[u(426), u(252)], [u(454), u(236)], [u(420), u(284)]], LEMON);
+  fillEllipse(img, u(206), u(252), 66 * k, 34 * k, LEMON_LIGHT, -0.5);
+  // a leaf
+  fillPoly(img, [[u(300), u(190)], [u(352), u(140)], [u(402), u(150)], [u(380), u(204)], [u(330), u(212)]], LEAF);
+  fillPoly(img, [[u(306), u(190)], [u(352), u(146)], [u(366), u(176)]], LEAF_LIGHT);
+  // a small four-petal tile motif in each lower corner
+  for (const [px, py] of [[84, 450], [428, 450]]) {
+    for (let a2 = 0; a2 < 4; a2 += 1) {
+      const ang = (a2 * Math.PI) / 2;
+      fillEllipse(img, u(px + Math.cos(ang) * 14), u(py + Math.sin(ang) * 14), 10 * k, 16 * k, TILE, ang + Math.PI / 2);
+    }
+    fillCircle(img, u(px), u(py), 6 * k, LEMON);
+  }
 }
 
 function render(size, maskable) {
   const img = create(size, size);
-  fillSolid(img, BIRCH);
-  drawScene(img, maskable ? size * 0.18 : size * 0.08);
+  fillSolid(img, COBALT);
+  drawScene(img, maskable ? size * 0.1 : 0);
   return img;
 }
 

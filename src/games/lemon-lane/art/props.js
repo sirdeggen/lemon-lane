@@ -154,7 +154,7 @@ export function jugGlass({ cups = 0, color = '#F3D34A', sugar = 0, label = true 
   s += path(body, '#CFEFF0', { opacity: 0.55 });
   if (inner > 0) {
     s += `<clipPath id="jc${Math.round(inner)}"><path d="${body}"/></clipPath>`;
-    s += `<g clip-path="url(#jc${Math.round(inner)})">${path(`M${-hw} ${lvl}H${hw}V4H${-hw}Z`, color)}${path(`M${-hw} ${lvl}H${hw}V${lvl + 8}H${-hw}Z`, mix(color, '#FFFFFF', 0.45), { opacity: 0.7 })}${path(`M${-hw + 10} ${lvl + 14}V${-8}`, '#FFFFFF', { opacity: 0.0, fill: 'none' })}${sugar > 0 ? path(blob(0, lvl + 40, 38, 26, 9), '#FFFFFF', { opacity: Math.min(0.5, 0.25 * sugar) }) : ''}</g>`;
+    s += `<g clip-path="url(#jc${Math.round(inner)})">${path(`M${-hw} ${lvl}H${hw}V4H${-hw}Z`, color)}${path(`M${-hw} ${lvl}H${hw}V${lvl + 8}H${-hw}Z`, mix(color, '#FFFFFF', 0.45), { opacity: 0.7 })}${sugar > 0 ? path(blob(0, lvl + 40, 38, 26, 9), '#FFFFFF', { opacity: Math.min(0.5, 0.25 * sugar) }) : ''}</g>`;
   }
   s += path(body, 'none', { stroke: '#7FA8C8', 'stroke-width': 4 });
   s += path(`M${-hw + 14} ${-h + 12}L${-hw + 20} -24`, 'none', { stroke: '#FFFFFF', 'stroke-width': 7, opacity: 0.6, 'stroke-linecap': 'round' });
