@@ -610,3 +610,58 @@ Story beats (BRIEFS `STORY/VIRTUE`) by place:
 | A thirsty person without money | Chapter 2 end | Pours a glass, or asks him to wait and can pour it later |
 | A mistake which must be put right | Chapter 3 end (the stray coin) and p18 (her own change) | Returns the coin; mends two sales |
 
+## 5. What she builds, how it is kept and visited, free play
+
+### 5.1 The Lane (the persistent build)
+
+The Lane is one illustrated scene (section 6.5) looking down the lane toward the sea, with the stand at the lower left. It is built from what she has done, and it is the resting scene after every chapter. Nothing in it is bought.
+
+| Appears | After | What it is | Tap it and |
+|---|---|---|---|
+| Pavement tile *n* | Puzzle *n* solved | A painted tile (section 6.7) laid in the pavement square in front of the stand: 3 rows of 6, laid in order p01 first, row by row from the stand outward. Every tile has its own motif | A label with the puzzle title, `lane.empty` is never needed; a "Play again" tile (84 px) opens that puzzle fresh without changing progress |
+| Striped awning and the potted lemon tree | Chapter 1 | Cobalt and white awning over the stand; a lemon tree in a blue pot with real fruit on it | `lane.awning` |
+| Bougainvillea over the wall and the blue door | Chapter 2 | A flowering vine, petals drifting | `lane.arch` |
+| Tomas under the vine | Fiddler glass poured | The fiddler plays; a small loop of music | His name on the board |
+| Blue bench, Mia and Olivia sitting | Chapter 3 | A cobalt-painted bench | `lane.bench` |
+| Fountain in the square with Luke and Tristan | Chapter 4 | A tiled basin with a lemon-shaped spout | `lane.fountain` |
+| Lanterns and the two-name sign | Chapter 5 | Paper lanterns on strings, glowing; the sign reads "Lemon Lane", with "Rosa and Audrey" under it | `lane.lanterns`, `lane.sign` |
+| Her own tiles | When she lays one in the studio | Up to 6 tiles in a ring around the fountain base (or a lone ring on the bare ground if the fountain is not yet there) | A label with her tile name |
+| Limone | Always | Asleep on the counter | `lane.cat` |
+
+Before anything is solved the Lane is the lane at first light with the bare stand, Audrey and Limone, and `lane.empty` when tapped. There are no empty dotted slots: unlaid tile places are plain stone, so there is nothing to long for.
+
+**Time of day.** The Lane takes the light of the furthest chapter she has reached. A "Time" tile (a small sun and moon on a dial, 72 px) cycles through only the lights she has reached (dawn, noon, afternoon, dusk, night), crossfading in 1.5 s; nothing is shown for lights she has not reached.
+
+**People.** Every cast member who has appeared stays in the Lane at the place they last were. They breathe, shift weight, and sometimes wave; tapping one makes them glad (and the board shows their name). They never walk off the lane screen.
+
+**Visiting.** From the title: "The Lane" tile. From any puzzle: the Home tile returns to the hub (the hub URL, `onHome`); a "Lane" tile (the little house icon with a lemon, 72 px, top bar) opens the Lane and a "Back" tile (84 px, same corner) returns to the puzzle exactly as it was.
+
+### 5.2 How it is kept
+
+Progress is the save object of section 8: `solved` (per puzzle) is the only source for which tiles and which items exist; `choices` decides the fiddler, the jar, the queue and the sign; `free.tiles` are her own tiles. Items are derived from `solved` when the Lane is drawn, never stored, so a repaired save always draws a consistent lane.
+
+### 5.3 Free play (open from the first screen)
+
+The title's "Free play" tile opens a chooser with two big picture tiles: **Tile Studio** and **Stand Lab**. Both are reachable at any time, also from the resting scene, and neither affects story progress.
+
+**Tile Studio.** A square painted tile board and, left, a palette of seven glazes. Glazes: white `#F8F5EC`, cobalt `#1E4FA8`, lemon `#F6D336`, pink `#D93E8C`, turquoise `#19B3B1`, leaf `#4E7D2B`, terracotta `#C9532E`. The board is an 8 by 8 grid of cells. She paints in the upper-left 4 by 4 quarter (each cell at least 80 px at 1024 wide) and the rest mirrors it live, softly (the mirrored cells fade in over 150 ms). Tools (each a 72 px tile with icon and word): **Brush** (tap or drag to paint; a drag paints each cell it crosses), **Fill** (floods the connected cells of one glaze), **Rub out** (paints white), **Undo** (unlimited), **Clear** (asks once with a picture), and **Ways**: Four ways (default), Two ways (left to right mirror), One way (the whole 8 by 8 is hers; cells are 64 px). The saved tile is drawn exactly like the story tiles (6.7), each cell a gouache blob with the glaze colour and the cobalt grout line. A draft autosaves on every stroke.
+  - **Save tile** (84 px) adds it to the tile box: up to 12 tiles in a strip along the bottom (each thumbnail 72 px). When the box holds 12, "Save" replaces the open tile if she opened one to edit, otherwise it asks once, with a picture, which tile to put away.
+  - **Lay on the lane** (84 px): puts it in her next free ring spot (6 spots). If all six are used, she taps one of the six to replace it (a gentle swap with picture and voice).
+  - The tile name is a fixed painted word chosen from a short list by tapping (Sun, Wave, Lemon, Flower, Star, Fish, Moon, Boat; icon plus word); default "Sun".
+
+**Stand Lab.** Two tabs along the top ("Scale", "Jug").
+  - *Scale:* the brass scale with the lemon weights on the left pan: "More lemons" and "Fewer lemons" tiles (72 px) add or remove one at a time, 0 to 20. A chest of unlimited coins (1, 2, 5, 10) sits at the right; she may load either pan with coins; the cabinet is always on (it breaks any coin into smaller coins, unlimited). The beam follows the same law as the puzzle. It has no goal and says nothing except at balance: the bell and `early.coin` is never spoken.
+  - *Jug:* the jug with unlimited ingredients up to 12 cups, 8 lemons, 12 spoons. A row of five tasters (Hugh, Mia, Daddy, Olivia, Mommy) with their taste cards (the same cards as the story: 1:1, 1:2, 2:1 with two cups per lemon, 1:1, 1:1). She picks one, mixes, tastes; the taster's face and the glass tell her. "Save this recipe" (84 px) puts a recipe card (the three pictures and the taster's face) into the recipe box (max 8 cards; replace-with-picture when full); tapping a card loads it into the jug.
+
+### 5.4 Grown-ups note
+
+A small tile in the lower left of the title (icon: a tiny house with a heart, label "Grown-ups", 64 px by 64 px) and also a 1.2 s long press on the title sign opens a full-screen note on a painted board. Not spoken; plain text only. Final wording:
+
+> **What this teaches.** Making exact amounts with coins and giving change by counting up; ratio and scaling (a recipe made twice or three times as big keeps its taste); reading and building a picture graph; reading cloud and wind signs to predict tomorrow; and checking work twice, because two mistakes can hide each other.
+> **Something to talk about.** Rosa says: "Count twice. Say true." When is it hard to say true? Who can help you put a mistake right?
+> **Something to do away from the screen.** Make real lemonade together. Measure with one cup. Taste it, then change the sugar a little at a time. Ask: what happens if we make twice as much?
+> **Credits.** Lemon Lane is a Sparkle Games story. The words, pictures and music are made in code. Fonts: Pacifico and Andika, SIL Open Font License. The voices are made by a computer (Supertonic 3).
+> **Saves.** Your progress is kept on this device only.
+
+The voice line is `VOICE_CREDIT` from `src/sound.js`, printed verbatim in the credits paragraph. A "Close" tile (84 px, icon and word) returns to the title.
+
