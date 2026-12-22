@@ -14,17 +14,17 @@ export const GEOM = {
   p: { horizon: 330, quay: 412, back: 470, front: 880, faceBottom: 985, audreyX: 195, guestX: 705, pivot: [450, 540], purse: [262, 792], fig: 1.28, pillar: 170, scaleK: 0.86 },
 };
 
-const L = (ch) => LIGHTS[Math.max(0, Math.min(4, ch - 1))];
+export const L = (ch) => LIGHTS[Math.max(0, Math.min(4, ch - 1))];
 
 // ---- shared bits -------------------------------------------------------------------------
 
 /** Ground in perspective between y0 and y1 across the width, lit by the chapter's light, with long cast shadows added by the caller. */
-function ground(W, y0, y1, seed, Lt, { base = mix(P.stone, Lt.wash, 0.35) } = {}) {
+export function ground(W, y0, y1, seed, Lt, { base = mix(P.stone, Lt.wash, 0.35) } = {}) {
   return cobbles(-20, y0, W + 40, y1 - y0, seed, Lt, { rows: 7, base }) + rect(0, y0, W, 6, mix(P.shadow, '#FFFFFF', 0.1), { opacity: 0.35 });
 }
 
 const o4 = (G) => Math.max(4, Math.round((G.front - G.back) / 40));
-function counterTop(W, G, Lt) {
+export function counterTop(W, G, Lt) {
   // the slab seen from above: a pale cobalt-and-white edge and a tiled top
   const y0 = G.back;
   const y1 = G.front;
@@ -51,7 +51,7 @@ function counterTop(W, G, Lt) {
   return s;
 }
 
-function counterFace(W, G, Lt) {
+export function counterFace(W, G, Lt) {
   const y0 = G.front + 4;
   const h = G.faceBottom - y0;
   let s = azulejo(8, y0, W - 16, h, 66, 5);
@@ -63,7 +63,7 @@ function counterFace(W, G, Lt) {
 
 // ---- Chapter 1: harbor steps at first light -----------------------------------------------
 
-function ch1Far(o) {
+export function ch1Far(o) {
   const { W, H } = SIZES[o];
   const G = GEOM[o];
   const Lt = L(1);
@@ -96,7 +96,7 @@ function ch1Far(o) {
   return svgDoc(W, G.quay + 8 > H ? H : H, s, { seed: 4 });
 }
 
-function nets(x, y, w, h, seed) {
+export function nets(x, y, w, h, seed) {
   let s = line(`M${x} ${y + h}V${y}M${x + w} ${y + h}V${y + 14}`, '#6B4A2E', 7);
   const r = rand(seed);
   s += path(`M${x} ${y + 6}Q${x + w / 2} ${y + h * 0.55} ${x + w} ${y + 20}L${x + w} ${y + h * 0.7}Q${x + w / 2} ${y + h * 0.95} ${x} ${y + h * 0.55}Z`, '#C9A97A', { opacity: 0.55 });
@@ -106,7 +106,7 @@ function nets(x, y, w, h, seed) {
   return s;
 }
 
-function ch1Mid(o, kind = 'counter') {
+export function ch1Mid(o, kind = 'counter') {
   const { W, H } = SIZES[o];
   const G = GEOM[o];
   const Lt = L(1);
@@ -154,18 +154,18 @@ function ch1Mid(o, kind = 'counter') {
 }
 
 /** For story plates: the counter stands in the background, and cobbles run to the bottom of the picture. */
-function groundKind(o, Lt) {
+export function groundKind(o, Lt) {
   const { W, H } = SIZES[o];
   const G = GEOM[o];
-  const back = o === 'l' ? 470 : 480;
-  let s = cobbles(-20, G.front + 30, W + 40, H - G.front, 12, Lt, { rows: 6, base: mix(P.stone, Lt.wash, 0.3) });
-  const bg = { ...G, back: back + 60, front: back + 150, faceBottom: back + 230 };
+  // the stand's counter stands farther back, so that people can stand on the cobbles in front of it
+  const bg = { ...G, back: G.quay + 26, front: G.quay + 66, faceBottom: G.quay + 112 };
+  let s = cobbles(-20, bg.faceBottom - 8, W + 40, H - bg.faceBottom + 8, 12, Lt, { rows: 7, base: mix(P.stone, Lt.wash, 0.3) });
+  s += path(poly([[40, bg.faceBottom], [W + 60, bg.faceBottom], [W + 160, bg.faceBottom + 50], [100, bg.faceBottom + 50]], 4, 3), P.shadow, { opacity: 0.3, style: 'mix-blend-mode:multiply' });
   s += counterFace(W, bg, Lt) + counterTop(W, bg, Lt);
-  s += path(poly([[40, bg.faceBottom], [W + 60, bg.faceBottom], [W + 200, bg.faceBottom + 70], [160, bg.faceBottom + 70]], 4, 3), P.shadow, { opacity: 0.34, style: 'mix-blend-mode:multiply' });
   return s;
 }
 
-function ch1Near(o, kind = 'counter') {
+export function ch1Near(o, kind = 'counter') {
   const { W, H } = SIZES[o];
   const G = GEOM[o];
   const Lt = L(1);
@@ -187,10 +187,3 @@ function ch1Near(o, kind = 'counter') {
   return svgDoc(W, H, s, { seed: 13 });
 }
 
-const BUILD = { 1: { far: ch1Far, mid: ch1Mid, near: ch1Near } };
-
-/** Build one layer's SVG string. `ch` is 1 to 5, `layer` is far, mid or near, `o` is l or p. */
-export function buildLayer(ch, layer, o, kind = 'counter') {
-  const b = BUILD[ch] || BUILD[1];
-  return b[layer](o, kind);
-}
