@@ -56,9 +56,11 @@ export function jugView(shell, props) {
   if (d.card === 'rosa') {
     const j = { ratio: [1, 1], cpl: 3 };
     cardG.innerHTML = PR.card("Rosa's card", []) + pics(j);
+    if (!two) cardG.setAttribute('transform', `translate(${lay.card[0] - 20} ${lay.card[1]}) scale(1.12)`);
   } else {
     const j = d.jugs[0];
     cardG.innerHTML = PR.card(`${CAST[j.taster]?.name || ''}'s taste`, []) + pics(j);
+    if (!two) cardG.setAttribute('transform', `translate(${lay.card[0] - 20} ${lay.card[1]}) scale(1.12)`);
   }
   if (two) cardG.setAttribute('aria-label', 'Taste cards: Daddy likes it sharp, Mia likes it sweet');
   const cardG2 = two ? ns('g', { transform: `translate(${app.o === 'l' ? 640 : 330} ${app.o === 'l' ? 168 : 40 + 225 + 190})`, role: 'img', 'aria-label': 'Mia taste card' }) : null;

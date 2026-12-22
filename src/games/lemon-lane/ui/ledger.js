@@ -29,7 +29,7 @@ export function ledgerView(shell, props) {
   const land = app.o === 'l';
   const G = GEOM[app.o];
   const art = stage.art;
-  const K = G.scaleK;
+  const K = land ? G.scaleK : 0.7;
   const front = stage.front;
   const back = stage.back;
   const ns = (name, attrs = {}, parent = front) => svgEl(name, attrs, parent);
@@ -38,9 +38,9 @@ export function ledgerView(shell, props) {
 
   // ---- the tape --------------------------------------------------------------------------------------------
   const tx = land ? 26 : 20;
-  const ty = land ? 100 : 60;
-  const tw = land ? 322 : 420;
-  const rowH = land ? ROW : 88;
+  const ty = land ? 100 : 150;
+  const tw = land ? 322 : 410;
+  const rowH = land ? ROW : 76;
   const tape = ns('g', { transform: `translate(${tx} ${ty})`, class: 'tape' });
   const tapeBack = ns('g', {}, tape);
   tapeBack.innerHTML = `<path d="M${tw / 2} -34V-4" stroke="#6B4A2E" stroke-width="5"/><path d="M${tw / 2 - 12} -34L${tw / 2} -52L${tw / 2 + 12} -34Z" fill="#8E9AB8"/><rect x="6" y="8" width="${tw}" height="${rowH * 6 + 84}" fill="${P.shadow}" opacity="0.32" style="mix-blend-mode:multiply"/><rect width="${tw}" height="${rowH * 6 + 84}" fill="#F7F1DC"/><path d="M0 0H${tw}" stroke="${P.cobalt}" stroke-width="6"/>`;
@@ -56,8 +56,10 @@ export function ledgerView(shell, props) {
   });
 
   // ---- the scale, under a cloth ----------------------------------------------------------------------------
-  const px = G.pivot[0];
-  const py = G.pivot[1];
+  // the tape takes the left of the picture, so the scale and the till shift away from it
+  const px = land ? G.pivot[0] + 50 : 640;
+  const py = land ? G.pivot[1] : 700;
+  const purseAt = land ? G.purse : [30, 800];
   const baseG = ns('g', { transform: `translate(${px} ${py}) scale(${K})` });
   baseG.innerHTML = PR.scaleBase(G.pillar);
   const beamG = ns('g', {});
@@ -126,9 +128,9 @@ export function ledgerView(shell, props) {
   setCloth(true, true);
 
   // ---- the till -----------------------------------------------------------------------------------------------
-  const purseG = ns('g', { transform: `translate(${G.purse[0]} ${G.purse[1]})` });
+  const purseG = ns('g', { transform: `translate(${purseAt[0]} ${purseAt[1]})` });
   purseG.innerHTML = PR.purse({ till: true });
-  const label = ns('text', { x: G.purse[0] + 190, y: G.purse[1] + 160, 'text-anchor': 'middle', 'font-family': 'Andika, sans-serif', 'font-weight': 700, 'font-size': 20, fill: P.cobaltDeep, opacity: 0.85, 'pointer-events': 'none' });
+  const label = ns('text', { x: purseAt[0] + 190, y: purseAt[1] + 160, 'text-anchor': 'middle', 'font-family': 'Andika, sans-serif', 'font-weight': 700, 'font-size': 20, fill: P.cobaltDeep, opacity: 0.85, 'pointer-events': 'none' });
   label.textContent = 'Till';
   const coinLayer = ns('g', {});
 
@@ -238,8 +240,8 @@ ${sealed ? `<g transform="translate(${tw - 30} ${rowH / 2 - 3})"><circle r="20" 
     const list = [];
     for (const v of [1, 2, 5, 10]) for (let i = 0; i < st.till[v]; i += 1) list.push({ v, i });
     list.forEach((c, n) => {
-      const x = G.purse[0] + 44 + (n % 5) * 76;
-      const y = G.purse[1] + 44 + Math.floor(n / 5) * 72;
+      const x = purseAt[0] + 44 + (n % 5) * 76;
+      const y = purseAt[1] + 44 + Math.floor(n / 5) * 72;
       const g = ns('g', { transform: `translate(${x} ${y})`, 'aria-label': `${c.v} coin in the till`, class: 'coinpiece' }, coinLayer);
       const hit = Math.max(art.px(64), 70);
       g.innerHTML = `<circle class="sel" r="${COIN[c.v].r + 9}" fill="none" stroke="${P.cobalt}" stroke-width="5" stroke-dasharray="9 6"/><rect x="${-hit / 2}" y="${-hit / 2}" width="${hit}" height="${hit}" fill="transparent" pointer-events="all"/>${PR.coin(c.v)}`;

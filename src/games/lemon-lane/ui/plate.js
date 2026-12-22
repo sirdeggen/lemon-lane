@@ -5,6 +5,7 @@ import { tile, signBoard, el } from './kit.js';
 import { topBar } from './bar.js';
 import { plateFor } from '../flow.js';
 import { L, voiceOf } from '../story.js';
+import * as PR from '../art/props.js';
 
 // Who stands where, as [id, state, xLandscape, xPortrait, from-line-index]. Feet are on the ground line.
 const CAST_AT = {
@@ -29,6 +30,12 @@ export function plateView(app, scene, props) {
   const land = app.o === 'l';
   const k = land ? 1.42 : 1.3;
   const figs = (CAST_AT[chapter] || []).map(([id, state, xl, xp, from]) => ({ id, from, api: placePerson(stage.back, id, state, { x: land ? xl : xp, y: GROUND[app.o], k, bust: false }), base: state }));
+  // at the Lantern Supper everybody holds a glass
+  const withGlass = (f) => {
+    if (chapter !== 'end' || f.id === 'tomas') return;
+    f.api.g.insertAdjacentHTML('beforeend', `<g transform="translate(150 176) scale(1.15)">${PR.tumbler()}</g>`);
+  };
+  figs.forEach(withGlass);
   const sign = signBoard(scene.el, lay, { onRepeat: () => app.repeat(), w, h });
   app.setSign(sign);
   let i = props.startAt || 0;
@@ -43,7 +50,10 @@ export function plateView(app, scene, props) {
       f.api.g.style.display = idx >= f.from ? '' : 'none';
       const speaking = line.who === f.id;
       const next = speaking ? (f.base === 'idle' ? 'glad' : f.base) : f.base;
-      if (f.api.state !== next) f.api.set(next);
+      if (f.api.state !== next) {
+        f.api.set(next);
+        withGlass(f);
+      }
     });
     app.say(line);
     if (item.button) {
