@@ -20,6 +20,7 @@ const M = 10; // margin from the safe edge
 const GAP = 12;
 export const TILE = 72;
 export const MAIN = 84;
+const GW = 168; // the Grown-ups tile: wide enough for its word and its icon
 const rect = (x, y, w, h) => ({ x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) });
 
 function frame(w, h, ins = {}) {
@@ -87,20 +88,20 @@ export function sceneLayout(kind, w, h, ins = {}) {
   switch (kind) {
     case 'title': {
       const o = bar(f, { lane: false, ribbon: false });
-      const ww = f.portrait || f.narrow ? Math.min(260, Math.floor((f.w - GAP) / 2) - 4) : Math.min(210, Math.floor((f.w - 4 * GAP - 132 * 2) / 4));
+      const ww = f.portrait || f.narrow ? Math.min(260, Math.floor((f.w - GAP) / 2) - 4) : Math.min(210, Math.floor((f.w - 4 * GAP - GW * 2) / 4));
       if (f.portrait || f.narrow) {
         const y2 = f.b - MAIN;
         const y1 = y2 - GAP - MAIN;
         const total = 2 * ww + GAP;
         const x = f.l + (f.w - total) / 2;
         Object.assign(o, { b1: rect(x, y1, ww, MAIN), b2: rect(x + ww + GAP, y1, ww, MAIN), b3: rect(x, y2, ww, MAIN), b4: rect(x + ww + GAP, y2, ww, MAIN) });
-        o.grownups = rect(f.l, y1 - GAP - 64, 132, 64);
+        o.grownups = rect(f.l, y1 - GAP - 64, GW, 64);
       } else {
         const total = 4 * ww + 3 * GAP;
-        const x = f.l + 132 + GAP + (f.w - 132 - GAP - total) / 2;
+        const x = f.l + GW + GAP + (f.w - GW - GAP - total) / 2;
         const y = f.b - MAIN;
         Object.assign(o, { b1: rect(x, y, ww, MAIN), b2: rect(x + ww + GAP, y, ww, MAIN), b3: rect(x + 2 * (ww + GAP), y, ww, MAIN), b4: rect(x + 3 * (ww + GAP), y, ww, MAIN) });
-        o.grownups = rect(f.l, f.b - 64, 132, 64);
+        o.grownups = rect(f.l, f.b - 64, GW, 64);
       }
       return o;
     }

@@ -51,6 +51,9 @@ export function paperGrain() {
   return grainUrl;
 }
 
+/** Where a phone's picture starts: just under the Home / Sound row. */
+export const COMPACT_TOP = 120;
+
 export const orientationOf = (w, h) => (h > w ? 'p' : 'l');
 
 /**
@@ -60,12 +63,24 @@ export const orientationOf = (w, h) => (h > w ? 'p' : 'l');
 export function createStage(parent, { ch = 1, w, h, layers = ['far', 'mid', 'near'], kind = 'counter' }) {
   const o = orientationOf(w, h);
   const { W, H } = SIZES[o];
-  const s = Math.max(w / W, h / H);
+  // On a phone the picture is composed whole: it is fitted to the width (never cropped to a centre strip), sits
+  // under the top buttons, and its edges are painted out above and below with the colours of its own sky and ground.
+  const compact = w < 500 && o === 'p';
+  const s = compact ? w / W : Math.max(w / W, h / H);
+  const ox = (w - W * s) / 2;
+  const oy = compact ? COMPACT_TOP : (h - H * s) / 2;
   const root = el('div', 'stage');
   root.style.width = `${W * s}px`;
   root.style.height = `${H * s}px`;
-  root.style.left = `${(w - W * s) / 2}px`;
-  root.style.top = `${(h - H * s) / 2}px`;
+  root.style.left = `${ox}px`;
+  root.style.top = `${oy}px`;
+  let fills = [];
+  if (compact) {
+    fills = [el('div', 'fill fill-top'), el('div', 'fill fill-bot')];
+    fills[0].style.height = `${oy + 2}px`;
+    fills[1].style.top = `${oy + H * s - 2}px`;
+    parent.append(...fills);
+  }
   const slots = {};
   const mk = (name) => {
     const holder = el('div', `layer ${name}`);
@@ -103,16 +118,33 @@ export function createStage(parent, { ch = 1, w, h, layers = ['far', 'mid', 'nea
       canvas.style.top = '0';
       slots[name].append(canvas);
       requestAnimationFrame(() => canvas.classList.add('in'));
+      if (compact) paintFills();
     } catch {
       // The sky fallback stays; the game still plays.
     }
   })).then(() => !dead);
+  function paintFills() {
+    // the colour of the picture's own top and bottom rows, flattened through its layers
+    try {
+      const c = document.createElement('canvas');
+      c.width = 4;
+      c.height = 32;
+      const g = c.getContext('2d');
+      for (const name of ['far', 'mid', 'near']) {
+        const cv = slots[name].querySelector('canvas');
+        if (cv) g.drawImage(cv, 0, 0, 4, 32);
+      }
+      const px = (y) => `rgb(${[...g.getImageData(1, y, 2, 1).data.slice(0, 3)].join(',')})`;
+      fills[0].style.background = `linear-gradient(180deg, ${px(0)}, ${px(0)})`;
+      fills[1].style.setProperty('--wash', px(31));
+    } catch {
+      // the stage keeps its default fill
+    }
+  }
   const art = {
-    o, W, H, s,
-    ox: (w - W * s) / 2,
-    oy: (h - H * s) / 2,
-    toArt: (cx, cy) => [(cx - (w - W * s) / 2) / s, (cy - (h - H * s) / 2) / s],
-    toClient: (x, y) => [(w - W * s) / 2 + x * s, (h - H * s) / 2 + y * s],
+    o, W, H, s, ox, oy,
+    toArt: (cx, cy) => [(cx - ox) / s, (cy - oy) / s],
+    toClient: (x, y) => [ox + x * s, oy + y * s],
     /** CSS pixels to art units, for hit boxes. */
     px: (n) => n / s,
   };
@@ -121,6 +153,7 @@ export function createStage(parent, { ch = 1, w, h, layers = ['far', 'mid', 'nea
     destroy() {
       dead = true;
       root.remove();
+      fills.forEach((f) => f.remove());
     },
   };
 }

@@ -22,11 +22,29 @@ export function place(node, r) {
  * A painted tile button. `rect` comes from layout.js. `label` is the word under the icon (and the accessible name).
  * Returns the button; call `setIcon`, `setLabel`, `setOn` on it through its dataset-free helper object `b.api`.
  */
+let measureCtx = null;
+/** The largest label size, from `start` down to 15 px, that fits `avail` px of the button's face. Measured, never guessed. */
+export function fitLabel(text, avail, start) {
+  try {
+    measureCtx ||= document.createElement('canvas').getContext('2d');
+    let size = start;
+    for (; size > 15; size -= 1) {
+      measureCtx.font = `700 ${size}px Andika, "Trebuchet MS", sans-serif`;
+      if (measureCtx.measureText(text).width * 1.05 <= avail) break;
+    }
+    return size;
+  } catch {
+    return start;
+  }
+}
+
 export function tile(parent, { name, icon: ic, label, rect, primary = false, wide = false, onPress, aria, repeat = false, small = false, sizeIcon }) {
   const b = el('button', `tile${primary ? ' primary' : ''}${wide ? ' wide' : ''}${small ? ' small' : ''}`, { type: 'button', 'aria-label': aria || label, 'data-name': name });
-  const isz = sizeIcon || (rect.h >= 80 ? (wide ? 40 : 34) : 34);
+  const isz = sizeIcon || (rect.h >= 80 ? (wide ? 40 : 34) : wide ? 30 : 26);
   const paint = () => {
     b.innerHTML = `${ic ? icon(ic, isz) : ''}${label ? `<span class="lab">${label}</span>` : ''}`;
+    const lab = b.querySelector('.lab');
+    if (lab && rect) lab.style.fontSize = `${fitLabel(label, rect.w - 20 - (wide && ic ? isz + 10 : 0), wide ? (primary ? 24 : 22) : 16)}px`;
   };
   paint();
   if (rect) place(b, rect);
@@ -79,7 +97,7 @@ export function signBoard(parent, rects, { onRepeat, w, h }) {
   board.style.fontSize = `${base}px`;
   bindPress(board, () => onRepeat?.());
   parent.append(board);
-  const speaker = tile(parent, { name: 'speaker', icon: 'speaker', label: 'Hear', rect: rects.speaker, aria: 'Hear it again', small: true, onPress: () => onRepeat?.(), sizeIcon: 28 });
+  const speaker = tile(parent, { name: 'speaker', icon: 'speaker', label: 'Hear', rect: rects.speaker, aria: 'Hear it again', small: true, onPress: () => onRepeat?.(), sizeIcon: 22 });
   speaker.style.display = 'flex';
   return {
     board,

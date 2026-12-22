@@ -118,15 +118,15 @@
   flex: none;
 }
 .ll .tile .lab {
-  margin-top: 1px;
-  font-size: 18px;
+  margin-top: 2px;
+  font-size: 16px;
   line-height: 1.05;
   max-width: 100%;
   white-space: nowrap;
   text-align: center;
 }
 .ll .tile.small .lab {
-  font-size: 18px;
+  font-size: 16px;
 }
 .ll .tile:active,
 .ll .tile.down {
@@ -488,3 +488,9 @@
 @keyframes fall0 { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 50% { transform: translate(calc(var(--dx) * 0.5), -64px); } 100% { transform: translate(var(--dx), 20px); opacity: 0; } }
 @keyframes fall1 { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 50% { transform: translate(calc(var(--dx) * 0.5), -80px); } 100% { transform: translate(var(--dx), 24px); opacity: 0; } }
 @keyframes fall2 { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 50% { transform: translate(calc(var(--dx) * 0.5), -50px); } 100% { transform: translate(var(--dx), 16px); opacity: 0; } }
+
+/* A phone shows the whole picture; above and below it the sky and a tiled wall carry on. */
+.ll .fill { position: absolute; left: 0; right: 0; pointer-events: none; background: var(--cobalt); }
+.ll .fill-top { top: 0; }
+.ll .fill-bot { bottom: 0; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='66' height='66'%3E%3Crect width='66' height='66' fill='%23F8F5EC'/%3E%3Crect x='1.5' y='1.5' width='63' height='63' fill='none' stroke='%231E4FA8' stroke-width='3'/%3E%3Cpath d='M33 10L56 33L33 56L10 33Z' fill='%235C86D6'/%3E%3Cpath d='M33 17L49 33L33 49L17 33Z' fill='%23F8F5EC'/%3E%3Ccircle cx='33' cy='33' r='7' fill='%231E4FA8'/%3E%3Ccircle cx='33' cy='33' r='3' fill='%23F6D336'/%3E%3C/svg%3E"); background-size: 66px 66px; box-shadow: inset 0 14px 14px -8px rgba(20, 50, 122, 0.55); }
+.ll .fill-bot::after { content: ''; position: absolute; inset: 0; background: var(--wash, transparent); mix-blend-mode: multiply; opacity: 0.55; }
