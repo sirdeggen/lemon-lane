@@ -20,13 +20,14 @@ export function strokes(puzzle, rowId) {
   return d.rows.find((r) => r.id === rowId)?.count ?? 0;
 }
 
+const rowOf = (st, id) => (Object.hasOwn(st.rows, id) ? st.rows[id] : []);
 const worth = (d, t) => (t === 'w' ? d.unit : d.unit / 2);
 
 /** How many strokes the tokens of a row cover, in order, without going past the count. */
 export function covered(puzzle, st, rowId) {
   const d = puzzle.data;
   const count = strokes(puzzle, rowId);
-  const placed = (st.rows[rowId] || []).reduce((s, t) => s + worth(d, t), 0);
+  const placed = rowOf(st, rowId).reduce((s, t) => s + worth(d, t), 0);
   return Math.min(count, placed);
 }
 
@@ -36,7 +37,7 @@ export function extra(puzzle, st, rowId) {
   const count = strokes(puzzle, rowId);
   let used = 0;
   const flags = [];
-  for (const t of st.rows[rowId] || []) {
+  for (const t of rowOf(st, rowId)) {
     flags.push(used >= count);
     used += worth(d, t);
   }
@@ -45,7 +46,7 @@ export function extra(puzzle, st, rowId) {
 
 export const rowExact = (puzzle, st, rowId) => {
   const d = puzzle.data;
-  return (st.rows[rowId] || []).reduce((s, t) => s + worth(d, t), 0) === strokes(puzzle, rowId);
+  return rowOf(st, rowId).reduce((s, t) => s + worth(d, t), 0) === strokes(puzzle, rowId);
 };
 
 export const allCovered = (puzzle, st) => buildRows(puzzle).every((id) => rowExact(puzzle, st, id));
@@ -54,7 +55,7 @@ const LANE_MAX = 12;
 
 export function place(puzzle, st, rowId, kind) {
   const d = puzzle.data;
-  if (!(rowId in st.rows) || !buildRows(puzzle).includes(rowId)) return st;
+  if (!Object.hasOwn(st.rows, rowId) || !buildRows(puzzle).includes(rowId)) return st;
   if (kind !== 'w' && !(kind === 'h' && d.half)) return st;
   if (st.rows[rowId].length >= LANE_MAX) return st;
   if (d.mode === 'sum') {
@@ -69,7 +70,7 @@ export function place(puzzle, st, rowId, kind) {
 
 /** Take back the token at `index` (default: the last one). */
 export function take(puzzle, st, rowId, index = null) {
-  const row = st.rows[rowId];
+  const row = Object.hasOwn(st.rows, rowId) ? st.rows[rowId] : null;
   if (!row || !row.length) return st;
   const i = index == null ? row.length - 1 : index;
   if (i < 0 || i >= row.length) return st;
@@ -80,7 +81,7 @@ export function take(puzzle, st, rowId, index = null) {
 }
 
 export function answer(puzzle, st, rowId) {
-  if (puzzle.data.mode !== 'build' || !(rowId in st.rows)) return st;
+  if (puzzle.data.mode !== 'build' || !Object.hasOwn(st.rows, rowId)) return st;
   const s = copy(st);
   s.log.push(['a', rowId, st.answer]);
   s.answer = st.answer === rowId ? null : rowId;

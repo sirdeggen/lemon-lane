@@ -1,5 +1,5 @@
 // Lemonade jug engine (p04-p07, p12, p13, and the Stand Lab). One or two jugs share one supply.
-import { int, isObj, own } from './common.js';
+import { at, int, isObj, own } from './common.js';
 
 export const WHAT = ['lemon', 'sugar', 'water'];
 const KEY = { lemon: 'L', sugar: 'S', water: 'W' };
@@ -24,7 +24,7 @@ const copy = (st) => ({ jugs: st.jugs.map((j) => ({ ...j })), log: [...st.log] }
 
 export function add(puzzle, st, jug, what) {
   const k = KEY[what];
-  if (!k || !st.jugs[jug]) return st;
+  if (!k || !at(st.jugs, jug)) return st;
   if (remaining(puzzle, st)[k] <= 0 || st.jugs[jug][k] >= JUG_MAX[k]) return st;
   const s = copy(st);
   s.jugs[jug][k] += 1;
@@ -34,7 +34,7 @@ export function add(puzzle, st, jug, what) {
 
 export function remove(puzzle, st, jug, what) {
   const k = KEY[what];
-  if (!k || !st.jugs[jug] || st.jugs[jug][k] <= 0) return st;
+  if (!k || !at(st.jugs, jug) || st.jugs[jug][k] <= 0) return st;
   const s = copy(st);
   s.jugs[jug][k] -= 1;
   s.log.push(['r', jug, what]);
@@ -55,7 +55,7 @@ export function undo(puzzle, st) {
 
 /** Tip out one jug (it goes back to nothing). */
 export function tipOut(puzzle, st, jug) {
-  if (!st.jugs[jug]) return st;
+  if (!at(st.jugs, jug)) return st;
   const j = st.jugs[jug];
   if (!j.L && !j.S && !j.W) return st;
   const s = copy(st);
@@ -66,8 +66,10 @@ export function tipOut(puzzle, st, jug) {
 
 /** How a jug tastes to a taster whose card is `{ ratio: [a, b], cpl }`. Balance first, then strength. */
 export function tasteOf(card, jug) {
+  if (!card || !jug) return 'weak';
   const [a, b] = card.ratio;
   const { L, S, W } = jug;
+  if (L === 0 && S === 0) return 'weak'; // nothing but water, or nothing at all
   if (L * b > S * a) return 'sour';
   if (L * b < S * a) return 'sweet';
   if (W > card.cpl * L) return 'weak';
@@ -75,13 +77,13 @@ export function tasteOf(card, jug) {
   return 'good';
 }
 
-export const taste = (puzzle, st, jug) => tasteOf(puzzle.data.jugs[jug], st.jugs[jug]);
+export const taste = (puzzle, st, jug) => tasteOf(at(puzzle.data.jugs, jug), at(st.jugs, jug));
 
 /** 'good' tastes right; 'few' and 'many' say the taste is right but the cups are not what is needed. */
 export function judge(puzzle, st, jug) {
-  const card = puzzle.data.jugs[jug];
-  const j = st.jugs[jug];
-  if (!j) return 'weak';
+  const card = at(puzzle.data.jugs, jug);
+  const j = at(st.jugs, jug);
+  if (!j || !card) return 'weak';
   const t = tasteOf(card, j);
   if (t !== 'good' || j.L < 1) return t === 'good' ? 'weak' : t;
   if (j.W < card.minCups) return 'few';

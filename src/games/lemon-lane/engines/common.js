@@ -59,3 +59,6 @@ export function rng(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+
+/** arr[i] only for a real integer index (never a prototype key such as "__proto__"). */
+export const at = (arr, i) => (Number.isInteger(i) && i >= 0 ? arr[i] : undefined);

@@ -1,5 +1,5 @@
 // The tape and the till (p18). Judge every sale yourself first, then let the scale answer.
-import { bfs, int, isObj, own, sumOf } from './common.js';
+import { at, bfs, int, isObj, own, sumOf } from './common.js';
 
 const DEN = [1, 2, 5, 10];
 
@@ -25,7 +25,7 @@ export const lineTrue = (puzzle, st, i) => lineDiff(puzzle, st, i) === 0;
 
 /** Stamp a sale 'ok' (adds up) or 'no' (check it). The stamp stays only if it agrees with what the scale says. */
 export function stamp(puzzle, st, i, choice) {
-  if (!st.coins[i] || (choice !== 'ok' && choice !== 'no')) return { state: st, kept: false };
+  if (!at(st.coins, i) || (choice !== 'ok' && choice !== 'no')) return { state: st, kept: false };
   const s = copy(st);
   const agrees = (choice === 'ok') === lineTrue(puzzle, st, i);
   s.stamps[i] = agrees ? choice : null;
@@ -38,7 +38,7 @@ export const sealed = (puzzle, st, i) => st.stamps[i] != null && lineTrue(puzzle
 
 /** Add (+1) a coin from the till, or give one back (-1) to it. */
 export function edit(puzzle, st, i, coin, delta) {
-  if (!st.coins[i] || !DEN.includes(coin)) return st;
+  if (!at(st.coins, i) || !DEN.includes(coin)) return st;
   if (st.stamps[i] == null) return st; // the scale stays covered until she has judged the sale
   const s = copy(st);
   if (delta > 0) {
