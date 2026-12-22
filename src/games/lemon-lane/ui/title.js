@@ -8,6 +8,7 @@ import { P } from '../art/palette.js';
 import { continueLabel } from '../flow.js';
 import { L } from '../story.js';
 import { bindPress } from '../../../press.js';
+import * as PR from '../art/props.js';
 
 export function signMarkup(w, h, text = 'Lemon Lane') {
   const r = 14;
@@ -32,12 +33,16 @@ export function titleView(app, scene, props) {
   scene.el.prepend(sky);
   const land = app.o === 'l';
   // Audrey behind the counter, glad; Limone asleep on it
-  const audrey = placePerson(stage.back, 'audrey', 'glad', { x: land ? 165 : 190, y: G.back + 10, k: land ? 1.7 : 1.45 });
-  const limone = placeCat(stage.front, 'sleep', { x: land ? 880 : 560, y: G.back - 20, k: land ? 1.0 : 1.0 });
+  const audrey = placePerson(stage.back, 'audrey', 'glad', { x: land ? 165 : 715, y: G.back + 10, k: land ? 1.7 : 1.45 });
+  const limone = placeCat(stage.front, 'sleep', { x: land ? 900 : 560, y: land ? G.back - 20 : G.back + 150, k: 1.0 });
+  // what is on the counter: a crate of lemons, a jug, two glasses
+  const onCounter = svgEl('g', { 'pointer-events': 'none' }, stage.front);
+  const at = land ? { crate: [470, 660], jug: [640, 640], g1: [720, 668], g2: [764, 674] } : { crate: [190, 700], jug: [420, 690], g1: [250, 800], g2: [300, 806] };
+  onCounter.innerHTML = `<g transform="translate(${at.crate[0]} ${at.crate[1]})">${PR.crate(6)}</g><g transform="translate(${at.jug[0]} ${at.jug[1]}) scale(.62)">${PR.jugGlass({ cups: 8, color: '#F3D34A', label: false })}</g><g transform="translate(${at.g1[0]} ${at.g1[1]}) scale(1.1)">${PR.tumbler()}</g><g transform="translate(${at.g2[0]} ${at.g2[1]}) scale(1.1)">${PR.tumbler()}</g>`;
   // The name is lettered on the hanging sign
   const sw = land ? 540 : 560;
   const sh = land ? 170 : 170;
-  const sx = land ? 600 : 170;
+  const sx = land ? 600 : 50;
   const sy = land ? 205 : 190;
   const signG = svgEl('g', { transform: `translate(${sx} ${sy})` }, stage.front);
   const swing = svgEl('g', { class: 'titleswing', 'aria-label': 'Lemon Lane', role: 'img' }, signG);

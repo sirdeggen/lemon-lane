@@ -75,7 +75,8 @@ export function signBoard(parent, rects, { onRepeat, w, h }) {
   const plate = el('span', 'plate');
   plate.hidden = true;
   board.append(plate);
-  board.style.fontSize = `${Math.round(26 * fontScale(w, h))}px`;
+  const base = Math.round(26 * fontScale(w, h));
+  board.style.fontSize = `${base}px`;
   bindPress(board, () => onRepeat?.());
   parent.append(board);
   const speaker = tile(parent, { name: 'speaker', icon: 'speaker', label: 'Hear', rect: rects.speaker, aria: 'Hear it again', small: true, onPress: () => onRepeat?.(), sizeIcon: 28 });
@@ -85,6 +86,13 @@ export function signBoard(parent, rects, { onRepeat, w, h }) {
     speaker,
     set(text, who = null) {
       txt.textContent = text || '';
+      // a long line shrinks to fit the board (never below 18 px) instead of being cut
+      let size = base;
+      board.style.fontSize = `${size}px`;
+      while (text && txt.scrollHeight > board.clientHeight - 22 && size > 18) {
+        size -= 2;
+        board.style.fontSize = `${size}px`;
+      }
       board.classList.toggle('hidden', !text);
       speaker.style.visibility = text ? 'visible' : 'hidden';
       plate.hidden = !who;

@@ -287,7 +287,7 @@ export function createApp(root, api) {
       case 'plate': return app.go('plate', { chapter: t.chapter, then: t.then });
       case 'puzzle': return app.go('puzzle', { id: t.id, resume: !!t.resume, intro: t.line || null });
       case 'beat': return app.go('choice', { beat: t.beat, then: t.then });
-      case 'rest': return app.go('rest', { chapter: t.chapter });
+      case 'rest': return app.go('rest', { chapter: t.chapter, done: !!t.done });
       case 'lane': return app.go('lane', { back: 'title' });
       case 'ending': return app.go('plate', { chapter: 'end', then: { to: 'rest', chapter: 'c5', done: true } });
       default: return app.go('title');

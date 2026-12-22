@@ -108,7 +108,11 @@ export function ledgerView(shell, props) {
   // the cloth over the scale
   const cloth = ns('g', { class: 'cloth', 'pointer-events': 'none' });
   const clothY = py - 80 * K;
-  cloth.innerHTML = `<path d="M${px - 260 * K} ${py + 210 * K}Q${px - 280 * K} ${py - 10 * K} ${px - 120 * K} ${clothY}Q${px} ${clothY - 56 * K} ${px + 120 * K} ${clothY}Q${px + 280 * K} ${py - 10 * K} ${px + 260 * K} ${py + 210 * K}Q${px} ${py + 240 * K} ${px - 260 * K} ${py + 210 * K}Z" fill="#F1E8CF"/><path d="M${px - 260 * K} ${py + 210 * K}Q${px - 280 * K} ${py - 10 * K} ${px - 120 * K} ${clothY}Q${px} ${clothY - 56 * K} ${px + 120 * K} ${clothY}" fill="none" stroke="#D9CBA3" stroke-width="5"/>${[-150, -70, 10, 90, 170].map((x) => `<path d="M${px + x * K} ${py + 200 * K}Q${px + (x + 10) * K} ${py + 60 * K} ${px + (x - 8) * K} ${clothY + 40 * K}" stroke="#D9CBA3" stroke-width="4" fill="none"/>`).join('')}<path d="M${px - 200 * K} ${py + 160 * K}Q${px} ${py + 190 * K} ${px + 200 * K} ${py + 160 * K}" stroke="${P.cobaltLight}" stroke-width="6" fill="none" stroke-dasharray="14 10" opacity="0.7"/>`;
+  // a linen cloth thrown over the scale: pillar, beam and pans all hide under it
+  const cw = 230 * K;
+  const ctop = py - 40 * K;
+  const cbot = py + (G.pillar + 40) * K;
+  cloth.innerHTML = `<path d="M${px - cw} ${cbot}Q${px - cw - 14 * K} ${py + 60 * K} ${px - cw * 0.55} ${ctop + 30 * K}Q${px - 60 * K} ${ctop - 30 * K} ${px} ${ctop - 34 * K}Q${px + 60 * K} ${ctop - 30 * K} ${px + cw * 0.55} ${ctop + 30 * K}Q${px + cw + 14 * K} ${py + 60 * K} ${px + cw} ${cbot}Q${px} ${cbot + 26 * K} ${px - cw} ${cbot}Z" fill="#F1E8CF"/><path d="M${px - cw} ${cbot}Q${px - cw - 14 * K} ${py + 60 * K} ${px - cw * 0.55} ${ctop + 30 * K}Q${px - 60 * K} ${ctop - 30 * K} ${px} ${ctop - 34 * K}Q${px + 60 * K} ${ctop - 30 * K} ${px + cw * 0.55} ${ctop + 30 * K}" fill="none" stroke="#D9CBA3" stroke-width="5"/>${[-0.7, -0.3, 0.1, 0.5, 0.85].map((f) => `<path d="M${px + f * cw} ${cbot - 6 * K}Q${px + (f + 0.06) * cw} ${py + 80 * K} ${px + f * 0.7 * cw} ${ctop + 20 * K}" stroke="#D9CBA3" stroke-width="4" fill="none"/>`).join('')}<path d="M${px - cw * 0.9} ${cbot - 18 * K}Q${px} ${cbot + 10 * K} ${px + cw * 0.9} ${cbot - 18 * K}" stroke="${P.cobaltLight}" stroke-width="6" fill="none" stroke-dasharray="14 10" opacity="0.7"/>`;
   const veil = ns('g', {});
   let clothOn = true;
   function setCloth(on, instant = false) {

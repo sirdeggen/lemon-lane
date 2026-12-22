@@ -219,7 +219,7 @@ export function boardView(shell, props) {
     const st = shell.state();
     drawRows(st);
     const all = tally.allCovered(puzzle, st);
-    shell.primary?.api.setLabel(d.mode === 'build' && all ? "That's my answer" : 'Ready', d.mode === 'build' && all ? "That's my answer" : 'Ready');
+    shell.primary?.api.setLabel(d.mode === 'build' && all ? 'My answer' : 'Ready', d.mode === 'build' && all ? "That's my answer" : 'Ready');
     shell.setPrimaryDim(!all || (d.mode === 'build' && !st.answer));
     if (d.mode === 'build' && all && !askShown) {
       askShown = true;
