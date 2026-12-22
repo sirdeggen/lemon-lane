@@ -245,6 +245,7 @@ export function jugView(shell, props) {
   function pour(st) {
     pouring = true;
     app.S.phase = 'handing';
+    shell.commitSolved();
     const total = d.jugs.reduce((s, _, i) => s + st.jugs[i].W, 0);
     const glasses = ns('g', { class: 'glasses' });
     const n = Math.min(12, total);

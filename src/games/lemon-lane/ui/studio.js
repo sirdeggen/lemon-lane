@@ -78,6 +78,7 @@ export function studioView(app, scene, props) {
   let zone = null;
   let cell = 64;
   let preview = null;
+  let easel = null;
   const pr = lay.paint;
 
   function sizes() {
@@ -85,7 +86,7 @@ export function studioView(app, scene, props) {
     const prevShown = ways !== 1;
     // cells as big as fit, at least what the picture needs; the preview takes the rest of the width
     let c;
-    if (land) c = Math.floor(Math.min(88, pr.h / z.rows, (pr.w - (prevShown ? 300 : 0)) / z.cols));
+    if (land) c = Math.floor(Math.min(104, pr.h / z.rows, (pr.w - (prevShown ? 300 : 0)) / z.cols));
     else c = Math.floor(Math.min(100, (pr.h - (prevShown ? 170 : 0)) / z.rows, pr.w / z.cols));
     c = Math.max(48, c);
     const pw = z.cols * c;
@@ -122,6 +123,11 @@ export function studioView(app, scene, props) {
     void mini;
     board.innerHTML = `<svg width="${pw}" height="${ph}" viewBox="0 0 ${pw} ${ph}"><rect width="${pw}" height="${ph}" fill="${P.tile}"/>${blobs}${grid}<rect x="2" y="2" width="${pw - 4}" height="${ph - 4}" fill="none" stroke="${P.cobalt}" stroke-width="5"/></svg>`;
     board.style.boxShadow = '6px 8px 0 rgba(58,58,140,.42)';
+    // the painter's table: a wooden tray under the paper and the little pavement patch
+    easel?.remove();
+    easel = el('div', 'easel');
+    easel.style.cssText = `left:${Math.round(x0 - 24)}px;top:${Math.round(y0 - 24)}px;width:${Math.round(totalW + 48)}px;height:${Math.round(totalH + 48)}px`;
+    scene.el.insertBefore(easel, board);
     // the live preview of the whole tile
     preview?.remove();
     if (pv) {
@@ -129,7 +135,10 @@ export function studioView(app, scene, props) {
       const px = land ? x0 + pw + 24 : pr.x + (pr.w - pv) / 2;
       const py = land ? y0 + (ph - pv) / 2 : y0 + ph + 18;
       preview.style.cssText = `position:absolute;left:${Math.round(px)}px;top:${Math.round(py)}px;width:${pv}px;height:${pv}px;box-shadow:5px 7px 0 rgba(58,58,140,.42)`;
-      preview.innerHTML = tileSvg(full, 64, { seed: 3 }).replace(/width="64" height="64"/, `width="${pv}" height="${pv}"`);
+      const half = pv / 2;
+      // a real small patch of pavement: the tile laid four times, edge to edge
+      const one = tileSvg(full, 64, { seed: 3 }).replace(/width="64" height="64"/, `width="${half}" height="${half}"`);
+      preview.innerHTML = `<div style="display:grid;grid-template-columns:${half}px ${half}px;line-height:0">${one}${one}${one}${one}</div>`;
       scene.el.append(preview);
     }
   }
@@ -301,6 +310,22 @@ export function studioView(app, scene, props) {
     const tiles = save.free.tiles;
     let t = tiles.find((x) => x.id === editing);
     if (!t) {
+      if (tiles.length >= LIMITS.tiles) {
+        note.textContent = 'Save it to the box first.';
+        note.style.opacity = '1';
+        return;
+      }
+      t = makeTile();
+      tiles.push(t);
+      editing = t.id;
+    } else if (save.free.ring.includes(t.id)) {
+      // already on the lane: pressing again never lays a clone. A changed tile becomes a new tile of its own.
+      const now = makeTile(t.id);
+      if (JSON.stringify(now.cells) === JSON.stringify(t.cells) && now.ways === t.ways) {
+        note.textContent = 'It is already on the lane.';
+        note.style.opacity = '1';
+        return;
+      }
       if (tiles.length >= LIMITS.tiles) {
         note.textContent = 'Save it to the box first.';
         note.style.opacity = '1';

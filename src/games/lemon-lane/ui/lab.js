@@ -46,7 +46,8 @@ export function labView(app, scene, props) {
   topBar(app, scene, lay, { lane: false });
   tile(scene.el, { name: 'btn:back', icon: 'back', label: 'Back', rect: lay.back, onPress: () => { if (app.inputReady) { app.sfx.tap(); app.goBack(props.back); } } });
   const hello = el('div', 'label');
-  hello.style.cssText = `left:${lay.paint.x + lay.paint.w / 2 - 190}px;top:${lay.paint.y + 4}px;width:380px;text-align:center;font-size:20px;z-index:3;transition:opacity .4s`;
+  const hx = lay.fewer.x + lay.fewer.w + 12;
+  hello.style.cssText = `left:${hx}px;top:${lay.save.y + 10}px;width:${Math.max(160, lay.save.x - 12 - hx)}px;text-align:center;font-size:18px;z-index:3;transition:opacity .4s`;
   hello.textContent = L('lab.hello').text;
   scene.el.append(hello);
   scene.scope.later(() => { hello.style.opacity = '0'; }, 4500);

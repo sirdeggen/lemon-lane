@@ -111,9 +111,9 @@ export function ledgerView(shell, props) {
   const cloth = ns('g', { class: 'cloth', 'pointer-events': 'none' });
   const clothY = py - 80 * K;
   // a linen cloth thrown over the scale: pillar, beam and pans all hide under it
-  const cw = 200 * K;
-  const ctop = py - 40 * K;
-  const cbot = py + (G.pillar + 40) * K;
+  const cw = 84 * K; // a small linen cloth over the beam's middle: the pans and the coins stay in sight
+  const ctop = py - 34 * K;
+  const cbot = py + 150 * K;
   cloth.innerHTML = `<path d="M${px - cw} ${cbot}Q${px - cw - 14 * K} ${py + 60 * K} ${px - cw * 0.55} ${ctop + 30 * K}Q${px - 60 * K} ${ctop - 30 * K} ${px} ${ctop - 34 * K}Q${px + 60 * K} ${ctop - 30 * K} ${px + cw * 0.55} ${ctop + 30 * K}Q${px + cw + 14 * K} ${py + 60 * K} ${px + cw} ${cbot}Q${px} ${cbot + 26 * K} ${px - cw} ${cbot}Z" fill="#F1E8CF"/><path d="M${px - cw} ${cbot}Q${px - cw - 14 * K} ${py + 60 * K} ${px - cw * 0.55} ${ctop + 30 * K}Q${px - 60 * K} ${ctop - 30 * K} ${px} ${ctop - 34 * K}Q${px + 60 * K} ${ctop - 30 * K} ${px + cw * 0.55} ${ctop + 30 * K}" fill="none" stroke="#D9CBA3" stroke-width="5"/>${[-0.7, -0.3, 0.1, 0.5, 0.85].map((f) => `<path d="M${px + f * cw} ${cbot - 6 * K}Q${px + (f + 0.06) * cw} ${py + 80 * K} ${px + f * 0.7 * cw} ${ctop + 20 * K}" stroke="#D9CBA3" stroke-width="4" fill="none"/>`).join('')}<path d="M${px - cw * 0.9} ${cbot - 18 * K}Q${px} ${cbot + 10 * K} ${px + cw * 0.9} ${cbot - 18 * K}" stroke="${P.cobaltLight}" stroke-width="6" fill="none" stroke-dasharray="14 10" opacity="0.7"/>`;
   const veil = ns('g', {});
   let clothOn = true;
@@ -176,7 +176,7 @@ ${sealed ? `<g transform="translate(${tw - 30} ${rowH / 2 - 3})"><circle r="20" 
     const till = d.lines.reduce((s, l) => s + l.paid - l.coins.reduce((a, c) => a + c, 0), 0);
     const ty2 = 12 + 6 * rowH + 6;
     const t = ns('g', { transform: `translate(0 ${ty2})`, 'pointer-events': 'none' }, rowsG);
-    t.innerHTML = `<path d="M10 0H${tw - 10}" stroke="${P.cobaltDeep}" stroke-width="3"/><text x="22" y="34" font-family="Andika, sans-serif" font-weight="700" font-size="24" fill="${P.cobaltDeep}">sales ${tot}</text><text x="${tw / 2 + 12}" y="34" font-family="Andika, sans-serif" font-weight="700" font-size="24" fill="${P.cobaltDeep}">till ${till}</text>`;
+    t.innerHTML = `<path d="M10 0H${tw - 10}" stroke="${P.cobaltDeep}" stroke-width="3"/><text x="22" y="34" font-family="Andika, sans-serif" font-weight="700" font-size="30" fill="${P.cobaltDeep}">sales ${tot}</text><text x="${tw / 2 + 12}" y="34" font-family="Andika, sans-serif" font-weight="700" font-size="30" fill="${P.cobaltDeep}">till ${till}</text>`;
   }
 
   function select(i) {
@@ -285,6 +285,7 @@ ${sealed ? `<g transform="translate(${tw - 30} ${rowH / 2 - 3})"><circle r="20" 
     if (ledger.solved(puzzle, st) && !wasSolved) {
       wasSolved = true;
       rosa.set('laugh');
+      shell.commitSolved();
       scene.scope.later(() => shell.solved(), 900);
     }
   }

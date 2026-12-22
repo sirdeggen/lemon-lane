@@ -41,6 +41,7 @@ export function plateView(app, scene, props) {
   app.setSign(sign);
   let i = props.startAt || 0;
   let mendBtn = null;
+  let notNow = null;
   let locked = false;
 
   const show = (idx) => {
@@ -59,7 +60,22 @@ export function plateView(app, scene, props) {
     app.say(line);
     if (item.button) {
       mendBtn?.remove();
-      mendBtn = tile(scene.el, { name: 'btn:mend', icon: item.mend === 'fiddler' ? 'jug' : 'ok', label: L(item.button).text, rect: { x: lay.skip.x - 220, y: lay.skip.y, w: 210, h: lay.skip.h }, primary: true, wide: true, onPress: () => mend(item, idx) });
+      // above the sign, never over its words; "Not now" has the same weight and keeps the choice open
+      const bx = Math.min(lay.sign.x + lay.sign.w - 210, w - 222);
+      const by = lay.sign.y - 96;
+      mendBtn = tile(scene.el, { name: 'btn:mend', icon: item.mend === 'fiddler' ? 'jug' : 'ok', label: L(item.button).text, rect: { x: bx, y: by, w: 210, h: lay.skip.h }, wide: true, onPress: () => mend(item, idx) });
+      notNow?.remove();
+      notNow = tile(scene.el, { name: 'btn:notnow', icon: 'next', label: 'Not now', rect: { x: bx - 222, y: by, w: 210, h: lay.skip.h }, wide: true, onPress: () => {
+        if (!app.inputReady || locked) return;
+        app.sfx.tap();
+        mendBtn?.remove();
+        notNow?.remove();
+        mendBtn = null;
+        notNow = null;
+        item.mend = null; // left for later: the mend is offered again where the story offers it, not here
+        item.button = null;
+        advance();
+      } });
     }
   };
 
@@ -67,7 +83,9 @@ export function plateView(app, scene, props) {
     if (locked) return;
     locked = true;
     mendBtn?.remove();
+    notNow?.remove();
     mendBtn = null;
+    notNow = null;
     const save = app.save;
     const kind = item.mend;
     item.mend = null; // done: Skip no longer stops here

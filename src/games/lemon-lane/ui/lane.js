@@ -161,6 +161,8 @@ export function laneView(app, scene, props) {
         app.say(line);
       });
     }
+    // people are tapped before the awning, the bench or the tiles behind them
+    people.parentNode?.append(people);
     // the fountain's water goes up and comes back down
     if (d.fountain) {
       const [fx, fy] = A.fountain;
@@ -241,15 +243,17 @@ export function laneView(app, scene, props) {
     app.chapterEnded(ch); // every road to a resting scene (a choice, the ending) counts toward the soft pause
     const mk = (name, icon, label, rect, fn, primary = false) => tile(scene.el, { name, icon, label, rect, primary, wide: true, onPress: () => { if (app.inputReady) { app.sfx.tap(); fn(); } } });
     restTiles.push(mk('btn:stay', 'stay', L('rest.stay').text, lay.b1, () => {
-      restTiles.forEach((t) => { t.style.visibility = 'hidden'; });
-      scene.scope.later(() => restTiles.forEach((t) => { t.style.visibility = 'visible'; }), 20000);
+      // stay and look: the buttons and the sign board step aside so the whole lane shows
+      const away = [...restTiles, sign.board, sign.speaker];
+      away.forEach((t) => { t.style.visibility = 'hidden'; });
+      scene.scope.later(() => away.forEach((t) => { t.style.visibility = ''; }), 20000);
     }));
     if (!lastCh && !props.done) restTiles.push(mk('btn:nextchapter', 'next', L('rest.next').text, lay.b2, () => {
       const nx = nextChapter(ch);
       app.silence();
       app.goTarget(app.entry(nx));
-    }, true));
-    else restTiles.push(mk('btn:again', 'again', L('rest.again').text, lay.b2, () => openAgain(), true));
+    }));
+    else restTiles.push(mk('btn:again', 'again', L('rest.again').text, lay.b2, () => openAgain()));
     restTiles.push(mk('btn:freeplay', 'free', L('rest.free').text, lay.b3, () => app.go('chooser', { back: { screen: 'rest', props } })));
     const line1 = `${ch}.rest.1`;
     if (ch !== 'c5' || !props.done) {

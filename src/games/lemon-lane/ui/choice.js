@@ -64,8 +64,8 @@ export function choiceView(app, scene, props) {
   const stage = createStage(scene.el, { ch: chNo, w, h, kind: 'ground' });
   scene.el.prepend(el('div', 'sky-fallback'));
   const land = app.o === 'l';
-  const audreyG = placePerson(stage.back, 'audrey', 'idle', { x: land ? 120 : 130, y: land ? 700 : 560, k: land ? 1.1 : 0.95, bust: false, light: LIGHTS[chNo - 1] });
-  const guests = beat.cast.map(([id, state]) => placePerson(stage.back, id, state, { x: land ? 1080 : 770, y: land ? 700 : 560, k: land ? 1.1 : 0.95, bust: false, light: LIGHTS[chNo - 1] }));
+  const audreyG = placePerson(stage.back, 'audrey', 'idle', { x: land ? 200 : 150, y: land ? 740 : 820, k: land ? 1.32 : 1.25, bust: false, light: LIGHTS[chNo - 1] });
+  const guests = beat.cast.map(([id, state]) => placePerson(stage.back, id, state, { x: land ? 1000 : 750, y: land ? 740 : 820, k: land ? 1.32 : 1.25, bust: false, light: LIGHTS[chNo - 1] }));
   const sg = signBoard(scene.el, lay, { onRepeat: () => app.repeat(), w, h });
   app.setSign(sg);
   topBar(app, scene, lay, { lane: false });

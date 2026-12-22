@@ -298,21 +298,22 @@ function ch5Mid(o, kind = 'counter') {
   return svgDoc(W, H, s, { seed: 12 });
 }
 
-/** The roof terrace: parapet, roof tiles, a chimney, pots. The sky window is the scene; far shows the night. */
+/** The roof terrace: a stone parapet with balusters, a chimney, a paved terracotta floor in perspective, pots. */
 function roofMid(o) {
-  const { W, H, G } = dims(o);
+  const { W, H } = dims(o);
   const Lt = L(5);
-  const top = o === 'l' ? 560 : 640;
-  let s = path(`M0 ${top}Q${W / 2} ${top - 18} ${W} ${top}V${H}H0Z`, '#6C4A8E');
-  for (let r = 0; r < 7; r += 1) {
-    const y = top + r * 46;
-    for (let c = -1; c < W / 60; c += 1) s += path(`M${c * 60 + (r % 2) * 30} ${y}q30 22 60 0v46h-60z`, r % 2 ? '#B2563A' : '#C9532E') + line(`M${c * 60 + (r % 2) * 30 + 4} ${y + 3}q26 18 52 0`, '#E0794B', 3, { opacity: 0.5 });
-  }
-  s += path(`M0 ${top - 18}Q${W / 2} ${top - 40} ${W} ${top - 18}V${top + 6}Q${W / 2} ${top - 18} 0 ${top + 6}Z`, '#E7E3F3');
-  // chimney at the left
-  s += cast(`M60 ${top}h80v-130h-80z`, top + 6, { ...Lt, scaleY: 0.5, dx: -0.35 }, { alpha: 0.35 });
-  s += path(slab(60, top - 130, 80, 134, 3, 3), '#D8D2E8') + path(slab(52, top - 144, 96, 18, 4, 3), '#8E3A22') + path(slab(70, top - 120, 60, 10, 5, 2), '#B9B2D0', { opacity: 0.6 });
-  // a pot with a lemon bush at the right
+  const top = o === 'l' ? 540 : 620;
+  // the floor: square terracotta paving receding to the parapet
+  let s = cobbles(-20, top, W + 40, H - top + 20, 52, Lt, { rows: 7, base: mix(P.terracotta, '#E9B2A2', 0.35) });
+  s += path(poly([[-20, top], [W + 20, top], [W + 20, top + 36], [-20, top + 36]], 3, 2), P.cast, { opacity: 0.5, style: 'mix-blend-mode:multiply' });
+  // the parapet: a low white wall with a cap and a row of balusters, and posts at both ends
+  s += path(slab(-10, top - 92, W + 20, 20, 5, 4), '#EEEAF8') + path(slab(-10, top - 92, W + 20, 7, 6, 3), '#FFFFFF', { opacity: 0.8 });
+  s += path(slab(-10, top - 14, W + 20, 16, 7, 3), '#E1DCF0');
+  for (let x = 16; x < W; x += 44) s += path(`M${x} ${top - 72}h20q8 24 0 36q-8 14 0 58h-20q8 -44 0 -58q-8 -12 0 -36z`, '#F4F1FB') + path(`M${x} ${top - 72}h7v94h-7z`, P.cast, { opacity: 0.18, style: 'mix-blend-mode:multiply' });
+  // chimney at the left, standing on the floor behind the parapet
+  s += cast(`M60 ${top - 92}h80v-120h-80z`, top + 10, { ...Lt, scaleY: 0.5, dx: -0.35 }, { alpha: 0.35 });
+  s += path(slab(60, top - 222, 80, 134, 3, 3), '#D8D2E8') + path(slab(52, top - 236, 96, 18, 4, 3), '#8E3A22') + path(slab(70, top - 212, 60, 10, 5, 2), '#B9B2D0', { opacity: 0.6 });
+  // a lemon bush in a pot at the right
   s += path(`M${W - 150} ${top + 40}L${W - 140} ${top - 20}H${W - 60}L${W - 50} ${top + 40}Z`, P.terracotta) + path(blob(W - 100, top - 50, 56, 44, 5), P.leafDeep) + path(blob(W - 108, top - 56, 40, 32, 6), P.leaf) + path(blob(W - 120, top - 44, 9, 7, 7), P.lemon) + path(blob(W - 84, top - 70, 9, 7, 8), P.lemon);
   s += rect(0, 0, W, H, '#1E4FA8', { opacity: 0.16, style: 'mix-blend-mode:multiply' });
   return svgDoc(W, H, s, { seed: 14 });
@@ -320,9 +321,8 @@ function roofMid(o) {
 
 function roofNear(o) {
   const { W, H } = dims(o);
-  let s = path(`M0 ${H - 120}Q${W / 2} ${H - 150} ${W} ${H - 120}V${H}H0Z`, '#5A3F7E');
-  for (let c = -1; c < W / 50; c += 1) s += path(`M${c * 50} ${H - 100}q25 18 50 0v100h-50z`, '#A04A30') + line(`M${c * 50 + 4} ${H - 97}q21 14 42 0`, '#D8714A', 3, { opacity: 0.45 });
-  return svgDoc(W, H, s, { seed: 15 });
+  // nothing in front of the controls: only a soft dark edge at the very bottom
+  return svgDoc(W, H, rect(0, H - 40, W, 40, P.cast, { opacity: 0.18, style: 'mix-blend-mode:multiply' }), { seed: 15 });
 }
 
 export const PLACES = {

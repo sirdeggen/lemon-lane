@@ -61,10 +61,10 @@ export function puzzleView(app, scene, props) {
   const strip = el('div', 'pavement');
   const sw = Math.min(w - 40, 18 * 30);
   const cell = Math.floor(sw / 18);
-  strip.style.cssText = `position:absolute;left:${Math.round((w - cell * 18) / 2)}px;top:${lay.barBottom + 6}px;width:${cell * 18}px;height:${cell}px;display:flex;pointer-events:none;gap:0`;
+  strip.style.cssText = `position:absolute;left:${Math.round((w - cell * 18) / 2)}px;top:${lay.barBottom + 8}px;width:${cell * 18}px;height:${cell}px;display:flex;pointer-events:none;gap:0;box-sizing:content-box;padding:4px;margin:-4px;background:var(--tile);border:3px solid var(--cobalt);border-radius:5px;box-shadow:3px 4px 0 var(--shadow)`;
   scene.el.append(strip);
   const paintStrip = () => {
-    strip.innerHTML = PUZZLES.map((p, i) => `<span style="width:${cell}px;height:${cell}px;display:block" data-tile="${i + 1}">${save.solved[p.id] ? tileSvg(storyTile(i + 1), cell).replace(/width="\d+" height="\d+"/, `width="${cell}" height="${cell}"`) : ''}</span>`).join('');
+    strip.innerHTML = PUZZLES.map((p, i) => `<span style="width:${cell}px;height:${cell}px;display:block;box-sizing:border-box${save.solved[p.id] ? '' : ';border:2px dashed rgba(30,79,168,0.28);border-radius:3px'}" data-tile="${i + 1}">${save.solved[p.id] ? tileSvg(storyTile(i + 1), cell).replace(/width="\d+" height="\d+"/, `width="${cell}" height="${cell}"`) : ''}</span>`).join('');
   };
   paintStrip();
 
@@ -109,6 +109,8 @@ export function puzzleView(app, scene, props) {
     setState,
     say: (x, o) => app.say(x, o),
     solved,
+    /** Written the moment she presses Hand it over, before any animation, so a reload cannot lose it. */
+    commitSolved: () => app.markSolved(puzzle.id),
     setPrimaryDim(dim) {
       primary?.api.setDim(dim);
     },

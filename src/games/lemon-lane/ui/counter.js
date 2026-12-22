@@ -338,6 +338,7 @@ export function counterView(shell, props) {
     }
     handing = true;
     shell.app.S.phase = 'handing';
+    shell.commitSolved();
     guest.set('handing');
     audrey.set('handing');
     app.sfx.handOver();

@@ -15,8 +15,8 @@ import { icon } from '../art/icons.js';
 import { L } from '../story.js';
 
 const LAY = {
-  l: { cloud: [520, 250], vane: [900, 300], book: [30, 500], frame: [440, 610], tokens: [440, 505], pantry: [730, 530], shelf: [730, 660], rosa: [1115, 560] },
-  p: { cloud: [420, 260], vane: [770, 300], book: [24, 600], frame: [470, 620], tokens: [470, 560], pantry: [90, 800], shelf: [490, 800], rosa: [800, 560] },
+  l: { cloud: [520, 250], vane: [880, 290], book: [30, 500], frame: [440, 610], tokens: [440, 505], pantry: [690, 530], shelf: [690, 660], rosa: [1135, 600] },
+  p: { cloud: [400, 250], vane: [640, 290], book: [24, 540], frame: [470, 620], tokens: [470, 560], pantry: [90, 830], shelf: [490, 830], rosa: [800, 610] },
 };
 const NIGHT = '#B8C6F0';
 
@@ -40,7 +40,7 @@ export function roofView(shell, props) {
   const ns = (name, attrs = {}, parent = front) => svgEl(name, attrs, parent);
   run.sceneIdx = Math.min(run.st.scene, d.scenes.length - 1);
 
-  const rosa = placePerson(back, 'rosa', 'kind-stern', { x: A.rosa[0], y: A.rosa[1], k: land ? 0.9 : 0.8, bust: true });
+  const rosa = placePerson(back, 'rosa', 'kind-stern', { x: A.rosa[0], y: A.rosa[1], k: land ? 1.05 : 0.95, bust: true });
   const limone = placeCat(front, 'watch', { x: land ? 380 : 20, y: land ? 440 : 520, k: 0.5 });
 
   // sky window: cloud, vane and the two shores
@@ -57,14 +57,15 @@ export function roofView(shell, props) {
     const toSea = sc.vane === 'sea';
     vaneG.innerHTML = `<rect x="-60" y="-90" width="120" height="${land ? 260 : 240}" fill="transparent" pointer-events="all"/><path d="M-4 30V${land ? 230 : 220}" stroke="#2B2468" stroke-width="10" stroke-linecap="round"/><path d="M-26 40H26M0 14V66" stroke="#2B2468" stroke-width="5" stroke-linecap="round"/><g transform="scale(${toSea ? -1 : 1} 1)"><path d="M-48 -6L44 -6L44 -20L76 0L44 20L44 6L-48 6L-62 -10L-62 10Z" fill="${P.lemon}" stroke="#2B2468" stroke-width="3.4" stroke-linejoin="round" transform="translate(0 0)"/></g><circle r="8" fill="#2B2468"/>`;
     // the shores: a wave on the left, a house on the right, named
-    const shore = (x, y, label, art_) => `<g transform="translate(${x} ${y})" pointer-events="none">${art_}<text y="44" text-anchor="middle" font-family="Andika, sans-serif" font-weight="700" font-size="22" fill="#E8EEFF">${label}</text></g>`;
+    const shore = (x, y, label, art_) => `<g transform="translate(${x} ${y})" pointer-events="none">${art_}<rect x="-40" y="34" width="80" height="34" rx="6" fill="${P.tile}" stroke="${P.cobalt}" stroke-width="3"/><text y="59" text-anchor="middle" font-family="Andika, sans-serif" font-weight="700" font-size="22" fill="${P.cobaltDeep}">${label}</text></g>`;
     skyG.querySelectorAll('.shore').forEach((n) => n.remove());
     const sea = ns('g', { class: 'shore' }, skyG);
     sea.innerHTML = shore(land ? 110 : 90, land ? 270 : 330, 'sea', `<path d="M-30 0Q-15 -16 0 0Q15 16 30 0" stroke="#E8EEFF" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-30 14Q-15 -2 0 14Q15 30 30 14" stroke="#9BC4F0" stroke-width="5" fill="none" stroke-linecap="round"/>`);
     const home = ns('g', { class: 'shore' }, skyG);
-    home.innerHTML = shore(land ? 1110 : 720, land ? 160 : 190, 'lane', `<path d="M-30 6L0 -24L30 6V32H-30Z" fill="#E8EEFF"/><path d="M-6 32V12H6V32Z" fill="${P.lemon}"/>`);
+    home.innerHTML = shore(land ? 1100 : 780, land ? 170 : 200, 'lane', `<path d="M-30 6L0 -24L30 6V32H-30Z" fill="#E8EEFF"/><path d="M-6 32V12H6V32Z" fill="${P.lemon}"/>`);
     chalk.replaceChildren();
-    if (st.tries > 0) {
+    // the chalk circles the clue only after the second miss: the first miss just lets her look again
+    if (st.tries > 1) {
       const cl = ns('ellipse', { cx: A.cloud[0], cy: A.cloud[1] - 10, rx: 190, ry: 130, fill: 'none', stroke: '#7FD6F2', 'stroke-width': 5, 'stroke-dasharray': '2 0', opacity: 0.95 }, chalk);
       void cl;
       if (sky.clue(puzzle, st) === 'both') ns('ellipse', { cx: A.vane[0], cy: A.vane[1], rx: 100, ry: 70, fill: 'none', stroke: '#7FD6F2', 'stroke-width': 5, opacity: 0.95 }, chalk);
@@ -196,6 +197,7 @@ export function roofView(shell, props) {
     const c = sky.consequence(puzzle, st);
     const next = sky.press(puzzle, st);
     app.S.phase = 'handing';
+    shell.commitSolved();
     await morning(c, st);
     app.S.phase = 'play';
     working = false;

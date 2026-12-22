@@ -449,7 +449,7 @@ Quiet help: after 25 seconds without any pointer input in a puzzle, the Hint til
       "idea": "Different people like different tastes; a card shows how.", "strands": ["ratio"],
       "who": "mia", "say": "I like it very sweet. My card shows how.",
       "done": "Sweet, just as Mia likes it.",
-      "hints": ["Look at Mia's card. Count the spoons.", "Two spoons for each lemon.", "Watch. One lemon, two sugars, three cups."],
+      "hints": ["Look at Mia's card. Match each picture.", "Every lemon has its spoons beside it.", "Watch. One lemon, two sugars, three cups."],
       "data": { "jugs": [ { "taster": "mia", "ratio": [1,2], "cpl": 3, "minCups": 3, "maxCups": 6 } ],
                 "cap": {"L":3,"S":6,"W":6}, "card": "taster" },
       "solution": [ {"L":1,"S":2,"W":3} ] },
@@ -1162,3 +1162,13 @@ These are the places where building the game showed a flaw or a better way. Ever
 - **Chapter 5 asks about the fair price at its start** through the plate sequence (`c5`, the price choice, `c5b`) instead of a tap on the stand's sign later.
 - **Plates** use a farther, smaller counter so that people stand on the cobbles in front of it.
 - **Commit trailer.** The task text asked for "Claude Opus 5.6", while the session's attribution reminder, which the earlier design commits also follow, names "Claude Sonnet 5.5"; the build commits use the reminder's line.
+
+## Round 2 changes (what the build now does)
+
+- **New game** asks on a picture: "Keep my lane" sits where New game was and is the primary tile; "Start again" is on the far side and needs a 0.7 s held press, 2 s after the scene appears. Taps never erase a save.
+- **Phones (width under 500)**: the picture is fitted to the width, never cropped; the sky and a tiled wall are painted out above and below it from the picture's own edge colours.
+- **Plates** are one picture per chapter (`art/plates.js`): quay steps and boat, arched door, market stalls, lantern lane, night lane, and the supper table, each with a foreground layer in front of the figures.
+- **People** are drawn with their own height, shoulders, head, hair, clothes and stance; arms bend, hands have fingers, faces turn. The thirsty face is a sad (inner brows up), never an angry one.
+- **Light**: hard cobalt-violet shadows (`P.cast`), a solid lemon sun with a hard halo, a thinner wash.
+- Continue asks again a choice that was quit in front of, and shows the ending if it was not seen; "c5b" is saved; the soft pause counts every resting scene; the lane starts bare; Hand it over is written before the animation.
+- p08 is now "Change for a Ten" (price 6, paid 10, a two-place dish: two 2-coins). The fair price slip says a jug costs six coins, so two coins a glass exactly pays for it.
