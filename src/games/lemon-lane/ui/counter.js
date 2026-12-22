@@ -10,6 +10,7 @@ import { createDrag } from './drag.js';
 import { bindPress } from '../../../press.js';
 import { L } from '../story.js';
 import { cabinetFan } from './fan.js';
+import { nearestIndex } from './kit.js';
 
 const PURSE_COLS = 5;
 const SLOT = 76;
@@ -82,6 +83,7 @@ export function counterView(shell, props) {
   // hit area of the dish: the pan that takes coins
   const dishTarget = svgEl('rect', { x: -112, y: 52, width: 224, height: 110, fill: 'transparent', 'data-name': 'dish', 'pointer-events': 'all', rx: 20 }, mode === 'pay' ? panR : panL);
   dishTarget.removeAttribute('data-name');
+  (mode === 'pay' ? panR : panL).prepend(dishTarget); // under the coins, so taking one back still works
   const dishRing = svgEl('rect', { x: -108, y: 56, width: 216, height: 102, rx: 22, class: 'want-ring', fill: 'none', stroke: P.lemonDeep, 'stroke-width': 5, 'stroke-dasharray': '10 8', opacity: 0 }, mode === 'pay' ? panR : panL);
 
   // beam physics: spring with damping ratio 0.55 and period 0.7 s
@@ -221,9 +223,11 @@ export function counterView(shell, props) {
       const g = svgEl('g', { transform: `translate(${x} ${y}) scale(${slots ? 0.74 : 0.74})`, class: 'dishcoin', role: 'button', tabindex: 0, 'aria-label': `Take the ${v} coin back`, 'data-name': `dishcoin:${i}` }, dishG);
       const hit = Math.max(art.px(64) / (0.74 * K), 86);
       g.innerHTML = `<rect x="${-hit / 2}" y="${-hit / 2}" width="${hit}" height="${hit}" fill="transparent" pointer-events="all"/>${PR.coin(v, { shade: false })}`;
-      bindPress(g, () => {
+      bindPress(g, (e) => {
         if (!shell.active()) return;
-        const n = coin.take(puzzle, run.st, v);
+        // coins in the dish overlap a little: the one nearest the finger comes back
+        const at = nearestIndex(dishG, e);
+        const n = coin.take(puzzle, run.st, run.st.dish[at] ?? v);
         if (n !== run.st) {
           app.sfx.coinBack();
           shell.setState(n);

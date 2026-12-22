@@ -135,6 +135,10 @@ export function boardView(shell, props) {
         strokeCells[r.id] = sg;
       }
       g.innerHTML = inner;
+      if (d.mode === 'build') {
+        const lab = ns('rect', { x: sx + 36, y: y - rowH / 2 + 4, width: 112, height: rowH - 8, fill: 'transparent', 'pointer-events': 'all', role: 'button', tabindex: 0, 'aria-label': `Choose ${r.label} as the answer`, 'data-name': `label:${r.id}` }, g);
+        bindPress(lab, () => { if (shell.active()) rowTap(r.id); });
+      }
       // the lane: a hit area, dotted circles where nothing is yet, and the tokens
       const lane = ns('rect', { x: laneX - 10, y: y - rowH / 2 + 6, width: laneW + 20, height: rowH - 12, rx: 14, fill: 'transparent', 'pointer-events': 'all', 'data-target': `row:${r.id}`, 'data-name': `row:${r.id}`, class: 'lane', role: 'button', 'aria-label': `${r.label} row` }, g);
       rowNodes[r.id] = lane;
@@ -176,6 +180,11 @@ export function boardView(shell, props) {
 
   function takeBack(rowId, j) {
     if (!shell.active()) return;
+    // once every row is covered the glasses are how she chooses her answer; Undo still takes things back
+    if (d.mode === 'build' && tally.allCovered(puzzle, shell.state())) {
+      rowTap(rowId);
+      return;
+    }
     const n = tally.take(puzzle, shell.state(), rowId, j);
     if (n !== shell.state()) {
       app.sfx.coinBack();

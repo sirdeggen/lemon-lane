@@ -7,7 +7,7 @@ import { GEOM } from '../art/world.js';
 import { createStage, svgEl } from './stage.js';
 import { placePerson, placeCat } from './figures.js';
 import { createDrag } from './drag.js';
-import { tile, el, place, signBoard } from './kit.js';
+import { tile, el, place, signBoard, nearestIndex } from './kit.js';
 import { topBar } from './bar.js';
 import { cabinetFan } from './fan.js';
 import { workshop } from './workshop.js';
@@ -99,6 +99,8 @@ function scaleLab(app, scene, holder, lay) {
   const coinsR = svgEl('g', {}, panR);
   const hitL = svgEl('rect', { x: -112, y: 40, width: 224, height: 124, fill: 'transparent', 'pointer-events': 'all', rx: 20 }, panL);
   const hitR = svgEl('rect', { x: -112, y: 40, width: 224, height: 124, fill: 'transparent', 'pointer-events': 'all', rx: 20 }, panR);
+  panL.prepend(hitL);
+  panR.prepend(hitR);
   const spring = { a: 0, v: 0, t: 0 };
   const draw = () => {
     beamG.setAttribute('transform', `translate(${px} ${py}) scale(${K}) rotate(${spring.a.toFixed(2)})`);
@@ -155,11 +157,12 @@ function scaleLab(app, scene, holder, lay) {
       list.forEach((v, i) => {
         const x = (i % 5 - Math.min(4, list.length - 1) / 2) * 36 + (who === 'left' ? 0 : 0);
         const y = 74 - Math.floor(i / 5) * 18;
-        const c = svgEl('g', { transform: `translate(${x} ${y}) scale(.56)`, role: 'button', tabindex: 0, 'aria-label': `Take the ${v} coin off`, 'data-name': `${who}coin:${i}` }, g);
+        const c = svgEl('g', { transform: `translate(${x} ${y}) scale(.56)`, role: 'button', tabindex: 0, 'aria-label': `Take the ${v} coin off`, 'data-name': `${who}coin:${i}`, class: 'dishcoin' }, g);
         const hit = Math.max(art.px(64) / (0.56 * K), 100);
         c.innerHTML = `<rect x="${-hit / 2}" y="${-hit / 2}" width="${hit}" height="${hit}" fill="transparent" pointer-events="all"/>${PR.coin(v, { shade: false })}`;
-        bindPress(c, () => {
-          list.splice(i, 1);
+        bindPress(c, (e) => {
+          const at = nearestIndex(g, e);
+          list.splice(at < 0 ? i : at, 1);
           app.sfx.coinBack();
           refresh();
         });

@@ -8,7 +8,7 @@ import { GEOM } from '../art/world.js';
 import { placePerson, placeCat } from './figures.js';
 import { svgEl } from './stage.js';
 import { createDrag } from './drag.js';
-import { tile } from './kit.js';
+import { tile, nearestIndex } from './kit.js';
 import { bindPress } from '../../../press.js';
 import { CAST, SKIN } from '../../../cast.js';
 import { L } from '../story.js';
@@ -71,6 +71,7 @@ export function ledgerView(shell, props) {
   const paidG = ns('g', { transform: 'translate(0 96) scale(1.2)' }, panR);
   const dishHit = ns('rect', { x: -112, y: 52, width: 224, height: 110, fill: 'transparent', 'pointer-events': 'all', rx: 20, 'data-target': 'dish' }, panL);
   drag.target(dishHit, { id: 'dish', accepts: (p) => p.id.startsWith('coin:') });
+  panL.prepend(dishHit); // under the coins, so giving one back still works
   const spring = { a: 0, v: 0, target: 0 };
   const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
   function drawBeam() {
@@ -207,10 +208,14 @@ ${sealed ? `<g transform="translate(${tw - 30} ${rowH / 2 - 3})"><circle r="20" 
     paidG.innerHTML = PR.coin(l.paid);
     st.coins[selected].forEach((c, k) => {
       const pos = [[44, 104], [70, 100], [44, 80], [70, 78], [58, 60], [32, 62]][k] || [56, 70];
-      const g = ns('g', { transform: `translate(${pos[0]} ${pos[1]}) scale(.62)`, role: 'button', tabindex: 0, 'aria-label': `Give the ${c} coin back`, 'data-name': `dishcoin:${k}` }, dishG);
+      const g = ns('g', { transform: `translate(${pos[0]} ${pos[1]}) scale(.62)`, role: 'button', tabindex: 0, 'aria-label': `Give the ${c} coin back`, 'data-name': `dishcoin:${k}`, class: 'dishcoin' }, dishG);
       const hit = Math.max(art.px(64) / (0.62 * K), 100);
       g.innerHTML = `<rect x="${-hit / 2}" y="${-hit / 2}" width="${hit}" height="${hit}" fill="transparent" pointer-events="all"/>${PR.coin(c, { shade: false })}`;
-      bindPress(g, () => shell.active() && mend(c, -1));
+      bindPress(g, (e) => {
+        if (!shell.active()) return;
+        const at = nearestIndex(dishG, e);
+        mend(shell.state().coins[selected][at] ?? c, -1);
+      });
     });
     const diff = ledger.lineDiff(puzzle, st, selected);
     const target = diff === 0 ? 0 : -Math.max(-14, Math.min(14, diff * 3.5));

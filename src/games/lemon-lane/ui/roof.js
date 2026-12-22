@@ -143,7 +143,10 @@ export function roofView(shell, props) {
       const hit = Math.max(art.px(72), 82);
       g.innerHTML = `<circle class="sel" r="46" fill="none" stroke="${P.lemon}" stroke-width="5" stroke-dasharray="9 6"/><rect x="${-hit / 2}" y="${-hit / 2}" width="${hit}" height="${hit}" fill="transparent" pointer-events="all"/>${jugToken()}`;
       if (i < 4 - st.jugs) drag.piece(g, { id: `jug:${i}`, home: [x, y], clone: true, keep: false, data: {} });
-      else g.setAttribute('opacity', 0.25);
+      else {
+        g.setAttribute('opacity', 0.25);
+        g.removeAttribute('data-name');
+      }
     }
     shelfG.querySelectorAll('.slotjug').forEach((n) => n.remove());
     for (let i = 0; i < 4; i += 1) {

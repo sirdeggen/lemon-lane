@@ -94,3 +94,18 @@ export function signBoard(parent, rects, { onRepeat, w, h }) {
 }
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Of the groups with class `cls` inside `root`, the index of the one whose centre is nearest to where the finger landed. */
+export function nearestIndex(root, e, cls = 'dishcoin') {
+  let best = -1;
+  let bd = Infinity;
+  [...root.querySelectorAll(`.${cls}`)].forEach((n, i) => {
+    const r = n.getBoundingClientRect();
+    const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+    if (d < bd) {
+      bd = d;
+      best = i;
+    }
+  });
+  return best;
+}

@@ -216,7 +216,8 @@ export function createApp(root, api) {
     if (S.screen === 'title') pluck.start();
     else pluck.stop();
     const tomas = derived(save).tomasPlays;
-    if (tomas && (S.screen === 'lane' || S.screen === 'rest' || S.screen === 'plate-end')) tune.start();
+    const ending = S.screen === 'plate' && S.props?.chapter === 'end';
+    if (tomas && (S.screen === 'lane' || S.screen === 'rest' || ending)) tune.start();
     else tune.stop();
   }
   app.syncAmbience = syncAmbience;
