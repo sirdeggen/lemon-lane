@@ -33,8 +33,13 @@ export function counterView(shell, props) {
   // ---- people ------------------------------------------------------------------------
   const audrey = placePerson(back, 'audrey', 'idle', { x: G.audreyX, y: G.back + 10, k: G.fig * 0.96 });
   const guest = placePerson(back, puzzle.who, 'idle', { x: G.guestX, y: G.back + 10, k: G.fig * 0.96 });
-  const catPos = land ? [28, 612, 0.62] : [34, 800, 0.62];
+  const catPos = land ? [214, 606, 0.62] : [34, 770, 0.62];
   const limone = placeCat(front, 'watch', { x: catPos[0], y: catPos[1], k: catPos[2] });
+
+  if (!land) {
+    const decor = ns('g', { 'pointer-events': 'none' });
+    decor.innerHTML = `<g transform="translate(120 650) scale(.9)">${PR.crate(5)}</g><g transform="translate(790 660) scale(.55)">${PR.jugGlass({ cups: 8, color: '#F3D34A', label: false })}</g><g transform="translate(700 690)">${PR.tumbler()}</g><g transform="translate(745 696)">${PR.tumbler()}</g>`;
+  }
 
   // ---- shadows on the counter (violet, multiplied) ---------------------------------------
   const shadows = ns('g', { class: 'shadows', style: 'mix-blend-mode:multiply', 'pointer-events': 'none' });

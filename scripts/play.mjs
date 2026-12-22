@@ -50,7 +50,6 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
       await tap(dish.x, dish.y);
     }
     await settle(page, 380);
-    if (process.env.PLAYDEBUG) console.log('placed', via, coinValue, JSON.stringify(await state(page).then((x) => x.engine?.dish)));
   };
   const solvePuzzle = async (viaFirst = 'drag') => {
     let first = true;

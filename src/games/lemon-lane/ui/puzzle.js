@@ -210,7 +210,11 @@ export function puzzleView(app, scene, props) {
   }
 
   const view = KINDS[puzzle.kind](shell, props);
-  if (['coin', 'mix', 'ledger'].includes(puzzle.kind)) counterGifts(shell, app.o === 'l' ? { x: 124, y: 694 } : { x: 120, y: 862 });
+  if (['coin', 'mix', 'ledger'].includes(puzzle.kind)) {
+    // where the glass and the jar stand so that they cover nothing: each material has a free corner of the counter
+    const at = { coin: { l: [124, 694], p: [120, 862] }, mix: { l: [905, 690], p: [790, 700] }, ledger: { l: [405, 692], p: [470, 862] } }[puzzle.kind][app.o];
+    counterGifts(shell, { x: at[0], y: at[1] });
+  }
 
   // ---- entry lines ----------------------------------------------------------------------------
   if (props.intro) {

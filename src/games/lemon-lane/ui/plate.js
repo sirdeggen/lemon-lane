@@ -6,15 +6,16 @@ import { topBar } from './bar.js';
 import { plateFor } from '../flow.js';
 import { L, voiceOf } from '../story.js';
 import * as PR from '../art/props.js';
+import { LIGHTS } from '../art/palette.js';
 
 // Who stands where, as [id, state, xLandscape, xPortrait, from-line-index]. Feet are on the ground line.
 const CAST_AT = {
-  c1: [['rosa', 'idle', 880, 650, 0], ['audrey', 'idle', 330, 250, 0], ['mia', 'wave', 1080, 780, 6]],
-  c2: [['audrey', 'idle', 360, 250, 0], ['mia', 'idle', 760, 520, 0], ['olivia', 'idle', 1000, 720, 0]],
-  c3: [['audrey', 'idle', 420, 280, 0], ['luke', 'idle', 820, 560, 0], ['bella', 'idle', 1040, 740, 0]],
-  c4: [['audrey', 'idle', 260, 220, 0], ['bella', 'idle', 520, 400, 1], ['daddy', 'idle', 860, 600, 0], ['tristan', 'idle', 1070, 770, 0]],
-  c5: [['rosa', 'idle', 820, 600, 1], ['audrey', 'idle', 380, 270, 0], ['mommy', 'idle', 1060, 760, 3]],
-  c5b: [['rosa', 'idle', 820, 600, 0], ['audrey', 'idle', 380, 270, 0]],
+  c1: [['rosa', 'wave', 880, 650, 0], ['audrey', 'idle', 330, 250, 0], ['mia', 'wave', 1080, 780, 6]],
+  c2: [['audrey', 'counting', 360, 250, 0], ['mia', 'sip', 760, 520, 0], ['olivia', 'wave', 1000, 720, 0]],
+  c3: [['audrey', 'idle', 420, 280, 0], ['luke', 'handing', 820, 560, 0], ['bella', 'wave', 1040, 740, 0]],
+  c4: [['audrey', 'idle', 260, 220, 0], ['bella', 'wave', 520, 400, 1], ['daddy', 'hold', 860, 600, 0], ['tristan', 'shrug', 1070, 770, 0]],
+  c5: [['rosa', 'kind-stern', 820, 600, 1], ['audrey', 'idle', 380, 270, 0], ['mommy', 'sip', 1060, 760, 3]],
+  c5b: [['rosa', 'kind-stern', 820, 600, 0], ['audrey', 'thinking', 380, 270, 0]],
   end: [['rosa', 'laugh', 840, 600, 0], ['audrey', 'glad', 420, 300, 0], ['mia', 'glad', 190, 130, 0], ['tomas', 'playing', 1050, 770, 0]],
 };
 const GROUND = { l: 765, p: 950 };
@@ -29,7 +30,7 @@ export function plateView(app, scene, props) {
   scene.el.prepend(el('div', 'sky-fallback'));
   const land = app.o === 'l';
   const k = land ? 1.42 : 1.3;
-  const figs = (CAST_AT[chapter] || []).map(([id, state, xl, xp, from]) => ({ id, from, api: placePerson(stage.back, id, state, { x: land ? xl : xp, y: GROUND[app.o], k, bust: false }), base: state }));
+  const figs = (CAST_AT[chapter] || []).map(([id, state, xl, xp, from]) => ({ id, from, api: placePerson(stage.back, id, state, { x: land ? xl : xp, y: GROUND[app.o], k, bust: false, light: LIGHTS[chNo - 1] }), base: state }));
   // at the Lantern Supper everybody holds a glass
   const withGlass = (f) => {
     if (chapter !== 'end' || f.id === 'tomas') return;

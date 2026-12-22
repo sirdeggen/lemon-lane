@@ -15,7 +15,7 @@ import { icon } from '../art/icons.js';
 import { L } from '../story.js';
 
 const LAY = {
-  l: { cloud: [520, 250], vane: [900, 300], book: [30, 520], frame: [440, 610], tokens: [440, 505], pantry: [730, 530], shelf: [730, 660], rosa: [1115, 560] },
+  l: { cloud: [520, 250], vane: [900, 300], book: [30, 500], frame: [440, 610], tokens: [440, 505], pantry: [730, 530], shelf: [730, 660], rosa: [1115, 560] },
   p: { cloud: [420, 260], vane: [770, 300], book: [24, 600], frame: [470, 620], tokens: [470, 560], pantry: [90, 800], shelf: [490, 800], rosa: [800, 560] },
 };
 const NIGHT = '#B8C6F0';
@@ -80,7 +80,7 @@ export function roofView(shell, props) {
   // Rosa's book: three cloud pages and the history table
   const bookG = ns('g', { transform: `translate(${A.book[0]} ${A.book[1]})`, role: 'img', 'aria-label': "Rosa's weather book: puffy cumulus means a fair day, flat stratus a dull day, tall cumulonimbus rain. Sunny days sell nine glasses, cloudy six, rainy three." });
   const bw = land ? 380 : 420;
-  const bh = 230;
+  const bh = 244;
   bookG.innerHTML = `<rect x="6" y="8" width="${bw}" height="${bh}" fill="${P.shadow}" opacity="0.34" style="mix-blend-mode:multiply"/><rect width="${bw}" height="${bh}" fill="${P.tile}"/>${frame(0, 0, bw, bh, 14)}<path d="M${bw / 2} 14V${bh - 14}" stroke="${P.cobalt}" stroke-width="4"/>`;
   const pages = ns('g', {}, bookG);
   const pg = [['cumulus', 'Cumulus'], ['stratus', 'Stratus'], ['cumulonimbus', 'Storm']];
@@ -94,7 +94,7 @@ export function roofView(shell, props) {
     const g = ns('g', { transform: `translate(${bw * 0.5 + 18} ${44 + i * 58})`, 'pointer-events': 'none' }, bookG);
     g.innerHTML = `${weatherIcon(w).replace('class="ico"', 'class="ico"').replace('width="58" height="58"', 'width="40" height="40"')}${Array.from({ length: jugs }, (_, j) => `<g transform="translate(${52 + j * 36} 4) scale(.64)">${PR.tumbler().replace(/<ellipse[^>]*>/, '')}</g>`).join('')}<text x="${52 + jugs * 36 + 6}" y="30" font-family="Andika, sans-serif" font-weight="700" font-size="20" fill="${P.cobaltDeep}">${glasses}</text>`;
   });
-  ns('text', { x: bw * 0.75 + 8, y: bh - 14, 'text-anchor': 'middle', 'font-family': 'Andika, sans-serif', 'font-weight': 700, 'font-size': 18, fill: P.cobalt }, bookG).textContent = 'a jug = 3 glasses';
+  ns('text', { x: bw * 0.75 + 8, y: bh - 26, 'text-anchor': 'middle', 'font-family': 'Andika, sans-serif', 'font-weight': 700, 'font-size': 17, fill: P.cobalt }, bookG).textContent = 'a jug = 3 glasses';
 
   // "Tomorrow": the frame with a slot for the weather, and the three weather tokens; the pantry and the stand shelf for jugs
   const drag = createDrag({

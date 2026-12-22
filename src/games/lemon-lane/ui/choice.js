@@ -9,6 +9,7 @@ import { person } from '../art/people.js';
 import * as PR from '../art/props.js';
 import { P } from '../art/palette.js';
 import { L } from '../story.js';
+import { LIGHTS } from '../art/palette.js';
 import { bindPress } from '../../../press.js';
 
 const sign = (n) => `<g><rect x="30" y="14" width="140" height="92" rx="10" fill="${P.tile}" stroke="${P.cobalt}" stroke-width="6"/><rect x="30" y="14" width="140" height="16" rx="8" fill="${P.lemon}"/><text x="100" y="86" text-anchor="middle" font-family="Andika, sans-serif" font-weight="700" font-size="58" fill="${P.cobaltDeep}">${n}</text><path d="M60 106v34M140 106v34" stroke="#6B4A2E" stroke-width="6"/></g>${Array.from({ length: Math.min(n, 6) }, (_, i) => `<g transform="translate(${34 + i * 26} 150) scale(.42)">${PR.coin(2, { shade: false })}</g>`).join('')}`;
@@ -62,8 +63,8 @@ export function choiceView(app, scene, props) {
   const stage = createStage(scene.el, { ch: chNo, w, h, kind: 'ground' });
   scene.el.prepend(el('div', 'sky-fallback'));
   const land = app.o === 'l';
-  const audreyG = placePerson(stage.back, 'audrey', 'idle', { x: land ? 120 : 130, y: land ? 700 : 560, k: land ? 1.1 : 0.95, bust: false });
-  const guests = beat.cast.map(([id, state]) => placePerson(stage.back, id, state, { x: land ? 1080 : 770, y: land ? 700 : 560, k: land ? 1.1 : 0.95, bust: false }));
+  const audreyG = placePerson(stage.back, 'audrey', 'idle', { x: land ? 120 : 130, y: land ? 700 : 560, k: land ? 1.1 : 0.95, bust: false, light: LIGHTS[chNo - 1] });
+  const guests = beat.cast.map(([id, state]) => placePerson(stage.back, id, state, { x: land ? 1080 : 770, y: land ? 700 : 560, k: land ? 1.1 : 0.95, bust: false, light: LIGHTS[chNo - 1] }));
   const sg = signBoard(scene.el, lay, { onRepeat: () => app.repeat(), w, h });
   app.setSign(sg);
   topBar(app, scene, lay, { lane: false });

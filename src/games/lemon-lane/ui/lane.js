@@ -9,7 +9,7 @@ import { derived } from '../save.js';
 import { PUZZLES, CHAPTERS, puzzleById } from '../puzzles.js';
 import { storyTile } from '../tiles.js';
 import { tileGroup } from '../art/tile.js';
-import { P } from '../art/palette.js';
+import { P, LIGHTS } from '../art/palette.js';
 import { L } from '../story.js';
 import { CAST } from '../../../cast.js';
 import { nextChapter } from '../flow.js';
@@ -92,8 +92,9 @@ export function laneView(app, scene, props) {
       if (!spec) return;
       const [x, y, k, mode] = spec;
       const bust = mode === 'bust';
-      const state = id === 'audrey' ? 'idle' : id === 'rosa' ? 'idle' : benchSeated.has(id) ? 'sip' : 'idle';
-      const f = placePerson(people, id, state, { x, y, k, bust });
+      const POSE = { audrey: 'idle', rosa: 'laugh', luke: 'handing', tristan: 'shrug', bella: 'wave', daddy: 'hold', mommy: 'sip', hugh: 'thinking', mia: 'sip', olivia: 'sip' };
+      const state = benchSeated.has(id) ? 'sip' : POSE[id] || 'idle';
+      const f = placePerson(people, id, state, { x, y, k, bust, light: LIGHTS[chNo - 1] });
       f.g.setAttribute('role', 'button');
       f.g.setAttribute('tabindex', '0');
       f.g.setAttribute('aria-label', NAMES[id] || id);
@@ -108,7 +109,7 @@ export function laneView(app, scene, props) {
     });
     if (d.tomasPlays || d.tomasWaits) {
       const spec = A.people.tomas;
-      const f = placePerson(people, 'tomas', d.tomasPlays ? 'playing' : 'waiting', { x: spec[0], y: spec[1], k: spec[2], bust: false });
+      const f = placePerson(people, 'tomas', d.tomasPlays ? 'playing' : 'waiting', { x: spec[0], y: spec[1], k: spec[2], bust: false, light: LIGHTS[chNo - 1] });
       f.g.setAttribute('role', 'button');
       f.g.setAttribute('tabindex', '0');
       f.g.setAttribute('aria-label', 'Tomas');
