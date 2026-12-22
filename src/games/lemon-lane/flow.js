@@ -15,6 +15,7 @@ export function plateFor(chapterId, save) {
       return lines;
     }
     case 'c5': return ['c5.1', 'c5.2', 'c5.3'].map((id) => ({ id }));
+    case 'c5b': return ['c5.4', 'c5.5'].map((id) => ({ id }));
     case 'end': {
       const lines = [{ id: 'end.1' }, { id: 'end.2' }];
       if (!c.fiddlerPoured) lines.push({ id: 'end.t1', button: 'end.t.btn', mend: 'fiddler' });
@@ -39,6 +40,13 @@ export function afterPuzzle(save, puzzleId) {
   return { to: 'rest', chapter: ch.id };
 }
 
+/** Where a chapter begins: its plate, and what follows the plate. Chapter 5 asks about the fair price once, then reads the sky. */
+export function chapterEntry(chapterId, solved) {
+  const first = { to: 'puzzle', id: firstOpen(chapterId, solved) };
+  if (chapterId === 'c5') return { to: 'plate', chapter: 'c5', then: { to: 'beat', beat: 'price2', then: { to: 'plate', chapter: 'c5b', then: first } } };
+  return { to: 'plate', chapter: chapterId, then: first };
+}
+
 /** The chapter whose plate comes after the resting scene of `chapterId`, or null after the last. */
 export function nextChapter(chapterId) {
   const i = CHAPTERS.findIndex((c) => c.id === chapterId);
@@ -53,6 +61,7 @@ export function firstOpen(chapterId, solved) {
 
 /** Where Continue leads. */
 export function continueTarget(save) {
+  if (save.chapter === 'c5' && save.seenPlates.includes('c5') && !save.seenPlates.includes('c5b') && !save.inPuzzle && !save.solved.p16) return { to: 'beat', beat: 'price2', then: { to: 'plate', chapter: 'c5b', then: { to: 'puzzle', id: 'p16' } } };
   if (save.chapter === 'done') return { to: 'lane' };
   if (save.inPuzzle) return { to: 'puzzle', id: save.inPuzzle.id, resume: true };
   const ch = save.chapter;
@@ -61,7 +70,7 @@ export function continueTarget(save) {
   const next = PUZZLES.find((p) => !save.solved[p.id]);
   if (!next) return { to: 'lane' };
   const nextCh = chapterOf(next.id);
-  if (!save.seenPlates.includes(nextCh.id)) return { to: 'plate', chapter: nextCh.id, then: { to: 'puzzle', id: next.id } };
+  if (!save.seenPlates.includes(nextCh.id)) return chapterEntry(nextCh.id, save.solved);
   return { to: 'puzzle', id: next.id };
 }
 
