@@ -66,18 +66,18 @@ function puzzleLayout(f) {
   const o = bar(f);
   const primW = f.narrow ? 150 : 208;
   const primary = rect(f.r - primW, f.b - MAIN, primW, MAIN);
+  // hint sits left of the action, on the same row, so it never covers the counter's purse
   let hint;
-  if (f.portrait && !f.narrow) hint = rect(primary.x - GAP - TILE, f.b - TILE, TILE, TILE);
-  else hint = rect(primary.x + (primW - TILE) / 2, primary.y - GAP - TILE, TILE, TILE);
+  if (f.narrow) hint = rect(primary.x + (primW - TILE) / 2, primary.y - GAP - TILE, TILE, TILE);
+  else hint = rect(primary.x - GAP - TILE, f.b - TILE, TILE, TILE);
   const undo = rect(f.l, f.b - TILE, TILE, TILE);
   const tipout = rect(f.l + TILE + GAP, f.b - TILE, TILE, TILE);
   Object.assign(o, { primary, hint, undo, tipout });
   if (f.portrait) {
-    // two rows: the sign board above the buttons
     const rowTop = f.narrow ? hint.y : Math.min(primary.y, hint.y);
     Object.assign(o, sign(f, f.l, f.r, rowTop - GAP, 96));
   } else {
-    Object.assign(o, sign(f, tipout.x + TILE + GAP, primary.x - GAP, f.b, 96));
+    Object.assign(o, sign(f, tipout.x + TILE + GAP, hint.x - GAP, f.b, 96));
   }
   return o;
 }
@@ -87,21 +87,20 @@ export function sceneLayout(kind, w, h, ins = {}) {
   switch (kind) {
     case 'title': {
       const o = bar(f, { lane: false, ribbon: false });
-      const bw = f.narrow ? Math.floor((f.w - GAP) / 2) : Math.min(210, Math.floor((f.w - 4 * GAP - TILE * 2) / 4));
-      const ww = Math.max(bw, 150);
+      const ww = f.portrait || f.narrow ? Math.min(260, Math.floor((f.w - GAP) / 2) - 4) : Math.min(210, Math.floor((f.w - 4 * GAP - 132 * 2) / 4));
       if (f.portrait || f.narrow) {
         const y2 = f.b - MAIN;
         const y1 = y2 - GAP - MAIN;
         const total = 2 * ww + GAP;
         const x = f.l + (f.w - total) / 2;
         Object.assign(o, { b1: rect(x, y1, ww, MAIN), b2: rect(x + ww + GAP, y1, ww, MAIN), b3: rect(x, y2, ww, MAIN), b4: rect(x + ww + GAP, y2, ww, MAIN) });
-        o.grownups = rect(f.l, y1 - GAP - 64, 64, 64);
+        o.grownups = rect(f.l, y1 - GAP - 64, 132, 64);
       } else {
         const total = 4 * ww + 3 * GAP;
-        const x = f.l + TILE + GAP + (f.w - TILE - GAP - total) / 2;
+        const x = f.l + 132 + GAP + (f.w - 132 - GAP - total) / 2;
         const y = f.b - MAIN;
         Object.assign(o, { b1: rect(x, y, ww, MAIN), b2: rect(x + ww + GAP, y, ww, MAIN), b3: rect(x + 2 * (ww + GAP), y, ww, MAIN), b4: rect(x + 3 * (ww + GAP), y, ww, MAIN) });
-        o.grownups = rect(f.l, f.b - 64, 64, 64);
+        o.grownups = rect(f.l, f.b - 64, 132, 64);
       }
       return o;
     }

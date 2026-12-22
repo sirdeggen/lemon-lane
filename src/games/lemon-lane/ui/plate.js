@@ -1,0 +1,120 @@
+// A story plate: one illustration per chapter with its cast, and the lines told on the sign board, one at a time.
+import { createStage } from './stage.js';
+import { placePerson } from './figures.js';
+import { tile, signBoard, el } from './kit.js';
+import { topBar } from './bar.js';
+import { plateFor } from '../flow.js';
+import { L, voiceOf } from '../story.js';
+
+// Who stands where, as [id, state, xLandscape, xPortrait, from-line-index]. Feet are on the ground line.
+const CAST_AT = {
+  c1: [['rosa', 'idle', 880, 650, 0], ['audrey', 'idle', 330, 250, 0], ['mia', 'wave', 1080, 780, 6]],
+  c2: [['audrey', 'idle', 360, 250, 0], ['mia', 'idle', 760, 520, 0], ['olivia', 'idle', 1000, 720, 0]],
+  c3: [['audrey', 'idle', 420, 280, 0], ['luke', 'idle', 820, 560, 0], ['bella', 'idle', 1040, 740, 0]],
+  c4: [['audrey', 'idle', 260, 220, 0], ['bella', 'idle', 520, 400, 1], ['daddy', 'idle', 860, 600, 0], ['tristan', 'idle', 1070, 770, 0]],
+  c5: [['rosa', 'idle', 820, 600, 1], ['audrey', 'idle', 380, 270, 0], ['mommy', 'idle', 1060, 760, 3]],
+  end: [['rosa', 'laugh', 840, 600, 0], ['audrey', 'glad', 420, 300, 0], ['mia', 'glad', 190, 130, 0], ['tomas', 'playing', 1050, 770, 0]],
+};
+const GROUND = { l: 800, p: 1010 };
+
+export function plateView(app, scene, props) {
+  const { w, h } = app;
+  const chapter = props.chapter;
+  const lines = plateFor(chapter, app.save);
+  const chNo = chapter === 'end' ? 5 : Number(chapter.slice(1));
+  const lay = app.layout('plate');
+  const stage = createStage(scene.el, { ch: chNo, w, h, kind: 'ground' });
+  scene.el.prepend(el('div', 'sky-fallback'));
+  const land = app.o === 'l';
+  const k = land ? 1.42 : 1.3;
+  const figs = (CAST_AT[chapter] || []).map(([id, state, xl, xp, from]) => ({ id, from, api: placePerson(stage.back, id, state, { x: land ? xl : xp, y: GROUND[app.o], k, bust: false }), base: state }));
+  const sign = signBoard(scene.el, lay, { onRepeat: () => app.repeat(), w, h });
+  app.setSign(sign);
+  let i = props.startAt || 0;
+  let mendBtn = null;
+  let locked = false;
+
+  const show = (idx) => {
+    const item = lines[idx];
+    if (!item) return;
+    const line = L(item.id);
+    figs.forEach((f) => {
+      f.api.g.style.display = idx >= f.from ? '' : 'none';
+      const speaking = line.who === f.id;
+      const next = speaking ? (f.base === 'idle' ? 'glad' : f.base) : f.base;
+      if (f.api.state !== next) f.api.set(next);
+    });
+    app.say(line);
+    if (item.button) {
+      mendBtn?.remove();
+      mendBtn = tile(scene.el, { name: 'btn:mend', icon: item.mend === 'fiddler' ? 'jug' : 'ok', label: L(item.button).text, rect: { x: lay.skip.x - 220, y: lay.skip.y, w: 210, h: lay.skip.h }, primary: true, wide: true, onPress: () => mend(item, idx) });
+    }
+  };
+
+  const mend = (item, idx) => {
+    if (locked) return;
+    locked = true;
+    mendBtn?.remove();
+    mendBtn = null;
+    const save = app.save;
+    if (item.mend === 'coin') {
+      save.choices.coinMended = true;
+      app.commit();
+      app.say('c4.m2');
+      scene.scope.later(() => {
+        app.say('c4.m3');
+        app.sfx.coinTink(5);
+        locked = false;
+        i = idx;
+      }, 2800);
+    } else {
+      save.choices.fiddlerPoured = true;
+      app.commit();
+      app.sfx.pour(1);
+      app.say('end.t2');
+      scene.scope.later(() => {
+        app.syncAmbience();
+        locked = false;
+        i = idx;
+      }, 2600);
+    }
+  };
+
+  const advance = () => {
+    if (!app.inputReady || locked || mendBtn) return;
+    app.sfx.tap();
+    i += 1;
+    if (i >= lines.length) return finish();
+    show(i);
+  };
+  const finish = () => {
+    app.seePlate(chapter);
+    app.chapterStarted?.(chapter);
+    const then = props.then;
+    if (chapter === 'end') app.markEnding?.();
+    app.goTarget(then || { to: 'title' });
+  };
+
+  topBar(app, scene, lay, { lane: false });
+  const zone = el('div', 'tapzone');
+  zone.style.cssText = 'position:absolute;inset:0;z-index:0';
+  scene.el.prepend(zone);
+  zone.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    advance();
+  });
+  tile(scene.el, { name: 'plate:skip', icon: 'skip', label: 'Skip', rect: lay.skip, aria: 'Skip the story', onPress: () => {
+    if (!app.inputReady) return;
+    app.sfx.tap();
+    app.silence();
+    finish();
+  } });
+  scene.el.append(el('div', 'sr', { 'data-name': 'plate:next' }));
+  show(0);
+  return {
+    destroy() {
+      stage.destroy();
+    },
+    next: advance,
+  };
+}

@@ -1,0 +1,425 @@
+// The coin scale (p01-p03 pay, p08-p11 change): a brass balance on a tiled counter, a purse or a till of coins,
+// and a dish with places. The beam tells her when the amounts match. Nothing is ever taken away.
+import * as coin from '../engines/coin.js';
+import { COIN, P } from '../art/palette.js';
+import * as PR from '../art/props.js';
+import { GEOM } from '../art/scenes.js';
+import { placePerson, placeCat } from './figures.js';
+import { svgEl } from './stage.js';
+import { createDrag } from './drag.js';
+import { bindPress } from '../../../press.js';
+import { L } from '../story.js';
+import { cabinetFan } from './fan.js';
+
+const PURSE_COLS = 5;
+const SLOT = 76;
+const BEAM_LEN = 176;
+
+export function counterView(shell, props) {
+  const { app, scene, stage, run } = shell;
+  const { puzzle } = run;
+  const d = puzzle.data;
+  const land = app.o === 'l';
+  const G = GEOM[app.o];
+  const art = stage.art;
+  const K = G.scaleK;
+  const front = stage.front;
+  const back = stage.back;
+  const mode = d.mode;
+  const slots = d.slots;
+  const ns = (name, attrs = {}, parent = front) => svgEl(name, attrs, parent);
+
+  // ---- people ------------------------------------------------------------------------
+  const audrey = placePerson(back, 'audrey', 'idle', { x: G.audreyX, y: G.back + 10, k: G.fig * 0.96 });
+  const guest = placePerson(back, puzzle.who, 'idle', { x: G.guestX, y: G.back + 10, k: G.fig * 0.96 });
+  const catPos = land ? [28, 612, 0.62] : [34, 800, 0.62];
+  const limone = placeCat(front, 'watch', { x: catPos[0], y: catPos[1], k: catPos[2] });
+
+  // ---- shadows on the counter (violet, multiplied) ---------------------------------------
+  const shadows = ns('g', { class: 'shadows', style: 'mix-blend-mode:multiply', 'pointer-events': 'none' });
+  shadows.innerHTML = `<path d="M${G.pivot[0] - 90 * K} ${G.pivot[1] + (G.pillar + 72) * K - 10}l${210 * K} ${30 * K}l${-30 * K} ${40 * K}l${-250 * K} ${-10 * K}z" fill="${P.shadow}" opacity="0.30"/>`;
+
+  // ---- the scale ---------------------------------------------------------------------------
+  const px = G.pivot[0];
+  const py = G.pivot[1];
+  const baseG = ns('g', { transform: `translate(${px} ${py}) scale(${K})` });
+  baseG.innerHTML = PR.scaleBase(G.pillar);
+  const beamG = ns('g', { class: 'beam' });
+  const panL = ns('g', { class: 'panL' });
+  const panR = ns('g', { class: 'panR' });
+  const setBeam = (glow) => {
+    beamG.innerHTML = PR.scaleBeam({ glow });
+  };
+  setBeam(false);
+
+  // left pan: goods (pay) or goods plus the dish (change); right pan: the dish (pay) or the paid coin (change)
+  panL.innerHTML = PR.pan({ hollows: 0 });
+  panR.innerHTML = PR.pan({ glaze: mode === 'pay', hollows: mode === 'pay' && slots ? slots : 0 });
+  const goodsG = svgEl('g', {}, panL);
+  const dishG = svgEl('g', { class: 'dishcoins' }, mode === 'pay' ? panR : panL);
+  // price weights: lemons in a heap
+  const price = d.price;
+  const lemonK = mode === 'pay' ? 0.62 : 0.46;
+  const heap = [];
+  const perRow = mode === 'pay' ? 4 : 3;
+  for (let i = 0; i < price; i += 1) {
+    const row = Math.floor(i / perRow);
+    const col = i % perRow;
+    const inRow = Math.min(perRow, price - row * perRow);
+    const x = (mode === 'pay' ? 0 : -34) + (col - (inRow - 1) / 2) * (mode === 'pay' ? 44 : 34);
+    heap.push(`<g transform="translate(${x} ${98 - row * (mode === 'pay' ? 26 : 22)}) rotate(${((i * 37) % 21) - 10})">${PR.lemon(lemonK, { seed: i })}</g>`);
+  }
+  goodsG.innerHTML = heap.join('');
+  // the price tag hangs on the left pan's rim
+  const tagG = svgEl('g', { transform: 'translate(-124 108) rotate(-9)' }, panL);
+  tagG.innerHTML = PR.tag(price);
+  if (mode === 'change') {
+    const paidG = svgEl('g', { transform: 'translate(0 96) scale(1.2)' }, panR);
+    paidG.innerHTML = PR.coin(d.paid);
+    const paidTag = svgEl('g', { transform: 'translate(52 112) rotate(7)' }, panR);
+    paidTag.innerHTML = PR.tag(d.paid);
+  }
+  // hit area of the dish: the pan that takes coins
+  const dishTarget = svgEl('rect', { x: -112, y: 52, width: 224, height: 110, fill: 'transparent', 'data-name': 'dish', 'pointer-events': 'all', rx: 20 }, mode === 'pay' ? panR : panL);
+  dishTarget.removeAttribute('data-name');
+  const dishRing = svgEl('rect', { x: -108, y: 56, width: 216, height: 102, rx: 22, class: 'want-ring', fill: 'none', stroke: P.lemonDeep, 'stroke-width': 5, 'stroke-dasharray': '10 8', opacity: 0 }, mode === 'pay' ? panR : panL);
+
+  // beam physics: spring with damping ratio 0.55 and period 0.7 s
+  const spring = { a: coin.beamAngle(puzzle, run.st), v: 0, target: coin.beamAngle(puzzle, run.st), lastSound: 0 };
+  const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+  const omega = (2 * Math.PI) / 0.7;
+  const zeta = 0.55;
+  function drawBeam() {
+    const a = spring.a;
+    beamG.setAttribute('transform', `translate(${px} ${py}) scale(${K}) rotate(${a.toFixed(2)})`);
+    const rad = (a * Math.PI) / 180;
+    const lx = px - K * BEAM_LEN * Math.cos(rad);
+    const ly = py - K * BEAM_LEN * Math.sin(rad);
+    const rx = px + K * BEAM_LEN * Math.cos(rad);
+    const ry = py + K * BEAM_LEN * Math.sin(rad);
+    panL.setAttribute('transform', `translate(${lx.toFixed(1)} ${ly.toFixed(1)}) scale(${K})`);
+    panR.setAttribute('transform', `translate(${rx.toFixed(1)} ${ry.toFixed(1)}) scale(${K})`);
+  }
+  drawBeam();
+  let stopLoop = null;
+  function kick(target, impulse = 0) {
+    spring.target = target;
+    spring.v += impulse;
+    if (reduced) {
+      spring.a = target;
+      spring.v = 0;
+      drawBeam();
+      return;
+    }
+    if (stopLoop) return;
+    stopLoop = scene.scope.loop((dt) => {
+      const t = dt / 1000;
+      const acc = -omega * omega * (spring.a - spring.target) - 2 * zeta * omega * spring.v;
+      spring.v += acc * t;
+      spring.a += spring.v * t;
+      drawBeam();
+      const nowT = performance.now();
+      if (Math.abs(spring.v) > 3 && nowT - spring.lastSound > 250) {
+        spring.lastSound = nowT;
+        app.sfx.beam();
+      }
+      if (Math.abs(spring.a - spring.target) < 0.03 && Math.abs(spring.v) < 0.05) {
+        spring.a = spring.target;
+        spring.v = 0;
+        drawBeam();
+        stopLoop?.();
+        stopLoop = null;
+      }
+    });
+  }
+
+  // ---- count-up strip (change mode) -----------------------------------------------------------
+  const strip = ns('g', { class: 'countup', 'pointer-events': 'none' });
+
+  // ---- purse or till -------------------------------------------------------------------------
+  const purseX = G.purse[0];
+  const purseY = G.purse[1];
+  const purseG = ns('g', { transform: `translate(${purseX} ${purseY})` });
+  purseG.innerHTML = PR.purse({ till: mode === 'change' });
+  const purseLabel = ns('text', { x: 190, y: 14, 'text-anchor': 'middle', 'font-family': 'Andika, sans-serif', 'font-weight': 700, 'font-size': 20, fill: P.cobaltDeep, opacity: 0.8, 'pointer-events': 'none' }, front);
+  purseLabel.setAttribute('transform', `translate(${purseX} ${purseY + 142})`);
+  purseLabel.textContent = mode === 'change' ? 'Till' : 'Purse';
+  const coinLayer = ns('g', { class: 'purse-coins' });
+  const drag = createDrag({
+    svg: front, art,
+    sfx: app.sfx,
+    onDrop: (piece, target) => {
+      if (!shell.active()) return false;
+      if (target.id === 'dish') return doPlace(piece.data.value);
+      if (target.id === 'cabinet') return openFan(piece.data.value);
+      return false;
+    },
+    onTap: (piece) => {
+      if (!shell.active()) return false;
+      return true;
+    },
+  });
+  drag.target(dishTarget, { id: 'dish', accepts: (p) => p.id.startsWith('coin:') });
+  dishTarget.setAttribute('data-target', 'dish');
+
+  // ---- cabinet (p11) -----------------------------------------------------------------------------
+  let cabinetEl = null;
+  let fan = null;
+  if (d.swap) {
+    const cx = land ? 286 : 90;
+    const cy = land ? 560 : 520;
+    cabinetEl = ns('g', { transform: `translate(${cx} ${cy})`, 'data-name': 'cabinet' });
+    cabinetEl.innerHTML = PR.cabinet();
+    const hit = svgEl('rect', { x: 0, y: 0, width: Math.max(132, art.px(80)), height: 150, fill: 'transparent', 'pointer-events': 'all' }, cabinetEl);
+    drag.target(cabinetEl, { id: 'cabinet', accepts: (p) => p.id.startsWith('coin:') && p.data.value > 1 });
+    cabinetEl.setAttribute('role', 'img');
+    cabinetEl.setAttribute('aria-label', 'Coin cabinet: break a coin into smaller coins');
+    cabinetEl.setAttribute('data-target', 'cabinet');
+    fan = cabinetFan(front, { x: cx, y: cy, art, onPick: (coinValue, into) => { fanOpen = false; doBreak(coinValue, into); }, onClose: () => { fanOpen = false; } });
+  }
+  let fanOpen = false;
+  function openFan(value) {
+    fanOpen = true;
+    fan.open(value, coin.breakOptions(value), `${value} = ${coin.breakOptions(value)[0]?.join(' ')}`);
+    return false; // the coin stays in the purse until she picks a way
+  }
+
+  // ---- drawing the pieces from the state --------------------------------------------------------
+  function purseSlots(st) {
+    const list = [];
+    for (const v of [1, 2, 5, 10]) for (let i = 0; i < st.purse[v]; i += 1) list.push({ v, i });
+    return list.map((c, n) => ({ ...c, x: purseX + 44 + (n % PURSE_COLS) * SLOT, y: purseY + 44 + Math.floor(n / PURSE_COLS) * 72 }));
+  }
+  const hitW = Math.max(64, 66 / 1);
+  function drawPurse(st, { fresh = null } = {}) {
+    drag.clear();
+    drag.target(dishTarget, { id: 'dish', accepts: (p) => p.id.startsWith('coin:') });
+    if (cabinetEl) drag.target(cabinetEl, { id: 'cabinet', accepts: (p) => p.id.startsWith('coin:') && p.data.value > 1 });
+    coinLayer.replaceChildren();
+    for (const c of purseSlots(st)) {
+      const g = svgEl('g', { transform: `translate(${c.x} ${c.y})`, 'aria-label': `${c.v} coin`, class: 'coinpiece' }, coinLayer);
+      const hit = Math.max(art.px(64), 70);
+      g.innerHTML = `<circle class="sel" r="${COIN[c.v].r + 9}" fill="none" stroke="${P.cobalt}" stroke-width="5" stroke-dasharray="9 6"/><circle class="focus-ring" r="${COIN[c.v].r + 11}"/><rect x="${-hit / 2}" y="${-hit / 2}" width="${hit}" height="${hit}" fill="transparent" pointer-events="all"/>${PR.coin(c.v)}`;
+      drag.piece(g, { id: `coin:${c.v}:${c.i}`, home: [c.x, c.y], data: { value: c.v } });
+      if (fresh && fresh.v === c.v && fresh.i === c.i) g.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 260 });
+    }
+  }
+
+  function dishPositions(n) {
+    if (slots) {
+      const span = 128;
+      return Array.from({ length: n }, (_, i) => [slots === 1 ? 0 : -span / 2 + (span * i) / (slots - 1), 100]);
+    }
+    const base = [[-44, 102], [0, 106], [44, 102], [-22, 82], [22, 82], [0, 62], [-60, 80], [60, 80]];
+    return base.slice(0, n);
+  }
+  function drawDish(st, { arrived = -1 } = {}) {
+    dishG.replaceChildren();
+    const pos = dishPositions(st.dish.length);
+    st.dish.forEach((v, i) => {
+      const [x, y] = pos[i] || [0, 80];
+      const g = svgEl('g', { transform: `translate(${x} ${y}) scale(${slots ? 0.74 : 0.74})`, class: 'dishcoin', role: 'button', tabindex: 0, 'aria-label': `Take the ${v} coin back`, 'data-name': `dishcoin:${i}` }, dishG);
+      const hit = Math.max(art.px(64) / (0.74 * K), 86);
+      g.innerHTML = `<rect x="${-hit / 2}" y="${-hit / 2}" width="${hit}" height="${hit}" fill="transparent" pointer-events="all"/>${PR.coin(v, { shade: false })}`;
+      bindPress(g, () => {
+        if (!shell.active()) return;
+        const n = coin.take(puzzle, run.st, v);
+        if (n !== run.st) {
+          app.sfx.coinBack();
+          shell.setState(n);
+        }
+      });
+      if (i === arrived) g.animate?.([{ transform: `translate(${x}px, ${y - 46}px) scale(.74)`, opacity: 0.2 }, { transform: `translate(${x}px, ${y + 3}px) scale(.74)`, opacity: 1, offset: 0.7 }, { transform: `translate(${x}px, ${y}px) scale(.74)` }], { duration: 320, easing: 'ease-in' });
+    });
+  }
+
+  function drawStrip(st) {
+    strip.replaceChildren();
+    if (mode !== 'change') return;
+    const totals = coin.countUp(puzzle, st);
+    const list = [d.price, ...totals];
+    const cx = px - K * BEAM_LEN;
+    const cy = py - 54 * K - 20;
+    const t = svgEl('g', { transform: `translate(${cx} ${cy})` }, strip);
+    list.forEach((n, i) => {
+      const x = (i - (list.length - 1) / 2) * 44;
+      t.innerHTML += `<g transform="translate(${x} 0)"><rect x="-19" y="-20" width="38" height="36" rx="7" fill="${P.tile}" stroke="${P.cobalt}" stroke-width="3"/><text x="0" y="8" text-anchor="middle" font-family="Andika, sans-serif" font-weight="700" font-size="24" fill="${P.cobaltDeep}">${n}</text></g>${i < list.length - 1 ? `<path d="M${x + 22} -2l8 0m-4 -4l4 4l-4 4" stroke="${P.cobalt}" stroke-width="2.6" fill="none" stroke-linecap="round"/>` : ''}`;
+    });
+  }
+
+  let wasLevel = coin.level(puzzle, run.st);
+  function refresh(info = {}) {
+    const st = shell.state();
+    const lv = coin.level(puzzle, st);
+    const angle = coin.beamAngle(puzzle, st);
+    drawPurse(st);
+    drawDish(st, { arrived: info.arrived ?? -1 });
+    drawStrip(st);
+    kick(angle, info.undone ? 0 : 0);
+    const pointer = beamG.querySelector('.pointer');
+    if (lv !== wasLevel) {
+      setBeam(lv);
+      if (lv) {
+        app.sfx.level();
+        audrey.set('counting');
+        scene.scope.later(() => app.S.phase === 'play' && audrey.set('idle'), 1500);
+      }
+    }
+    wasLevel = lv;
+    shell.setPrimaryDim(!lv);
+    dishRing.setAttribute('opacity', '0');
+    // "Hand it over" sits dim until the scale is level, but it can always be pressed
+    void pointer;
+  }
+
+  function doPlace(value) {
+    const st = shell.state();
+    const can = coin.canPlace(puzzle, st, value);
+    if (can === 'full') {
+      shakeDish();
+      return false;
+    }
+    if (can !== 'ok') return false;
+    const n = coin.place(puzzle, st, value);
+    app.sfx.coinTink(value);
+    shell.setState(n, { arrived: n.dish.length - 1 });
+    if (mode === 'change') app.speech.speak(numeral(coin.countUp(puzzle, n).at(-1)), 'narrator');
+    return true;
+  }
+  const NUMERALS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+  const numeral = (n) => NUMERALS[n] || String(n);
+
+  function shakeDish() {
+    const t = mode === 'pay' ? panR : panL;
+    try {
+      dishRing.setAttribute('opacity', '0.9');
+      dishRing.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(0)' }], { duration: 200 });
+      scene.scope.later(() => dishRing.setAttribute('opacity', '0'), 420);
+    } catch {
+      // ignore
+    }
+    void t;
+  }
+
+  function doBreak(value, into) {
+    fan.close();
+    const n = coin.breakCoin(puzzle, shell.state(), value, into);
+    if (n === shell.state()) return;
+    app.sfx.coinTink(1);
+    shell.setState(n);
+  }
+
+  // ---- the action -----------------------------------------------------------------------------
+  let handing = false;
+  function primary() {
+    if (handing) return;
+    const st = shell.state();
+    if (!coin.level(puzzle, st)) {
+      // the scale answers; nothing is lost
+      kick(coin.beamAngle(puzzle, st), coin.beamAngle(puzzle, st) < 0 ? 30 : -30);
+      app.say('early.coin');
+      pulse('pan');
+      return;
+    }
+    handing = true;
+    shell.app.S.phase = 'handing';
+    guest.set('handing');
+    audrey.set('handing');
+    app.sfx.handOver();
+    const els = [...dishG.querySelectorAll('.dishcoin')];
+    els.forEach((g, i) => scene.scope.later(() => {
+      app.sfx.count();
+      g.animate?.([{ filter: 'none' }, { filter: 'drop-shadow(0 0 10px #F6D336) brightness(1.2)' }], { duration: 300, fill: 'forwards' });
+    }, 300 + i * 300));
+    const total = 300 + els.length * 300 + 300;
+    scene.scope.later(() => {
+      els.forEach((g, i) => {
+        const to = mode === 'pay' ? 'till' : 'guest';
+        g.animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: 380, delay: i * 70, fill: 'forwards' });
+        void to;
+      });
+    }, total);
+    scene.scope.later(() => {
+      guest.set('glad');
+      audrey.set('glad');
+      limone.set('watch');
+      shell.app.S.phase = 'play';
+      handing = false;
+      shell.solved();
+    }, total + 600);
+  }
+
+  // ---- hint helpers ---------------------------------------------------------------------------------
+  function pulse(name) {
+    const target = name === 'pan' || name === 'pan:left' ? panL : name === 'pan:right' ? panR : name === 'dish' ? (mode === 'pay' ? panR : panL) : null;
+    if (!target) return;
+    const ring = svgEl('ellipse', { cx: 0, cy: 100, rx: 130, ry: 70, class: 'pulse-ring' }, target);
+    scene.scope.later(() => ring.remove(), 4400);
+  }
+  function glow(step) {
+    if (!step) return;
+    if (step.do === 'place' || step.do === 'take') {
+      const node = step.do === 'place' ? coinLayer.querySelector(`[data-piece^="coin:${step.coin}:"]`) : dishG.querySelector('.dishcoin');
+      if (node) {
+        const ring = svgEl('circle', { r: COIN[step.coin]?.r + 14 || 44, class: 'pulse-ring' }, node);
+        scene.scope.later(() => ring.remove(), 4400);
+      }
+    } else if (step.do === 'break' || step.do === 'unbreak') {
+      const ring = svgEl('rect', { x: -6, y: -6, width: 144, height: 160, rx: 12, class: 'pulse-ring' }, cabinetEl);
+      scene.scope.later(() => ring.remove(), 4400);
+    }
+  }
+  async function perform(step) {
+    if (!step || step.do === 'press') return;
+    if (step.do === 'place') {
+      const node = coinLayer.querySelector(`[data-piece^="coin:${step.coin}:"]`);
+      if (node) {
+        const dst = art.toArt(...centerOf(dishTarget));
+        node.parentNode.append(node);
+        await drag.fly(node, dst, 600);
+      }
+      doPlace(step.coin);
+    } else if (step.do === 'take') {
+      const n = coin.take(puzzle, shell.state(), step.coin);
+      app.sfx.coinBack();
+      shell.setState(n);
+    } else if (step.do === 'break') {
+      doBreak(step.coin, step.into);
+    } else if (step.do === 'unbreak') {
+      shell.setState(coin.unbreak(puzzle, shell.state()));
+    }
+  }
+  const centerOf = (node) => {
+    const r = node.getBoundingClientRect();
+    return [r.left + r.width / 2, r.top + r.height / 2];
+  };
+
+  refresh();
+  setBeam(wasLevel);
+  return {
+    refresh,
+    primary,
+    tipOut() {
+      const n = coin.tipOut(puzzle, shell.state());
+      if (n !== shell.state()) {
+        app.sfx.coinBack();
+        shell.setState(n);
+      }
+    },
+    highlight: pulse,
+    glow,
+    perform,
+    catWiggle: () => {
+      limone.set('wiggle');
+      scene.scope.later(() => limone.set('watch'), 2600);
+    },
+    summary() {
+      const st = shell.state();
+      return { dish: [...st.dish], purse: { ...st.purse }, diff: coin.diff(puzzle, st), level: coin.level(puzzle, st), slots, angle: coin.beamAngle(puzzle, st), mode };
+    },
+    destroy() {
+      drag.destroy();
+      stopLoop?.();
+    },
+  };
+}

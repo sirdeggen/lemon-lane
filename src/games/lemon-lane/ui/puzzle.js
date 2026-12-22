@@ -1,0 +1,226 @@
+// The puzzle screen: the shared chrome (bar, sign, hint, undo, the action tile, the laid tile) around one of five materials.
+import { puzzleById, chapterOf, CHAPTERS, PUZZLES } from '../puzzles.js';
+import { engineFor, planFrom } from '../engines/index.js';
+import { askHint, createIdle, MAX_RUNG } from '../hints.js';
+import { L } from '../story.js';
+import { storyTile } from '../tiles.js';
+import { tileSvg } from '../art/tile.js';
+import { tile, signBoard, el, place } from './kit.js';
+import { topBar } from './bar.js';
+import { createStage } from './stage.js';
+import { counterView } from './counter.js';
+import { jugView } from './jug.js';
+import { boardView } from './board.js';
+import { roofView } from './roof.js';
+import { ledgerView } from './ledger.js';
+
+const KINDS = { coin: counterView, mix: jugView, tally: boardView, sky: roofView, ledger: ledgerView };
+const PRIMARY = {
+  coin: { label: 'Hand it over', icon: 'ok' },
+  mix: { label: 'Pour', icon: 'jug' },
+  tally: { label: 'Ready', icon: 'ok' },
+  sky: { label: 'Ready', icon: 'ok' },
+  ledger: null,
+};
+const NEEDS = { coin: { undo: true, tipout: true }, mix: { undo: true, tipout: true }, tally: { undo: true, tipout: true }, sky: { undo: true, tipout: false }, ledger: { undo: true, tipout: false } };
+
+export function puzzleView(app, scene, props) {
+  const puzzle = puzzleById(props.id);
+  const e = engineFor(puzzle);
+  const ch = chapterOf(puzzle.id);
+  const chNo = ch.n;
+  const { w, h } = app;
+  const lay = app.layout('puzzle');
+  const save = app.save;
+  app.S.ambientChapter = chNo;
+
+  // ---- run state, restored when she comes back to the same puzzle ------------------------
+  const saved = save.inPuzzle && save.inPuzzle.id === puzzle.id ? save.inPuzzle : null;
+  let st = saved ? e.sanitize(puzzle, saved.state) : null;
+  const resumed = !!st && (props.resume || saved);
+  if (!st) st = e.init(puzzle);
+  const run = {
+    puzzle, e, st, rung: resumed && saved ? saved.rung : 0, sceneIdx: 0, replay: !!save.solved[puzzle.id],
+    summary: () => view?.summary?.() ?? null,
+  };
+  app.S.run = run;
+  save.puzzle = puzzle.id;
+
+  const stage = createStage(scene.el, { ch: chNo, w, h, kind: 'counter', layers: ['far', 'mid', 'near'] });
+  scene.el.prepend(el('div', 'sky-fallback'));
+  const bar = topBar(app, scene, lay, {
+    lane: true,
+    onLane: () => app.go('lane', { back: { screen: 'puzzle', props: { id: puzzle.id, resume: true } } }),
+    ribbon: `${CHAPTERS[chNo - 1].name}`,
+  });
+  const sign = signBoard(scene.el, lay, { onRepeat: () => app.repeat(), w, h });
+  app.setSign(sign);
+
+  // the pavement strip: the tiles she has laid so far, as a small row under the ribbon
+  const strip = el('div', 'pavement');
+  const sw = Math.min(w - 40, 18 * 30);
+  const cell = Math.floor(sw / 18);
+  strip.style.cssText = `position:absolute;left:${Math.round((w - cell * 18) / 2)}px;top:${lay.barBottom + 6}px;width:${cell * 18}px;height:${cell}px;display:flex;pointer-events:none;gap:0`;
+  scene.el.append(strip);
+  const paintStrip = () => {
+    strip.innerHTML = PUZZLES.map((p, i) => `<span style="width:${cell}px;height:${cell}px;display:block" data-tile="${i + 1}">${save.solved[p.id] ? tileSvg(storyTile(i + 1), cell).replace(/width="\d+" height="\d+"/, `width="${cell}" height="${cell}"`) : ''}</span>`).join('');
+  };
+  paintStrip();
+
+  const needs = NEEDS[puzzle.kind];
+  const undo = tile(scene.el, { name: 'btn:undo', icon: 'undo', label: 'Undo', rect: lay.undo, repeat: true, onPress: () => {
+    if (!active()) return;
+    const n = e.undo(puzzle, run.st);
+    if (n !== run.st) {
+      app.sfx.coinBack();
+      setState(n, { undone: true });
+    }
+  } });
+  const tip = tile(scene.el, { name: 'btn:tipout', icon: 'tipout', label: 'Tip out', rect: lay.tipout, onPress: () => {
+    if (!active()) return;
+    view.tipOut?.();
+  } });
+  if (!needs.undo) undo.style.display = 'none';
+  if (!needs.tipout) tip.style.display = 'none';
+  const hintTile = tile(scene.el, { name: 'btn:hint', icon: 'hint', label: 'Hint', rect: lay.hint, onPress: () => hint() });
+  const prim = PRIMARY[puzzle.kind];
+  let primary = null;
+  if (prim) primary = tile(scene.el, { name: 'btn:primary', icon: prim.icon, label: prim.label, rect: lay.primary, primary: true, wide: true, onPress: () => active() && view.primary?.() });
+  const next = tile(scene.el, { name: 'btn:next', icon: 'next', label: 'Next', rect: lay.primary, primary: true, wide: true, onPress: () => goNext() });
+  next.style.display = 'none';
+
+  const active = () => app.S.phase === 'play' && !app.S.busy && app.inputReady;
+  const idle = createIdle();
+  scene.scope.on(scene.el, 'pointerdown', () => idle.touch(), { capture: true, passive: true });
+  scene.scope.every(() => {
+    if (app.S.phase === 'play' && !document.hidden && idle.due()) {
+      hintTile.api.wiggle();
+      view.catWiggle?.();
+      app.sfx.purr();
+    }
+  }, 1000);
+
+  // ---- the shell's api to the kind view -----------------------------------------------------
+  const shell = {
+    app, scene, stage, lay, run, sign, primary, hintTile, undoTile: undo, tipTile: tip, bar,
+    state: () => run.st,
+    active,
+    setState,
+    say: (x, o) => app.say(x, o),
+    solved,
+    setPrimaryDim(dim) {
+      primary?.api.setDim(dim);
+    },
+    scrollSky: null,
+  };
+
+  function setState(n, info = {}) {
+    run.st = n;
+    app.inPuzzleSave(puzzle.id, n, run.rung, run.sceneIdx);
+    view.refresh?.(info);
+  }
+
+  /** Hint ladder: look here, a partial step, show me. No penalty, never recorded as a failure. */
+  function hint() {
+    if (!active()) return;
+    app.sfx.hint();
+    run.rung = Math.min(MAX_RUNG, run.rung + 1);
+    const h1 = askHint(puzzle, run.st, run.rung);
+    app.say({ who: 'narrator', text: h1.line });
+    view.highlight?.(h1.highlight);
+    if (h1.glow) view.glow?.(h1.glow);
+    if (h1.perform) {
+      const plan = planFrom(puzzle, run.st);
+      const leave = puzzle.kind === 'ledger' && plan.length <= 2;
+      if (leave) view.glow?.(h1.step);
+      else view.perform?.(h1.step);
+    }
+    app.inPuzzleSave(puzzle.id, run.st, run.rung, run.sceneIdx);
+  }
+
+  // ---- finishing --------------------------------------------------------------------------
+  function solved() {
+    if (app.S.phase === 'solved') return;
+    app.S.phase = 'solved';
+    app.markSolved(puzzle.id);
+    paintStrip();
+    app.say({ who: 'narrator', text: puzzle.done });
+    primary && (primary.style.display = 'none');
+    undo.style.display = 'none';
+    tip.style.display = 'none';
+    layTile();
+  }
+
+  function layTile() {
+    const n = PUZZLES.findIndex((p) => p.id === puzzle.id) + 1;
+    const size = Math.min(180, Math.round(Math.min(w, h) * 0.2));
+    const t = el('div', 'laidtile');
+    t.style.cssText = `position:absolute;left:${Math.round(w / 2 - size / 2)}px;top:${Math.round(h * 0.4 - size / 2)}px;width:${size}px;height:${size}px;z-index:20;pointer-events:none;box-shadow:5px 7px 0 rgba(58,58,140,.4);transform:scale(.4);opacity:0`;
+    t.innerHTML = `<svg viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true">${tileSvg(storyTile(n), 64).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>`;
+    const halo = el('div', 'halotile');
+    halo.style.cssText = `position:absolute;left:${Math.round(w / 2 - size)}px;top:${Math.round(h * 0.4 - size)}px;width:${size * 2}px;height:${size * 2}px;border-radius:50%;background:radial-gradient(circle,rgba(251,233,138,.9),rgba(251,233,138,0) 68%);z-index:19;pointer-events:none;opacity:0`;
+    scene.el.append(halo, t);
+    const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    const slot = strip.querySelector(`[data-tile="${n}"]`)?.getBoundingClientRect();
+    app.sfx.tileLaid();
+    try {
+      halo.animate([{ opacity: 0.9, transform: 'scale(.6)' }, { opacity: 0, transform: 'scale(1.4)' }], { duration: 700, easing: 'ease-out', fill: 'forwards' });
+      t.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.08)', opacity: 1, offset: 0.5 }, { transform: 'scale(1)', opacity: 1 }], { duration: reduced ? 120 : 600, easing: 'ease-out', fill: 'forwards' });
+    } catch {
+      t.style.opacity = '1';
+      t.style.transform = 'scale(1)';
+    }
+    scene.scope.later(() => {
+      const target = slot || { left: w / 2, top: lay.barBottom, width: 20 };
+      const dx = target.left + target.width / 2 - w / 2;
+      const dy = target.top + target.width / 2 - h * 0.4;
+      const sc = target.width / size;
+      try {
+        const a = t.animate([{ transform: 'translate(0,0) scale(1)' }, { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 60}px) scale(${(1 + sc) / 2})`, offset: 0.5 }, { transform: `translate(${dx}px, ${dy}px) scale(${sc})` }], { duration: reduced ? 120 : 700, easing: 'ease-in-out', fill: 'forwards' });
+        a.onfinish = () => {
+          t.remove();
+          halo.remove();
+          strip.querySelector(`[data-tile="${n}"]`)?.classList.add('settle');
+        };
+      } catch {
+        t.remove();
+        halo.remove();
+      }
+    }, 900);
+    scene.scope.later(() => {
+      next.style.display = '';
+      next.api.glow();
+    }, 1500);
+  }
+
+  function goNext() {
+    if (!active() && app.S.phase !== 'solved') return;
+    if (!app.inputReady) return;
+    app.sfx.tap();
+    const t = app.afterSolve(puzzle.id);
+    if (t.to === 'rest') app.chapterEnded(t.chapter);
+    app.silence();
+    app.goTarget(t);
+  }
+
+  const view = KINDS[puzzle.kind](shell, props);
+
+  // ---- entry lines ----------------------------------------------------------------------------
+  if (props.intro) {
+    app.say(props.intro);
+  } else if (!resumed) {
+    const spoken = { who: puzzle.who, text: puzzle.say };
+    app.say(spoken);
+    if (puzzle.rule) scene.scope.later(() => app.S.phase === 'play' && app.say({ who: 'narrator', text: puzzle.rule }), 3400);
+  } else {
+    app.say({ who: puzzle.who, text: puzzle.say }, { silent: true });
+  }
+  if (run.sceneIdx) view.refresh?.({});
+
+  return {
+    destroy() {
+      view.destroy?.();
+      stage.destroy();
+    },
+  };
+}
