@@ -86,6 +86,3 @@ export function continueLabel(save) {
 export function restOffersPause(playedThisSitting, alreadyOffered) {
   return playedThisSitting >= 3 && !alreadyOffered;
 }
-
-/** The queue length behind the counter for the price choice (a picture only; nothing is locked). */
-export const queueFor = (price) => (price === 'high' ? 2 : 6);
