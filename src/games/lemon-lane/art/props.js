@@ -138,3 +138,106 @@ export function goods(kind) {
   }
 }
 export const GOODS_COLORS = { ice: P.bougLight, glass: P.lemon, jug: P.lemon, jam: P.terracotta, drop: P.lemonLight };
+
+// ---- the jug table -------------------------------------------------------------------------------------
+
+export const JUG = { w: 150, h: 252, cup: 19, inner: 228 };
+
+/** The glass jug: origin at the base centre. `cups` of liquid in `color`; marks at every cup. */
+export function jugGlass({ cups = 0, color = '#F3D34A', sugar = 0, label = true } = {}) {
+  const { w, h, cup } = JUG;
+  const hw = w / 2;
+  const body = `M${-hw + 8} ${-h}L${hw - 8} ${-h}L${hw} -10Q${hw} 0 ${hw - 14} 0H${-hw + 14}Q${-hw} 0 ${-hw} -10Z`;
+  const inner = Math.min(12, cups) * cup;
+  const lvl = -inner - 6;
+  let s = `<ellipse cx="6" cy="2" rx="${hw + 12}" ry="10" fill="${P.shadow}" opacity="0.34" style="mix-blend-mode:multiply"/>`;
+  s += path(body, '#CFEFF0', { opacity: 0.55 });
+  if (inner > 0) {
+    s += `<clipPath id="jc${Math.round(inner)}"><path d="${body}"/></clipPath>`;
+    s += `<g clip-path="url(#jc${Math.round(inner)})">${path(`M${-hw} ${lvl}H${hw}V4H${-hw}Z`, color)}${path(`M${-hw} ${lvl}H${hw}V${lvl + 8}H${-hw}Z`, mix(color, '#FFFFFF', 0.45), { opacity: 0.7 })}${path(`M${-hw + 10} ${lvl + 14}V${-8}`, '#FFFFFF', { opacity: 0.0, fill: 'none' })}${sugar > 0 ? path(blob(0, lvl + 40, 38, 26, 9), '#FFFFFF', { opacity: Math.min(0.5, 0.25 * sugar) }) : ''}</g>`;
+  }
+  s += path(body, 'none', { stroke: '#7FA8C8', 'stroke-width': 4 });
+  s += path(`M${-hw + 14} ${-h + 12}L${-hw + 20} -24`, 'none', { stroke: '#FFFFFF', 'stroke-width': 7, opacity: 0.6, 'stroke-linecap': 'round' });
+  for (let i = 1; i <= 12; i += 1) {
+    const y = -i * cup - 6;
+    s += line(`M${hw - (i % 3 === 0 ? 30 : 18)} ${y}H${hw - 4}`, P.cobalt, i % 3 === 0 ? 3 : 2, { opacity: 0.75 });
+    if (i % 3 === 0 && label) s += `<text x="${hw - 36}" y="${y + 6}" text-anchor="end" font-family="Andika, sans-serif" font-weight="700" font-size="17" fill="${P.cobalt}" opacity="0.8">${i}</text>`;
+  }
+  // handle and spout
+  s += path(`M${hw} ${-h + 40}Q${hw + 54} ${-h + 40} ${hw + 50} ${-h + 110}Q${hw + 46} ${-h + 160} ${hw - 2} ${-60}`, 'none', { stroke: '#7FA8C8', 'stroke-width': 9, 'stroke-linecap': 'round', opacity: 0.85 });
+  s += path(`M${-hw + 8} ${-h}L${-hw - 14} ${-h - 10}L${-hw + 10} ${-h + 10}Z`, '#CFEFF0');
+  return `<g class="jugart">${s}</g>`;
+}
+
+/** A crate with `n` lemons showing. Origin at the crate's bottom centre; 130 wide. */
+export function crate(n = 4) {
+  let s = `<ellipse cx="4" cy="4" rx="76" ry="9" fill="${P.shadow}" opacity="0.32" style="mix-blend-mode:multiply"/>`;
+  s += path(slab(-66, -62, 132, 64, 21, 4), '#8E6A3A') + path(slab(-66, -62, 132, 64, 22, 4), '#B8884A');
+  for (let i = 0; i < 3; i += 1) s += path(slab(-62, -58 + i * 20, 124, 14, 30 + i, 2), '#D9A862') + line(`M${-60} ${-44 + i * 20}H60`, '#8E6A3A', 1.5, { opacity: 0.7 });
+  s += path(slab(-66, -66, 132, 10, 25, 3), '#E8BE78');
+  const slots = [[-40, -70], [0, -72], [40, -70], [-20, -90], [20, -90], [-52, -84], [52, -84], [0, -108]];
+  for (let i = 0; i < Math.min(8, n); i += 1) s += `<g transform="translate(${slots[i][0]} ${slots[i][1]}) rotate(${(i * 23) % 40 - 20})">${lemon(0.78, { seed: i + 3 })}</g>`;
+  return `<g class="crate">${s}</g>`;
+}
+
+/** A sugar bowl: cobalt and white, with a white heap whose height follows `frac` (0 to 1). */
+export function bowl(frac = 1) {
+  const f = Math.max(0, Math.min(1, frac));
+  let s = `<ellipse cx="4" cy="3" rx="56" ry="8" fill="${P.shadow}" opacity="0.32" style="mix-blend-mode:multiply"/>`;
+  s += path('M-52 -50Q-50 0 0 0Q50 0 52 -50Z', P.cobaltDeep) + path('M-50 -52Q-48 -2 0 -2Q48 -2 50 -52Z', P.tile);
+  s += path('M-50 -52Q0 -64 50 -52Q0 -44 -50 -52Z', '#E9E6DA');
+  s += path(`M-44 -54Q0 ${-58 - 32 * f} 44 -54Q0 -46 -44 -54Z`, '#FFFFFF');
+  s += path(`M-30 -56Q0 ${-62 - 26 * f} 30 -56`, 'none', { stroke: '#E6EAF4', 'stroke-width': 3 });
+  s += path('M-50 -38Q0 -28 50 -38L48 -30Q0 -20 -48 -30Z', P.cobalt) + `<circle cx="-20" cy="-22" r="4" fill="${P.lemon}"/><circle cx="0" cy="-18" r="4" fill="${P.lemon}"/><circle cx="20" cy="-22" r="4" fill="${P.lemon}"/>`;
+  return `<g class="bowl">${s}</g>`;
+}
+
+/** A spoon of sugar (a white heap on a brass spoon), centred. The sprite that is dragged to the jug. */
+export function spoon() {
+  return `<g class="spoon"><ellipse cx="3" cy="22" rx="26" ry="6" fill="${P.shadow}" opacity="0.3" style="mix-blend-mode:multiply"/>${path('M-34 14L22 -6L26 4L-30 22Z', P.brass)}${path(blob(26, 0, 17, 11, 4), P.brassEdge)}${path(blob(26, -2, 16, 10, 5), P.brass)}${path(blob(26, -9, 12, 9, 6), '#FFFFFF')}${path(blob(22, -12, 5, 3, 7), '#E6EAF4')}</g>`;
+}
+
+/** A white ewer with a cobalt band; fill level `frac`. Origin at the bottom centre. */
+export function ewer(frac = 1) {
+  let s = `<ellipse cx="5" cy="3" rx="52" ry="8" fill="${P.shadow}" opacity="0.32" style="mix-blend-mode:multiply"/>`;
+  s += path('M-36 -4Q-46 -60 -30 -96L30 -96Q46 -60 36 -4Q0 6 -36 -4Z', P.tile) + path('M-36 -4Q-46 -60 -30 -96L-18 -96Q-34 -60 -26 -2Z', '#FFFFFF', { opacity: 0.8 });
+  s += path('M-40 -52Q0 -42 40 -52L39 -40Q0 -30 -39 -40Z', P.cobalt) + `<circle cx="-18" cy="-45" r="3.5" fill="${P.lemon}"/><circle cx="0" cy="-41" r="3.5" fill="${P.lemon}"/><circle cx="18" cy="-45" r="3.5" fill="${P.lemon}"/>`;
+  s += path('M-30 -96Q-48 -104 -52 -122L-34 -112Q-26 -104 -22 -98Z', P.tile) + path('M36 -88Q70 -90 62 -50Q58 -26 38 -22', 'none', { stroke: P.tile, 'stroke-width': 10, 'stroke-linecap': 'round' }) + path('M36 -88Q70 -90 62 -50Q58 -26 38 -22', 'none', { stroke: P.cobalt, 'stroke-width': 3, 'stroke-linecap': 'round' });
+  if (frac > 0) s += path(`M-24 -${96 - 8}Q0 ${-96 + 8 + (1 - frac) * 6} 24 -88`, 'none', { stroke: '#8FD3F2', 'stroke-width': 0 });
+  return `<g class="ewer">${s}</g>`;
+}
+
+/** A measuring cup of water: the sprite dragged to the jug. */
+export function waterCup() {
+  return `<g class="watercup"><ellipse cx="3" cy="24" rx="26" ry="6" fill="${P.shadow}" opacity="0.3" style="mix-blend-mode:multiply"/>${path('M-22 -26H22L18 24Q0 30 -18 24Z', '#DFF4F6')}${path('M-20 -8H20L18 24Q0 30 -18 24Z', '#8FD3F2')}${path('M-20 -8H20', 'none', { stroke: '#FFFFFF', 'stroke-width': 3 })}${path('M22 -18Q40 -16 38 0Q36 10 20 8', 'none', { stroke: '#DFF4F6', 'stroke-width': 6, 'stroke-linecap': 'round' })}${path('M-22 -26H22L18 24Q0 30 -18 24Z', 'none', { stroke: '#7FA8C8', 'stroke-width': 3 })}</g>`;
+}
+
+/** A small tasting glass, optionally full. Origin at its base centre. */
+export function tastingCup(full = false) {
+  return `<g class="tastecup"><ellipse cx="3" cy="3" rx="30" ry="6" fill="${P.shadow}" opacity="0.32" style="mix-blend-mode:multiply"/>${path('M-24 -52H24L19 0H-19Z', '#DFF4F6', { opacity: 0.9 })}${full ? path('M-22 -36H22L19 0H-19Z', P.lemon) : ''}${path('M-24 -52H24L19 0H-19Z', 'none', { stroke: '#7FA8C8', 'stroke-width': 3 })}${path('M-17 -46L-13 -8', 'none', { stroke: '#fff', 'stroke-width': 4, opacity: 0.7, 'stroke-linecap': 'round' })}</g>`;
+}
+
+/** A tumbler on the serving tray; liquid colour as given. Origin at base centre. */
+export function tumbler(color = '#F3D34A') {
+  return `<g class="tumbler"><ellipse cx="2" cy="2" rx="22" ry="5" fill="${P.shadow}" opacity="0.3" style="mix-blend-mode:multiply"/>${path('M-18 -44H18L14 0H-14Z', '#DFF4F6', { opacity: 0.9 })}${path('M-17 -34H17L14 0H-14Z', color)}${path('M-18 -44H18L14 0H-14Z', 'none', { stroke: '#7FA8C8', 'stroke-width': 2.4 })}</g>`;
+}
+
+/** The recipe chip under the jug: an icon, a big numeral. Tapping it takes one back out. 112 wide, 76 tall. */
+export function chip(kind, n) {
+  const icon = kind === 'lemon' ? `<g transform="translate(26 38) scale(.8)">${lemon(0.7, { leaf: false })}</g>` : kind === 'sugar' ? `<g transform="translate(26 40) scale(.85)">${path(blob(0, 4, 20, 12, 5), '#FFFFFF')}${path(blob(-3, -6, 12, 9, 6), '#FFFFFF')}${path('M-18 8Q0 16 18 8', 'none', { stroke: '#C4CCE0', 'stroke-width': 2 })}</g>` : `<g transform="translate(26 38) scale(.6)">${waterCup()}</g>`;
+  return `${path(slab(0, 0, 96, 76, 7, 8), P.shadow, { opacity: 0.32, transform: 'translate(3 4)', style: 'mix-blend-mode:multiply' })}${path(slab(0, 0, 96, 76, 8, 8), P.tile)}${path(slab(5, 5, 86, 66, 9, 5), 'none', { stroke: P.cobalt, 'stroke-width': 3 })}${icon}<text x="68" y="52" text-anchor="middle" font-family="Andika, sans-serif" font-weight="700" font-size="34" fill="${P.cobaltDeep}">${n}</text>`;
+}
+
+/** A taste card: a tile-framed card on the wall. `parts` are rows of pictures. 250 by 180. */
+export function card(title, rows) {
+  let s = path(slab(5, 6, 250, 180, 31, 8), P.shadow, { opacity: 0.32, style: 'mix-blend-mode:multiply' });
+  s += path(slab(0, 0, 250, 180, 32, 8), P.tile) + path(slab(7, 7, 236, 166, 33, 5), 'none', { stroke: P.cobalt, 'stroke-width': 5 }) + path(slab(9, 8.4, 236, 166, 33, 5), 'none', { stroke: P.cobaltLight, 'stroke-width': 3, opacity: 0.4 });
+  for (const [x, y] of [[14, 14], [236, 14], [14, 166], [236, 166]]) s += circle(x, y, 7, P.cobalt) + circle(x, y, 3, P.lemon);
+  s += `<text x="125" y="42" text-anchor="middle" font-family="Andika, sans-serif" font-weight="700" font-size="22" fill="${P.cobaltDeep}">${title}</text>`;
+  rows.forEach((row, i) => {
+    const y = 78 + i * 52;
+    s += row;
+    void y;
+  });
+  return `<g class="card">${s}</g>`;
+}

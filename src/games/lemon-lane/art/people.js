@@ -42,7 +42,7 @@ const FACES = {
   laugh: { eyes: 'happy', brows: 'up', mouth: 'open' },
   'kind-stern': { eyes: 'open', brows: 'one', mouth: 'smile' },
   shrug: { eyes: 'open', brows: 'up', mouth: 'flat' },
-  thirsty: { eyes: 'half', brows: 'worried', mouth: 'flat' },
+  thirsty: { eyes: 'open', brows: 'worried', mouth: 'flat' },
   drinking: { eyes: 'happy', brows: 'up', mouth: 'smile' },
   waiting: { eyes: 'open', brows: 'neutral', mouth: 'smile' },
   playing: { eyes: 'happy', brows: 'up', mouth: 'smile' },
