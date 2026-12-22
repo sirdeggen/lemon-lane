@@ -16,7 +16,7 @@ export function confirmView(app, scene) {
   const cy = land ? 300 : 420;
   const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
   g.innerHTML = `<g transform="translate(${cx - 330} ${cy}) rotate(-5)"><rect width="300" height="170" rx="12" fill="#B8935A"/><rect x="10" y="10" width="280" height="150" rx="8" fill="none" stroke="#8E6A3A" stroke-width="5"/><path d="M40 40L260 130M260 40L40 130" stroke="#8E6A3A" stroke-width="4" opacity=".6"/></g>
-<g transform="translate(${cx + 30} ${cy - 10}) rotate(4)"><rect x="5" y="8" width="300" height="170" rx="12" fill="${P.shadow}" opacity=".35"/><rect width="300" height="170" rx="12" fill="${P.tile}"/><rect width="300" height="22" rx="12" fill="${P.lemon}"/><rect x="12" y="30" width="276" height="130" rx="8" fill="none" stroke="${P.cobalt}" stroke-width="6"/><text x="150" y="112" text-anchor="middle" font-family="Pacifico, cursive" font-size="64" fill="${P.cobaltDeep}">Lemon Lane</text></g>`;
+<g transform="translate(${cx + 30} ${cy - 10}) rotate(4)"><rect x="5" y="8" width="300" height="170" rx="12" fill="${P.shadow}" opacity=".35"/><rect width="300" height="170" rx="12" fill="${P.tile}"/><rect width="300" height="22" rx="12" fill="${P.lemon}"/><rect x="12" y="30" width="276" height="130" rx="8" fill="none" stroke="${P.cobalt}" stroke-width="6"/><text x="150" y="112" text-anchor="middle" font-family="Pacifico, cursive" font-size="50" fill="${P.cobaltDeep}">Lemon Lane</text></g>`;
   stage.front.append(g);
   const sign = signBoard(scene.el, { ...lay, sign: lay.sign, speaker: lay.speaker }, { onRepeat: () => app.repeat(), w, h });
   app.setSign(sign);
