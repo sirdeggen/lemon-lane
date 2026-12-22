@@ -33,11 +33,14 @@ export function sky(W, H, L, filterId, { bandsNear = null } = {}) {
 
 /** The sun or the moon: halo, disc and a ring of lighter paint. */
 export function sun(x, y, r, color, { moon = false, halo = 1 } = {}) {
-  let s = rgrad(x, y, r * 4.2 * halo, color, 0.55);
-  s += rgrad(x, y, r * 2.2 * halo, '#FFFFFF', 0.45);
-  s += path(blob(x, y, r * 1.12, r * 1.12, 4, 0.012), mix(color, '#FF9F6B', 0.45), { opacity: moon ? 0 : 0.7 });
-  s += path(blob(x, y, r, r, 5, 0.012), moon ? mix(color, '#FFFFFF', 0.25) : '#FFE27A');
-  s += path(blob(x, y, r * 0.78, r * 0.78, 6, 0.02), moon ? mix(color, '#FFFFFF', 0.6) : '#FFF4B8', { opacity: 0.95 });
+  // a solid disc with a hard halo: opaque rings, no milky ramp
+  let s = rgrad(x, y, r * 3.2 * halo, color, moon ? 0.35 : 0.3);
+  if (!moon) {
+    s += path(blob(x, y, r * 1.95, r * 1.95, 3, 0.01), '#FFF0A0', { opacity: 0.38 });
+    s += path(blob(x, y, r * 1.5, r * 1.5, 4, 0.012), '#FFE15A', { opacity: 0.6 });
+  } else s += path(blob(x, y, r * 1.5, r * 1.5, 4, 0.012), '#E8F0FF', { opacity: 0.3 });
+  s += path(blob(x, y, r, r, 5, 0.012), moon ? mix(color, '#FFFFFF', 0.25) : '#FADA2C');
+  s += path(blob(x - r * 0.12, y - r * 0.14, r * 0.7, r * 0.7, 6, 0.02), moon ? mix(color, '#FFFFFF', 0.6) : '#FFF08A', { opacity: 0.9 });
   if (moon) {
     s += path(blob(x - r * 0.3, y - r * 0.2, r * 0.22, r * 0.2, 7), mix(color, P.shadow, 0.12), { opacity: 0.45 });
     s += path(blob(x + r * 0.28, y + r * 0.26, r * 0.28, r * 0.24, 8), mix(color, P.shadow, 0.12), { opacity: 0.4 });

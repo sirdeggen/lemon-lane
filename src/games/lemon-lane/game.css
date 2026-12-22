@@ -46,6 +46,7 @@
 }
 .ll .stage canvas.in {
   opacity: 1;
+  filter: saturate(1.22) contrast(1.05);
 }
 .ll .stage svg {
   overflow: visible;

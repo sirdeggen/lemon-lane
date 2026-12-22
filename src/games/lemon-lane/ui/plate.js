@@ -7,6 +7,7 @@ import { plateFor } from '../flow.js';
 import { L, voiceOf } from '../story.js';
 import * as PR from '../art/props.js';
 import { LIGHTS } from '../art/palette.js';
+import { PLATE_GROUND } from '../art/plates.js';
 
 // Who stands where, as [id, state, xLandscape, xPortrait, from-line-index]. Feet are on the ground line.
 const CAST_AT = {
@@ -18,7 +19,6 @@ const CAST_AT = {
   c5b: [['rosa', 'kind-stern', 820, 600, 0], ['audrey', 'thinking', 380, 270, 0]],
   end: [['rosa', 'laugh', 840, 600, 0], ['audrey', 'glad', 420, 300, 0], ['mia', 'glad', 190, 130, 0], ['tomas', 'playing', 1050, 770, 0]],
 };
-const GROUND = { l: 765, p: 950 };
 
 export function plateView(app, scene, props) {
   const { w, h } = app;
@@ -26,11 +26,11 @@ export function plateView(app, scene, props) {
   const lines = plateFor(chapter, app.save);
   const chNo = chapter === 'end' ? 5 : Number(chapter.slice(1, 2));
   const lay = app.layout('plate');
-  const stage = createStage(scene.el, { ch: chNo, w, h, kind: 'ground' });
+  const stage = createStage(scene.el, { ch: chNo, w, h, kind: `plate:${chapter}` });
   scene.el.prepend(el('div', 'sky-fallback'));
   const land = app.o === 'l';
   const k = land ? 1.42 : 1.3;
-  const figs = (CAST_AT[chapter] || []).map(([id, state, xl, xp, from]) => ({ id, from, api: placePerson(stage.back, id, state, { x: land ? xl : xp, y: GROUND[app.o], k, bust: false, light: LIGHTS[chNo - 1] }), base: state }));
+  const figs = (CAST_AT[chapter] || []).map(([id, state, xl, xp, from]) => ({ id, from, api: placePerson(stage.back, id, state, { x: land ? xl : xp, y: PLATE_GROUND[chapter][app.o], k, bust: false, light: LIGHTS[chNo - 1] }), base: state }));
   // at the Lantern Supper everybody holds a glass
   const withGlass = (f) => {
     if (chapter !== 'end' || f.id === 'tomas') return;

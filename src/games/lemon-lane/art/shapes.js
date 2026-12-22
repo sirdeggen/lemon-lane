@@ -30,7 +30,7 @@ export function slabTone(x, y, w, h, base, seed, { rad = 4, edge = 4 } = {}) {
  * A cast shadow of the given path data for an object standing on the ground line y = gy.
  * `L` is a light from palette.js. The shadow is a violet shape that multiplies what it falls on.
  */
-export function cast(d, gy, L, { alpha = null, fill = P.shadow, extra } = {}) {
+export function cast(d, gy, L, { alpha = null, fill = P.cast, extra } = {}) {
   const { dx, scaleY } = L;
   const m = `matrix(1 0 ${n1(-dx)} ${n1(-scaleY)} ${n1(dx * gy)} ${n1(gy * (1 + scaleY))})`;
   return `<path d="${d}" fill="${fill}" opacity="${alpha ?? L.shadowAlpha}" transform="${m}" style="mix-blend-mode:multiply"${attrs(extra)}/>`;

@@ -1,5 +1,5 @@
 // The top bar: Home (always top-left), Lane, chapter ribbon, Sound and Voice.
-import { el, place, tile } from './kit.js';
+import { el, place, tile, fitLabel } from './kit.js';
 import { CHAPTERS } from '../puzzles.js';
 
 export function topBar(app, scene, rects, { lane = true, onLane = null, ribbon = null } = {}) {
@@ -37,6 +37,7 @@ export function topBar(app, scene, rects, { lane = true, onLane = null, ribbon =
   if (ribbon && rects.ribbon) {
     const r = el('div', 'ribbon', null, ribbon);
     place(r, rects.ribbon);
+    r.style.fontSize = `${fitLabel(ribbon.toUpperCase(), rects.ribbon.w - 56, 18)}px`;
     scene.el.append(r);
     out.ribbon = r;
   }

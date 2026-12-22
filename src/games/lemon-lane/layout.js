@@ -46,7 +46,7 @@ function bar(f, { lane = true, ribbon = true, home = true } = {}) {
       const rw = Math.min(avail, 420);
       out.ribbon = rect(left + (avail - rw) / 2, f.t + (TILE - 48) / 2, rw, 48);
     } else {
-      const rw = Math.min(f.w - 2 * (TILE + GAP), 360);
+      const rw = Math.min(f.w - 2 * GAP, 360);
       out.ribbon = rect(f.l + (f.w - rw) / 2, f.t + TILE + GAP, rw, 44);
     }
   }
