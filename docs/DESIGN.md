@@ -279,6 +279,7 @@ Every puzzle is a hands-on material on a shop counter. There are five kinds; eac
 - **Placement.** Every movable thing (coin, lemon, spoon, cup, glass token, sky token, jug token) supports both:
   - *Drag*: pointer down lifts it (scale 1.12, shadow grows, 90 ms), it follows the finger with a 12 px offset above the fingertip so the finger never hides it; release over the target (target hit box grown by 18 px, `hits()` from `kit/touch.js`) places it; release elsewhere returns it with a 220 ms ease-out to where it came from (no sound).
   - *Tap, tap*: first tap selects (lifts, cobalt ring, targets pulse softly at 0.6 Hz); second tap on a target places it; tap on the selected piece, or on empty counter, deselects.
+  For a source that never runs out (crate, bowl, ewer, glass basket) the selection stays after placing, so "tap lemon, tap jug, tap jug, tap jug" adds three; any tap elsewhere ends it.
   Movement under 24 px between down and up is a tap (`TAP_SLOP`). Multi-touch: each pointer id carries one piece.
 - **Taking back.** Tapping a piece that is already in a dish or jug (or dragging it out) returns it. There is also an **Undo** tile (arrow icon and the word "Undo", 72 px, bottom left, one step per press, unlimited) in every building puzzle, and "Tip out" (empties the dish or jug, 72 px) in coin and mix.
 - **Targets.** Every tappable object has a hit box of at least 64 px; main actions ("Hand it over", "Pour", "Ready", "Next") are 84 px high. Coins have a 64 px hit box at least even though the 1-coin is drawn at 56 px. Safe-area insets are respected; the Home tile is 72 px, always top-left, and never moves.
@@ -367,7 +368,24 @@ Quiet help: after 25 seconds without any pointer input in a puzzle, the Hint til
 
 | # | Ch | Title | The one new idea | Diff | Kind | Strand | Solutions | Min steps |
 |---|---|---|---|---|---|---|---|---|
-@@TABLE@@
+| p01 | 1 | Three Coins | A scale tells you when the coins match the price. | 1 | coin | coins | 1 | 3 |
+| p02 | 1 | A Glass and an Ice | The two coin weighs the same as two ones. | 2 | coin | coins | 2 | 3 |
+| p03 | 1 | The Little Dish | When places are few, use the bigger coins. | 3 | coin | coins | 1 | 3 |
+| p04 | 2 | Too Sour | Taste tells you what the jug needs: sour needs sugar. | 2 | mix | ratio | 3 | 2 |
+| p05 | 2 | Mia's Sweet Tooth | Different people like different tastes; a card shows how. | 3 | mix | ratio | 2 | 6 |
+| p06 | 2 | Strong and Sharp | Strength: how many cups one lemon is spread over. | 4 | mix | ratio | 2 | 7 |
+| p07 | 2 | Two Jugs | Share one small supply between two different tastes. | 5 | mix | ratio | 1 | 15 |
+| p08 | 3 | Change for a Five | Change: the price plus the change makes the coin they paid. | 3 | coin | change | 2 | 1 |
+| p09 | 3 | Jam for Ten | The ten coin: big payments need bigger change. | 4 | coin | change | 2 | 2 |
+| p10 | 3 | Two Coins Only | Make change with the fewest coins. | 5 | coin | change | 1 | 2 |
+| p11 | 3 | No Small Coins | A coin can be broken into smaller coins of the same value. | 6 | coin | change | 2 | 3 |
+| p12 | 4 | Double the Card | To make more, do the same to every part. | 4 | mix | doubling | 1 | 10 |
+| p13 | 4 | Nine Sweet Cups | Scaling keeps every part in step, even an odd recipe. | 5 | mix | doubling, ratio | 1 | 18 |
+| p14 | 4 | The Thirsty Week | A picture graph: one picture for each thing counted. | 5 | tally | pictograph | 1 | 18 |
+| p15 | 4 | Tonight's Glasses | One picture can stand for two, and a half picture for one. | 7 | tally | pictograph, doubling | 4 | 6 |
+| p16 | 5 | Puffy or Grey | Cloud kinds tell the weather; the weather tells how many jugs. | 6 | sky | weather | 1 | 4 |
+| p17 | 5 | Which Way Is the Wind? | The wind carries a storm: the same cloud means two different days. | 8 | sky | weather | 1 | 4 |
+| p18 | 5 | Two Mistakes That Hide | Totals can agree while two mistakes cancel; check every line. | 10 | ledger | change, honesty | 1 | 2 |
 
 ### 4.3 Exact data
 
@@ -483,14 +501,14 @@ Quiet help: after 25 seconds without any pointer input in a puzzle, the Hint til
                 "cap": {"L":4,"S":4,"W":9}, "card": "rosa" },
       "solution": [ {"L":2,"S":2,"W":6} ] },
 
-    { "id": "p13", "ch": "c4", "n": 13, "title": "Twelve Sweet Cups", "kind": "mix", "diff": 5,
+    { "id": "p13", "ch": "c4", "n": 13, "title": "Nine Sweet Cups", "kind": "mix", "diff": 5,
       "idea": "Scaling keeps every part in step, even an odd recipe.", "strands": ["doubling","ratio"],
-      "who": "mia", "say": "Twelve friends want my sweet jug.",
-      "done": "Twelve sweet cups. Every part grew four times.",
-      "hints": ["Mia's jug makes three cups. You need twelve.", "Twelve is four threes. Make four of everything.", "Watch. Four lemons, eight sugars, twelve cups."],
-      "data": { "jugs": [ { "taster": "mia", "ratio": [1,2], "cpl": 3, "minCups": 12, "maxCups": 12 } ],
-                "cap": {"L":5,"S":9,"W":12}, "card": "taster" },
-      "solution": [ {"L":4,"S":8,"W":12} ] },
+      "who": "mia", "say": "Nine friends want my sweet jug.",
+      "done": "Nine sweet cups. Every part grew three times.",
+      "hints": ["Mia's jug makes three cups. You need nine.", "Nine is three threes. Make three of everything.", "Watch. Three lemons, six sugars, nine cups."],
+      "data": { "jugs": [ { "taster": "mia", "ratio": [1,2], "cpl": 3, "minCups": 9, "maxCups": 9 } ],
+                "cap": {"L":4,"S":7,"W":9}, "card": "taster" },
+      "solution": [ {"L":3,"S":6,"W":9} ] },
 
     { "id": "p14", "ch": "c4", "n": 14, "title": "The Thirsty Week", "kind": "tally", "diff": 5,
       "idea": "A picture graph: one picture for each thing counted.", "strands": ["pictograph"],
@@ -557,4 +575,38 @@ Quiet help: after 25 seconds without any pointer input in a puzzle, the Hint til
   ]
 }
 ```
+
+### 4.4 Solvability, evidence and coverage
+
+`node docs/verify-design.mjs` parses this very file and prints, for each puzzle, the number of distinct solutions found by brute force (coins: every sub-multiset of the purse, with every sequence of breaks up to depth 3; jugs: every `L, S, W` within the caps; graph: every whole and half combination; sky and ledger: by rule), that the stored solution is valid and among them, and the minimum number of steps. It also checks every line: at most 12 words, a known speaker, no banned word, 3 hints per puzzle, chapter membership, difficulty order, the six learning strands, the five kinds. The build repeats it as a unit test (section 9). Result at the time of writing: **18 puzzles, 112 story lines, no problems.**
+
+Evidence that the hard ones need thought:
+
+- **p03** In the three-place dish, ones alone have 0 solutions (six ones cannot fit); only three twos work. Greedy "smallest first" fails.
+- **p10** With no limit there are 2 ways to make six (five and one; two, two and two); the two-place dish leaves exactly one.
+- **p11** Greedy "largest coin first, no breaking" leaves 1 unpaid (5 then nothing), and with the cabinet disabled there are 0 solutions; with it, 2 (break the two into two ones; or break the five into 2 2 1).
+- **p17** The naive rule "a storm cloud means rain" gives rain and rain; the truth is rain and sun. The vane is the whole puzzle.
+- **p18** Tape total 33 equals till total 33, so the check an adult would do first passes; the bad lines are sale 2 (change one short) and sale 5 (change one over). Only weighing each sale finds them.
+
+Multiple solutions (discovery): p02 (2), p04 (3), p05 (2), p06 (2), p08 (2), p09 (2), p11 (2), p15 (4). Unique but not obvious: p03, p07, p10, p12, p13, p14, p16 to p18.
+
+Coverage matrix. Learning strands (BRIEFS `LEARN`) by puzzle:
+
+| Strand | Puzzles |
+|---|---|
+| Counting coins, making amounts | p01, p02, p03 (pay), p10, p11 (fewest coins, breaking) |
+| Change | p08, p09, p10, p11, p18 |
+| Doubling a recipe | p12, p13, p15 (two per picture) |
+| Ratio by taste (too sour, too sweet, too strong, too weak) | p04, p05, p06, p07, p13 |
+| Pictographs | p14, p15, and the history table in p16 and p17 |
+| Prediction from weather | p16, p17 |
+
+Story beats (BRIEFS `STORY/VIRTUE`) by place:
+
+| Beat | Where | What she does |
+|---|---|---|
+| Honest change | p08 to p11 | Weighs the change on the scale; the material will not accept a coin too few or too many |
+| A fair price | Chapter 4 price beat (after p13) | Chooses 1, 2 or 6 coins knowing the jug's cost |
+| A thirsty person without money | Chapter 2 end | Pours a glass, or asks him to wait and can pour it later |
+| A mistake which must be put right | Chapter 3 end (the stray coin) and p18 (her own change) | Returns the coin; mends two sales |
 

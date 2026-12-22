@@ -1,0 +1,128 @@
+// Reads docs/DESIGN.md, parses the ```json story / puzzles / save blocks and checks them.
+// Run: node docs/verify-design.mjs   (move the rules into src/games/lemon-lane/engines and test/ when building)
+import { readFileSync } from 'node:fs';
+const md = readFileSync(new URL('./DESIGN.md', import.meta.url), 'utf8');
+const block = (tag) => { const m = md.match(new RegExp('```json ' + tag + '\\n([\\s\\S]*?)\\n```')); if (!m) throw new Error('missing block ' + tag); return JSON.parse(m[1]); };
+const story = block('story'); const P = block('puzzles'); const SAVE = md.includes('```json save') ? block('save') : null;
+let bad = 0; const fail = (m) => { bad++; console.log('FAIL', m); };
+const SPEAKERS = ['narrator', 'audrey', 'mommy', 'daddy', 'mia', 'olivia', 'bella', 'hugh', 'luke', 'tristan', 'rosa', 'tomas'];
+const BANNED = /\b(smart|clever|good girl|well done|genius|wrong|incorrect|mistake!|you failed|game over)\b/i;
+const words = (t) => t.trim().split(/\s+/).length;
+const lint = (id, who, text, max = 12) => {
+  if (!SPEAKERS.includes(who)) fail(`${id}: speaker ${who}`);
+  if (words(text) > max) fail(`${id}: ${words(text)} words: ${text}`);
+  if (BANNED.test(text)) fail(`${id}: banned word in: ${text}`);
+};
+for (const [id, l] of Object.entries(story.lines)) lint(id, l.who, l.text);
+
+const keys = (o) => Object.keys(o).map(Number);
+// ---------- coin ----------
+const DEN = [1, 2, 5, 10];
+function* submultisets(purse, slots) {
+  const ds = keys(purse).sort((a, b) => b - a);
+  function* rec(i, cur, count) {
+    if (i === ds.length) { yield { ...cur }; return; }
+    const d = ds[i];
+    for (let n = 0; n <= purse[d]; n++) { if (slots != null && count + n > slots) break; cur[d] = n; yield* rec(i + 1, cur, count + n); }
+    delete cur[d];
+  }
+  yield* rec(0, {}, 0);
+}
+const sum = (m) => Object.entries(m).reduce((s, [d, n]) => s + d * n, 0);
+const cnt = (m) => Object.values(m).reduce((s, n) => s + n, 0);
+function breakups(d) { // all multisets of smaller denominations (1,2,5) with total d and >= 2 coins
+  const smaller = [5, 2, 1].filter((x) => x < d); const out = [];
+  (function rec(i, left, cur) { if (left === 0) { if (cur.length >= 2) out.push([...cur]); return; } if (i >= smaller.length) return; const x = smaller[i];
+    for (let n = Math.floor(left / x); n >= 0; n--) { rec(i + 1, left - n * x, [...cur, ...Array(n).fill(x)]); } })(0, d, []);
+  return out;
+}
+function reachablePurses(purse, swap) { // BFS over breaks, depth <= 3
+  const key = (p) => JSON.stringify(Object.entries(p).filter(([, n]) => n).sort((a, b) => a[0] - b[0]));
+  const seen = new Map([[key(purse), { purse, breaks: [] }]]); let frontier = [...seen.values()];
+  for (let depth = 0; swap && depth < 3; depth++) { const next = [];
+    for (const s of frontier) for (const d of keys(s.purse)) if (s.purse[d] > 0 && d > 1) for (const into of breakups(d)) {
+      const p = { ...s.purse }; p[d]--; for (const x of into) p[x] = (p[x] || 0) + 1; const k = key(p);
+      if (!seen.has(k)) { const e = { purse: p, breaks: [...s.breaks, { coin: d, into }] }; seen.set(k, e); next.push(e); } }
+    frontier = next; }
+  return [...seen.values()];
+}
+function coinSolutions(d) {
+  const target = d.mode === 'pay' ? d.price : d.paid - d.price; const found = new Map();
+  for (const r of reachablePurses(d.purse, d.swap)) for (const dish of submultisets(r.purse, d.slots)) if (sum(dish) === target) {
+    const clean = Object.fromEntries(Object.entries(dish).filter(([, n]) => n)); const k = JSON.stringify(clean) + '|' + r.breaks.length;
+    if (!found.has(k)) found.set(k, { dish: clean, breaks: r.breaks, steps: cnt(clean) + r.breaks.length }); }
+  return [...found.values()];
+}
+function coinValid(d, sol) {
+  const target = d.mode === 'pay' ? d.price : d.paid - d.price; const purse = { ...d.purse };
+  for (const b of sol.breaks || []) { if (!d.swap || !(purse[b.coin] > 0) || sum(Object.fromEntries(b.into.map((x, i) => [i, 0]))) || b.into.reduce((s, x) => s + x, 0) !== b.coin || b.into.length < 2 || b.into.some((x) => x >= b.coin)) return false; purse[b.coin]--; for (const x of b.into) purse[x] = (purse[x] || 0) + 1; }
+  for (const [c, n] of Object.entries(sol.dish)) if ((purse[c] || 0) < n) return false;
+  if (d.slots != null && cnt(sol.dish) > d.slots) return false;
+  return sum(sol.dish) === target;
+}
+// ---------- mix ----------
+const good = (j, x) => x.L >= 1 && x.L * j.ratio[1] === x.S * j.ratio[0] && x.W === j.cpl * x.L && x.W >= j.minCups && x.W <= j.maxCups;
+function mixSolutions(d) {
+  const { L, S, W } = d.cap; const per = d.jugs.map((j) => { const list = []; for (let l = 0; l <= L; l++) for (let s = 0; s <= S; s++) for (let w = 0; w <= W; w++) if (good(j, { L: l, S: s, W: w })) list.push({ L: l, S: s, W: w }); return list; });
+  const out = []; (function rec(i, cur) { if (i === per.length) { const t = cur.reduce((a, x) => ({ L: a.L + x.L, S: a.S + x.S, W: a.W + x.W }), { L: 0, S: 0, W: 0 }); if (t.L <= L && t.S <= S && t.W <= W) out.push([...cur]); return; } for (const x of per[i]) rec(i + 1, [...cur, x]); })(0, []);
+  return out;
+}
+function mixValid(d, sol) { if (sol.length !== d.jugs.length) return false; const t = { L: 0, S: 0, W: 0 }; sol.forEach((x, i) => { if (!good(d.jugs[i], x)) t.L = 1e9; t.L += x.L; t.S += x.S; t.W += x.W; }); return t.L <= d.cap.L && t.S <= d.cap.S && t.W <= d.cap.W; }
+const mixSteps = (d, sol) => sol.reduce((s, x, i) => { const st = d.jugs[i].start || { L: 0, S: 0, W: 0 }; return s + Math.abs(x.L - st.L) + Math.abs(x.S - st.S) + Math.abs(x.W - st.W); }, 0);
+// ---------- tally ----------
+function tallySolutions(d) { if (d.mode === 'build') return [1]; const total = d.sumOf.reduce((s, id) => s + d.rows.find((r) => r.id === id).count, 0); const out = [];
+  for (let w = 0; w <= d.capWhole; w++) for (let h = 0; h <= d.capHalf; h++) if (w * d.unit + h * (d.unit / 2) === total) out.push({ whole: w, half: h }); return out; }
+// ---------- sky ----------
+const weatherOf = (c, v) => c === 'cumulus' ? 'sun' : c === 'stratus' ? 'cloud' : (v === 'sea' ? 'rain' : 'sun');
+const jugsFor = (d, w) => d.history[w] / d.jugCups;
+// ---------- ledger ----------
+const bad_lines = (d) => d.lines.map((l, i) => l.price + l.change === l.paid ? -1 : i).filter((i) => i >= 0);
+
+// ---------- run ----------
+const ids = new Set(); const report = [];
+const chapterOf = Object.fromEntries(story.chapters.flatMap((c) => c.puzzles.map((p) => [p, c.id])));
+for (const p of P.puzzles) {
+  if (ids.has(p.id)) fail(`${p.id} duplicate`); ids.add(p.id);
+  if (chapterOf[p.id] !== p.ch) fail(`${p.id}: chapter mismatch`);
+  lint(p.id + '.say', p.who, p.say); lint(p.id + '.done', 'narrator', p.done); if (p.rule) lint(p.id + '.rule', 'narrator', p.rule); if (p.ask) lint(p.id + '.ask', 'narrator', p.ask);
+  if (p.hints.length !== 3) fail(`${p.id}: needs 3 hints`); p.hints.forEach((h, i) => lint(`${p.id}.h${i + 1}`, 'narrator', h));
+  let nsol = 0, steps = 0, note = '';
+  if (p.kind === 'coin') { const all = coinSolutions(p.data); nsol = all.length; steps = Math.min(...all.map((s) => s.steps)); if (!coinValid(p.data, p.solution)) fail(`${p.id}: stored coin solution invalid`);
+    if (!all.some((s) => JSON.stringify(s.dish) === JSON.stringify(Object.fromEntries(Object.entries(p.solution.dish).sort((a,b)=>a[0]-b[0]))) )) { /* dish key order may differ */ if (!all.some((s) => sum(s.dish) === sum(p.solution.dish) && cnt(s.dish) === cnt(p.solution.dish))) fail(`${p.id}: stored not enumerated`); }
+    if (nsol < 1) fail(`${p.id}: unsolvable`);
+    if (p.id === 'p11') { // greedy (largest coin first, no breaking) fails
+      const t = p.data.paid - p.data.price; let left = t; const purse = { ...p.data.purse }; for (const d of keys(purse).sort((a, b) => b - a)) while (purse[d] > 0 && left >= d) { left -= d; purse[d]--; } note = `greedy without breaking leaves ${left} unpaid`; if (left === 0) fail('p11 greedy should fail');
+      const noswap = coinSolutions({ ...p.data, swap: false }); note += `; without the cabinet ${noswap.length} solutions`; if (noswap.length) fail('p11 must need a break'); }
+    if (p.id === 'p03') { const ones = coinSolutions({ ...p.data, purse: { 1: 4 } }); note = `ones alone: ${ones.length} solutions (dish too small)`; }
+    if (p.id === 'p10') { const free = coinSolutions({ ...p.data, slots: null }); note = `without the 2-place limit: ${free.length} solutions`; }
+  } else if (p.kind === 'mix') { const all = mixSolutions(p.data); nsol = all.length; steps = Math.min(...all.map((s) => mixSteps(p.data, s))); if (!mixValid(p.data, p.solution)) fail(`${p.id}: stored mix solution invalid`); if (nsol < 1) fail(`${p.id}: unsolvable`);
+    if (!all.some((s) => JSON.stringify(s) === JSON.stringify(p.solution))) fail(`${p.id}: stored not enumerated`);
+    for (const j of p.data.jugs) if (j.start && good(j, j.start)) fail(`${p.id}: start state already good`);
+  } else if (p.kind === 'tally') { const all = tallySolutions(p.data); nsol = all.length; steps = p.data.mode === 'build' ? p.data.rows.reduce((s, r) => s + r.count / p.data.unit, 0) + 1 : Math.min(...all.map((s) => s.whole + s.half));
+    if (p.data.mode === 'build') { for (const r of p.data.rows) if (p.solution.tokens[r.id] * p.data.unit !== r.count) fail(`${p.id}: row ${r.id} not covered`); const most = [...p.data.rows].sort((a, b) => b.count - a.count); if (most[0].id !== p.solution.answer || most[0].count === most[1].count) fail(`${p.id}: answer`); }
+    else { if (!all.some((s) => s.whole === p.solution.whole && s.half === p.solution.half)) fail(`${p.id}: stored sum invalid`); } if (nsol < 1) fail(`${p.id}: unsolvable`);
+  } else if (p.kind === 'sky') { nsol = 1; steps = p.data.scenes.length * 2; p.data.scenes.forEach((s, i) => { const w = weatherOf(s.cloud, s.vane); const j = jugsFor(p.data, w); if (p.solution[i].weather !== w || p.solution[i].jugs !== j || !Number.isInteger(j)) fail(`${p.id}.${s.id}: stored sky solution`); });
+    if (p.id === 'p17') { const naive = p.data.scenes.map((s) => (s.cloud === 'cumulonimbus' ? 'rain' : 'sun')); note = `naive "storm cloud means rain" gives ${naive.join('/')} but the truth is ${p.data.scenes.map((s) => weatherOf(s.cloud, s.vane)).join('/')}`; if (naive.join() === p.data.scenes.map((s) => weatherOf(s.cloud, s.vane)).join()) fail('p17 naive should fail'); } }
+  else if (p.kind === 'ledger') { const b = bad_lines(p.data); const tape = p.data.lines.reduce((s, l) => s + l.price, 0); const tillGain = p.data.lines.reduce((s, l) => s + l.paid - l.change, 0); nsol = 1; steps = b.length * 1;
+    if (b.length !== 2) fail(`${p.id}: need exactly two bad lines, got ${b.length}`); if (tape !== tillGain) fail(`${p.id}: totals must agree (${tape} vs ${tillGain})`);
+    p.data.lines.forEach((l, i) => { if (p.solution.change[i] !== l.paid - l.price) fail(`${p.id}: stored change line ${i + 1}`); });
+    const dev = b.map((i) => p.data.lines[i].change - (p.data.lines[i].paid - p.data.lines[i].price)); if (dev.reduce((s, x) => s + x, 0) !== 0) fail(`${p.id}: errors must cancel`);
+    note = `tape ${tape} = till ${tillGain}; bad lines ${b.map((i) => i + 1)} (${dev.map((x) => (x > 0 ? '+' : '') + x)}); a totals check passes, so only weighing finds them`;
+    // till must be able to supply the mend
+    const need = {}; b.forEach((i) => { const l = p.data.lines[i]; if (l.change < l.paid - l.price) { const miss = l.paid - l.price - l.change; need[miss] = (need[miss] || 0) + 1; } }); for (const [c, n] of Object.entries(need)) if ((p.data.till[c] || 0) < n) fail(`${p.id}: till cannot cover ${c}`); }
+  report.push({ id: p.id, ch: p.ch, title: p.title, kind: p.kind, diff: p.diff, nsol, steps, note });
+}
+// difficulty monotone per chapter start, ch ordering
+const chapterIds = story.chapters.map((c) => c.id); let lastCh = -1; for (const p of P.puzzles) { const i = chapterIds.indexOf(p.ch); if (i < lastCh) fail('chapter order'); lastCh = i; }
+if (P.puzzles.length < 12) fail('fewer than 12 puzzles');
+const strands = new Set(P.puzzles.flatMap((p) => p.strands)); for (const s of ['coins', 'change', 'doubling', 'ratio', 'pictograph', 'weather']) if (!strands.has(s)) fail('strand missing ' + s);
+for (const p of P.puzzles.slice(-2)) if (p.diff < 8) fail('last two must be hard');
+const kinds = ['coin','mix','tally','sky','ledger']; for (const k of kinds) if (!P.puzzles.some((p) => p.kind === k)) fail('kind missing ' + k);
+// line ids used by the design text exist
+for (const id of ['c1.1','c1.7','c2.5','c2.f3','c3.s3','c4.m1','c4.p3','c5.price','end.6','rest.pause','early.coin','taste.good','lane.sign']) if (!story.lines[id]) fail('missing line ' + id);
+if (SAVE) { /* section 8 checks are appended when that block exists */ }
+console.log('\nid   ch kind    diff solutions steps  title / note');
+for (const r of report) console.log(`${r.id}  ${r.ch} ${r.kind.padEnd(7)} ${String(r.diff).padStart(3)} ${String(r.nsol).padStart(8)} ${String(r.steps).padStart(5)}  ${r.title}${r.note ? '  [' + r.note + ']' : ''}`);
+console.log(bad ? `\n${bad} PROBLEM(S)` : `\nOK: ${P.puzzles.length} puzzles, ${Object.keys(story.lines).length} story lines`);
+if (process.argv.includes('--table')) { const s = P.puzzles.map((p) => { const r = report.find((x) => x.id === p.id); return `| ${p.id} | ${p.ch.slice(1)} | ${p.title} | ${p.idea} | ${p.diff} | ${p.kind} | ${p.strands.join(', ')} | ${r.nsol} | ${r.steps} |`; }).join('\n'); console.log('\n' + s); }
+process.exit(bad ? 1 : 0);
