@@ -1147,3 +1147,19 @@ JS about 120 kB gzipped (no dependencies besides the code), far under the 900 kB
 - `play.mjs` never taps Home: `onHome` navigates to the hub URL, which is an external request and fails the cell.
 - The voice model download (`.onnx`, `.wasm`) is aborted by the gate; `createSpeech` already falls back to the system voice or silence and never rejects. The game must never wait for speech to finish before it enables a button.
 - Known trade-offs chosen deliberately: Rosa and Tomas share the narrator's voice because `src/voice/**` is closed; Hugh, Luke and Tristan share a preset; a puzzle can have only one solution when the idea needs it (p03, p07, p10, p12, p13, p14, p16 to p18), and eight puzzles have several.
+
+## 11. Build notes: where the build differs from the design above
+
+These are the places where building the game showed a flaw or a better way. Everything else was built as written.
+
+- **p11 had dead ends.** Breaking the five into smaller coins, or breaking both coins, could leave no way to pay six in three places, and "Show me" would have had no step to offer. Fix: the cabinet's break is reversible (`unbreak`, and the Undo tile reverses every move). `nextStep` for coins searches the small state space and may return `unbreak`; the test "from 50 seeded random partial states every puzzle reaches solved" proves no state is stuck.
+- **A jug that tastes right but holds too few or too many cups** (p13 needs exactly nine) first answered "Taste it first", which would have confused her. Three new lines say what is true: `mix.more`, `mix.less`, `tally.look`.
+- **Picture rows under the jug** became three chips (a picture and a numeral each; tapping one takes a unit out). Rows of loose pictures would not fit the counter at 64 px a target.
+- **Rows on the slate** are already side by side, so the "drag a row beside another" idea was dropped; the hint still says "Lay the rows side by side" only as a reading hint. In p14 a tap on a row label or on a glass chooses the answer once every row is covered; Undo takes glasses back.
+- **Stamps sit on the cloth** over the scale (the scale is hidden until she has judged the sale), not beside the tape row, where they would have covered the left pan.
+- **The weather mornings** have three new lines (`sky.short`, `sky.extra`, `sky.other`) so a wrong choice is described kindly and exactly.
+- **Sound and Voice tiles** show their state with a crossed icon and a dimmed tile, plus `aria-pressed`, rather than a cobalt face (the icons are drawn in cobalt).
+- **The Tile Studio** paints on cells of at least 88 px in four ways and two ways at 1024 wide, and about 56 px when the whole 8 by 8 is hers (the board is one painting surface, not 64 buttons). The Grown-ups tile is 132 by 64 so that its word fits at 18 px.
+- **Chapter 5 asks about the fair price at its start** through the plate sequence (`c5`, the price choice, `c5b`) instead of a tap on the stand's sign later.
+- **Plates** use a farther, smaller counter so that people stand on the cobbles in front of it.
+- **Commit trailer.** The task text asked for "Claude Opus 5.6", while the session's attribution reminder, which the earlier design commits also follow, names "Claude Sonnet 5.5"; the build commits use the reminder's line.
