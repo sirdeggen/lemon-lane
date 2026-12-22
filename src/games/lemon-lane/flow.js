@@ -64,6 +64,12 @@ export function continueTarget(save) {
   if (save.chapter === 'c5' && save.seenPlates.includes('c5') && !save.seenPlates.includes('c5b') && !save.inPuzzle && !save.solved.p16) return { to: 'beat', beat: 'price2', then: { to: 'plate', chapter: 'c5b', then: { to: 'puzzle', id: 'p16' } } };
   if (save.chapter === 'done') return { to: 'lane' };
   if (save.inPuzzle) return { to: 'puzzle', id: save.inPuzzle.id, resume: true };
+  // a choice the child quit in front of is asked again, never skipped; the ending is never skipped either
+  const c = save.choices;
+  if (save.solved.p07 && c.fiddler == null && !save.solved.p08) return { to: 'beat', beat: 'fiddler', then: { to: 'rest', chapter: 'c2' } };
+  if (save.solved.p11 && c.coin == null && !save.solved.p12) return { to: 'beat', beat: 'coin', then: { to: 'rest', chapter: 'c3' } };
+  if (save.solved.p13 && c.price == null && !save.solved.p14) return { to: 'beat', beat: 'price', then: { to: 'puzzle', id: 'p14' } };
+  if (save.solved.p18) return { to: 'ending' };
   const ch = save.chapter;
   const chIdx = CHAPTERS.findIndex((c) => c.id === ch);
   const reachedIdx = Math.max(chIdx, 0);

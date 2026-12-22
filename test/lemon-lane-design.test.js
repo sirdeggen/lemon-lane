@@ -71,7 +71,7 @@ test('eighteen puzzles in five chapters; every kind and strand is covered; the l
 });
 
 test('every stored solution is valid and is among the brute-force solutions', () => {
-  const expected = { p01: 1, p02: 2, p03: 1, p04: 3, p05: 2, p06: 2, p07: 1, p08: 2, p09: 2, p10: 1, p11: 2, p12: 1, p13: 1, p14: 1, p15: 4, p16: 1, p17: 1, p18: 1 };
+  const expected = { p01: 1, p02: 2, p03: 1, p04: 3, p05: 2, p06: 2, p07: 1, p08: 1, p09: 2, p10: 1, p11: 2, p12: 1, p13: 1, p14: 1, p15: 4, p16: 1, p17: 1, p18: 1 };
   for (const p of PUZZLES) {
     const e = engineFor(p);
     const all = e.enumerate(p);

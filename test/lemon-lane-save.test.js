@@ -153,3 +153,10 @@ test('the lane is derived from what is solved', () => {
   s.choices.coin = 'jar';
   assert.equal(derived(s).heavyJar, true);
 });
+
+test('the chapter 5 second plate is remembered across a reload', () => {
+  const s = freshSave();
+  s.seenPlates = ['c1', 'c2', 'c3', 'c4', 'c5', 'c5b'];
+  const back = parseSave(JSON.stringify(s));
+  assert.ok(back.seenPlates.includes('c5b'));
+});

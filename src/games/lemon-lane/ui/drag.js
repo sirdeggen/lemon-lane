@@ -13,6 +13,7 @@ export function createDrag({ svg, art, onDrop, onTap, onTargetTap, onSelect, sfx
   const pieces = new Map(); // element -> piece
   const targets = new Map(); // element -> target
   let selected = null;
+  let keptId = null; // a source that stays selected across a re-render (tap lemon, tap jug, tap jug...)
   let active = null; // { piece, pointerId, startX, startY, dragging, node, tw }
   let dead = false;
 
@@ -24,6 +25,7 @@ export function createDrag({ svg, art, onDrop, onTap, onTargetTap, onSelect, sfx
 
   function select(p) {
     if (selected === p) return;
+    if (!p) keptId = null;
     if (selected) selected.el.classList.remove('selected');
     selected = p;
     if (p) p.el.classList.add('selected');
@@ -158,6 +160,12 @@ export function createDrag({ svg, art, onDrop, onTap, onTargetTap, onSelect, sfx
     piece(el, spec) {
       const p = { el, home: spec.home || posOf(el), id: spec.id, data: spec.data, clone: !!spec.clone, keep: !!spec.keep, locked: false };
       el.setAttribute('data-piece', spec.id);
+      if (keptId && keptId === spec.id) {
+        keptId = null;
+        selected = p;
+        el.classList.add('selected');
+        for (const t of targets.values()) t.el.classList.toggle('want', !t.accepts || t.accepts(p));
+      }
       el.setAttribute('role', 'button');
       el.setAttribute('tabindex', '0');
       pieces.set(el, p);
@@ -175,11 +183,19 @@ export function createDrag({ svg, art, onDrop, onTap, onTargetTap, onSelect, sfx
       el.setAttribute('data-target', spec.id || '');
       targets.set(el, t);
       el.addEventListener('pointerdown', targetDown);
+      if (selected && (!t.accepts || t.accepts(selected))) el.classList.add('want');
       return t;
     },
     unpiece(el) {
+      const p = pieces.get(el);
       pieces.delete(el);
-      if (selected && selected.el === el) select(null);
+      if (selected && selected.el === el) {
+        // a kept source (lemon, sugar, glass basket) is re-selected when its replacement is registered
+        if (p?.keep) {
+          keptId = p.id;
+          selected = null;
+        } else select(null);
+      }
     },
     untarget(el) {
       targets.delete(el);
@@ -199,7 +215,11 @@ export function createDrag({ svg, art, onDrop, onTap, onTargetTap, onSelect, sfx
       }).done;
     },
     clear() {
-      select(null);
+      // a render wipes every piece; a kept source (lemon, sugar, glass basket) is picked up again when it is drawn anew
+      const keepId = selected?.keep ? selected.id : keptId;
+      if (selected) selected.el.classList.remove('selected');
+      selected = null;
+      keptId = keepId;
       pieces.clear();
       targets.clear();
     },

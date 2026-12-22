@@ -21,17 +21,42 @@ export function confirmView(app, scene) {
   const sign = signBoard(scene.el, { ...lay, sign: lay.sign, speaker: lay.speaker }, { onRepeat: () => app.repeat(), w, h });
   app.setSign(sign);
   topBar(app, scene, lay, { lane: false });
-  tile(scene.el, { name: 'btn:confirm-yes', icon: 'again', label: 'Start again', rect: lay.b1, primary: true, wide: true, onPress: () => {
+  // "Keep my lane" is where New game was, and is the calm primary. "Start again" is on the far side and needs a held press,
+  // after the scene has been up a moment: a child who taps New game over and over cannot erase the lane.
+  const armedAt = performance.now() + 2000;
+  const HOLD = 700;
+  tile(scene.el, { name: 'btn:confirm-no', icon: 'back', label: 'Keep my lane', rect: lay.b1, primary: true, wide: true, onPress: () => {
     if (!app.inputReady) return;
+    app.sfx.tap();
+    app.go('title');
+  } });
+  const yes = tile(scene.el, { name: 'btn:confirm-yes', icon: 'again', label: 'Start again', rect: lay.b2, wide: true, onPress: () => {} });
+  yes.classList.add('hold');
+  yes.style.setProperty('--hold', `${HOLD}ms`);
+  const go = () => {
+    if (!app.inputReady || performance.now() < armedAt) return;
     app.sfx.tap();
     app.newGame();
     app.go('title');
-  } });
-  tile(scene.el, { name: 'btn:confirm-no', icon: 'back', label: 'Keep my lane', rect: lay.b2, wide: true, onPress: () => {
-    if (!app.inputReady) return;
-    app.sfx.tap();
-    app.go('title');
-  } });
+  };
+  let timer = 0;
+  const stop = () => {
+    clearTimeout(timer);
+    yes.classList.remove('holding');
+  };
+  yes.addEventListener('pointerdown', () => {
+    if (!app.inputReady || performance.now() < armedAt) return;
+    yes.classList.add('holding');
+    timer = setTimeout(() => {
+      stop();
+      go();
+    }, HOLD);
+  });
+  for (const t of ['pointerup', 'pointercancel', 'pointerleave']) yes.addEventListener(t, stop);
+  // a keyboard or switch press has no finger to hold with
+  yes.addEventListener('click', (e) => {
+    if (e.detail === 0) go();
+  });
   app.say({ who: 'narrator', text: `${L('newgame.ask').text} ${L('newgame.keep').text}`.slice(0, 200) });
   return { destroy: () => stage.destroy() };
 }

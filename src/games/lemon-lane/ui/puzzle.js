@@ -204,7 +204,6 @@ export function puzzleView(app, scene, props) {
       return app.go('lane', { back: 'title' });
     }
     const t = app.afterSolve(puzzle.id);
-    if (t.to === 'rest') app.chapterEnded(t.chapter);
     app.silence();
     app.goTarget(t);
   }

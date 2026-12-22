@@ -192,12 +192,12 @@ Every line below is final. Each is at most 12 words and is shown on the sign boa
     "c4.3": { "who": "daddy",    "text": "She says: make lemonade for everyone." },
     "c4.4": { "who": "audrey",   "text": "How much will we need?" },
     "c4.p1": { "who": "tristan", "text": "Everyone will pay anything tonight. Charge six coins!" },
-    "c4.p2": { "who": "narrator", "text": "Rosa's slip says: a jug costs two coins. It makes three glasses." },
+    "c4.p2": { "who": "narrator", "text": "Rosa's slip: a jug costs six coins. It makes three glasses." },
     "c4.p3": { "who": "narrator", "text": "Choose the price for a glass." },
-    "c4.p.fair.1": { "who": "audrey", "text": "Two coins. That pays for the lemons." },
+    "c4.p.fair.1": { "who": "audrey", "text": "Two coins. Three glasses pay for the jug." },
     "c4.p.fair.2": { "who": "narrator", "text": "The queue grows long and cheerful." },
     "c4.p.low.1":  { "who": "audrey", "text": "One coin for a glass." },
-    "c4.p.low.2":  { "who": "narrator", "text": "The queue is happy. The jar stays light." },
+    "c4.p.low.2":  { "who": "narrator", "text": "The queue is happy. Three coins cannot pay for the jug." },
     "c4.p.high.1": { "who": "audrey", "text": "Six coins for a glass." },
     "c4.p.high.2": { "who": "mia",    "text": "That is a lot for lemonade." },
     "c4.p.high.3": { "who": "narrator", "text": "The queue gets shorter. People look at their feet." },
@@ -230,7 +230,7 @@ Every line below is final. Each is at most 12 words and is shown on the sign boa
     "rest.pause": { "who": "narrator", "text": "Limone is yawning. This is a good time to rest your eyes." },
 
     "early.coin":   { "who": "narrator", "text": "The scale is not level yet. Look at the beam." },
-    "early.mix":    { "who": "narrator", "text": "Taste it first. Tap the spoon." },
+    "early.mix":    { "who": "narrator", "text": "Taste it first. Tap the little glass." },
     "early.tally":  { "who": "narrator", "text": "Some chalk strokes are still uncovered." },
     "early.sky":    { "who": "narrator", "text": "Choose the sky and the jugs first." },
     "early.ledger": { "who": "narrator", "text": "Some sales still tip the scale. Stamp and weigh each one." },
@@ -391,8 +391,8 @@ Quiet help: after 25 seconds without any pointer input in a puzzle, the Hint til
 | p05 | 2 | Mia's Sweet Tooth | Different people like different tastes; a card shows how. | 3 | mix | ratio | 2 | 6 |
 | p06 | 2 | Strong and Sharp | Strength: how many cups one lemon is spread over. | 4 | mix | ratio | 2 | 7 |
 | p07 | 2 | Two Jugs | One small supply must be shared: the biggest jug for one leaves nothing for the other. | 5 | mix | ratio | 1 | 21 |
-| p08 | 3 | Change for a Five | Change: the price plus the change makes the coin they paid. | 3 | coin | change | 2 | 1 |
-| p09 | 3 | Jam for Ten | The ten coin: big payments need bigger change. | 4 | coin | change | 2 | 2 |
+| p08 | 3 | Change for a Ten | Change: the price plus the change makes the coin they paid. | 3 | coin | change | 2 | 1 |
+| p09 | 3 | Jam for Ten | The ten coin: big payments need bigger change. | 4 | coin | change | 2 | 1 |
 | p10 | 3 | Two Coins Only | Make change with the fewest coins. | 5 | coin | change | 1 | 2 |
 | p11 | 3 | No Small Coins | A coin can be broken into smaller coins of the same value. | 6 | coin | change | 2 | 3 |
 | p12 | 4 | Double the Card | To make more, do the same to every part. | 4 | mix | doubling | 1 | 10 |
@@ -440,7 +440,7 @@ Quiet help: after 25 seconds without any pointer input in a puzzle, the Hint til
       "idea": "Taste tells you what the jug needs: sour needs sugar.", "strands": ["ratio"],
       "who": "olivia", "say": "This jug is too sour. Can you sweeten it?",
       "done": "Now it tastes just right.",
-      "hints": ["Tap the spoon. Taste what the jug needs.", "Sour needs sugar. Add one spoon.", "Watch. I will add a sugar."],
+      "hints": ["Tap the little glass. Taste what the jug needs.", "Sour needs sugar. Add one spoon.", "Watch. I will add a sugar."],
       "data": { "jugs": [ { "taster": "olivia", "ratio": [1,1], "cpl": 3, "minCups": 3, "maxCups": 9, "start": {"L":3,"S":1,"W":9} } ],
                 "cap": {"L":3,"S":5,"W":9}, "card": "rosa" },
       "solution": [ {"L":3,"S":3,"W":9} ] },
@@ -474,14 +474,13 @@ Quiet help: after 25 seconds without any pointer input in a puzzle, the Hint til
                 "cap": {"L":4,"S":5,"W":12}, "card": "taster" },
       "solution": [ {"L":2,"S":1,"W":6}, {"L":2,"S":4,"W":6} ] },
 
-    { "id": "p08", "ch": "c3", "n": 8, "title": "Change for a Five", "kind": "coin", "diff": 3,
-      "idea": "Change: the price plus the change makes the coin they paid.", "strands": ["change"],
-      "who": "luke", "say": "An ice is three. Here is a five coin.",
-      "done": "Three and two make five. The scale is level.",
-      "hints": ["Put coins in the dish. Count up from three.", "Three and what makes five? Two.", "Watch. Three, then four, then five."],
-      "data": { "mode": "change", "goods": ["ice"], "price": 3, "paid": 5, "purse": {"1": 3, "2": 2, "5": 1}, "slots": null, "swap": false },
-      "solution": { "dish": {"2": 1} } },
-
+    { "id": "p08", "ch": "c3", "n": 8, "title": "Change for a Ten", "kind": "coin", "diff": 3,
+      "idea": "Change: the price plus the change makes the coin they paid. Two places need the right coins.", "strands": ["change"],
+      "who": "luke", "say": "Two ices are six. Here is a ten coin.",
+      "done": "Six and four make ten. The scale is level.",
+      "hints": ["Put coins in the dish. Count up from six.", "Six and what makes ten? Four. The dish holds two coins.", "Watch. Six, then eight, then ten."],
+      "data": { "mode": "change", "goods": ["ice","ice"], "price": 6, "paid": 10, "purse": {"1": 3, "2": 2, "5": 1}, "slots": 2, "swap": false },
+      "solution": { "dish": {"2": 2} } },
     { "id": "p09", "ch": "c3", "n": 9, "title": "Jam for Ten", "kind": "coin", "diff": 4,
       "idea": "The ten coin: big payments need bigger change.", "strands": ["change"],
       "who": "olivia", "say": "A jar of lemon jam is seven. Here is ten.",
@@ -510,7 +509,7 @@ Quiet help: after 25 seconds without any pointer input in a puzzle, the Hint til
 
     { "id": "p12", "ch": "c4", "n": 12, "title": "Double the Card", "kind": "mix", "diff": 4,
       "idea": "To make more, do the same to every part.", "strands": ["doubling"],
-      "who": "daddy", "say": "Six thirsty neighbors. Rosa's card makes three cups.",
+      "who": "mommy", "say": "Six thirsty neighbors. Rosa's card makes three cups.",
       "done": "Six cups, and the taste is still right.",
       "hints": ["Look at Rosa's card. It makes three cups.", "Six is two threes. Do everything twice.", "Watch. Two lemons, two sugars, six cups."],
       "data": { "jugs": [ { "taster": "mommy", "ratio": [1,1], "cpl": 3, "minCups": 6, "maxCups": 6 } ],

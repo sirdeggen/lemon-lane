@@ -12,7 +12,7 @@ import { L } from '../story.js';
 import { LIGHTS } from '../art/palette.js';
 import { bindPress } from '../../../press.js';
 
-const sign = (n) => `<g><rect x="30" y="14" width="140" height="92" rx="10" fill="${P.tile}" stroke="${P.cobalt}" stroke-width="6"/><rect x="30" y="14" width="140" height="16" rx="8" fill="${P.lemon}"/><text x="100" y="86" text-anchor="middle" font-family="Andika, sans-serif" font-weight="700" font-size="58" fill="${P.cobaltDeep}">${n}</text><path d="M60 106v34M140 106v34" stroke="#6B4A2E" stroke-width="6"/></g>${Array.from({ length: Math.min(n, 6) }, (_, i) => `<g transform="translate(${34 + i * 26} 150) scale(.42)">${PR.coin(2, { shade: false })}</g>`).join('')}`;
+const sign = (n) => `<g><rect x="30" y="14" width="140" height="92" rx="10" fill="${P.tile}" stroke="${P.cobalt}" stroke-width="6"/><rect x="30" y="14" width="140" height="16" rx="8" fill="${P.lemon}"/><text x="100" y="86" text-anchor="middle" font-family="Andika, sans-serif" font-weight="700" font-size="58" fill="${P.cobaltDeep}">${n}</text><path d="M60 106v34M140 106v34" stroke="#6B4A2E" stroke-width="6"/></g>${Array.from({ length: Math.min(n, 6) }, (_, i) => `<g transform="translate(${34 + i * 26} 150) scale(.42)">${PR.coin(1, { shade: false })}</g>`).join('')}`;
 
 const PICS = {
   give: `<g transform="translate(100 96)"><g transform="translate(-16 -30) rotate(-52)">${PR.ewer(1)}</g><path d="M-34 -2Q-30 22 -26 54" stroke="#8FD3F2" stroke-width="7" fill="none" stroke-linecap="round"/><g transform="translate(-22 76) scale(1.2)">${PR.tumbler()}</g></g>`,
@@ -31,7 +31,8 @@ const BEATS = {
   },
   coin: {
     intro: ['c3.s1', 'c3.s2', 'c3.s3'],
-    choices: [{ id: 'run', line: 'c3.s.run', pic: 'ran' }, { id: 'jar', line: 'c3.s.jar', pic: 'jar' }],
+    // the kind way sits on the right here and on the left in the fiddler's beat, so no side is the "good" side
+    choices: [{ id: 'jar', line: 'c3.s.jar', pic: 'jar' }, { id: 'run', line: 'c3.s.run', pic: 'ran' }],
     cast: [['bella', 'idle']],
   },
   price: {
@@ -41,7 +42,7 @@ const BEATS = {
   },
   price2: {
     intro: ['c5.price'],
-    choices: [{ id: 'low', text: '1 coin', aria: 'One coin for a glass', pic: 'low' }, { id: 'fair', text: '2 coins', aria: 'Two coins for a glass', pic: 'fair' }, { id: 'high', text: '6 coins', aria: 'Six coins for a glass', pic: 'high' }],
+    choices: [{ id: 'high', text: '6 coins', aria: 'Six coins for a glass', pic: 'high' }, { id: 'low', text: '1 coin', aria: 'One coin for a glass', pic: 'low' }, { id: 'fair', text: '2 coins', aria: 'Two coins for a glass', pic: 'fair' }],
     cast: [['rosa', 'kind-stern']],
   },
 };
@@ -109,7 +110,7 @@ export function choiceView(app, scene, props) {
       picked = i;
       tiles.forEach((t) => t.classList.toggle('picked', t === b));
       const c = beat.choices[i];
-      app.say({ who: 'narrator', text: c.text ? c.aria : L(c.line).text }, { silent: false });
+      app.say({ who: 'narrator', text: `${c.text ? c.aria : L(c.line).text}. Tap again to choose.` }, { silent: false });
       return;
     }
     decide(beat.choices[i]);

@@ -238,6 +238,7 @@ export function laneView(app, scene, props) {
     const ch = props.chapter;
     const lastCh = !nextChapter(ch);
     app.sfx.chord();
+    app.chapterEnded(ch); // every road to a resting scene (a choice, the ending) counts toward the soft pause
     const mk = (name, icon, label, rect, fn, primary = false) => tile(scene.el, { name, icon, label, rect, primary, wide: true, onPress: () => { if (app.inputReady) { app.sfx.tap(); fn(); } } });
     restTiles.push(mk('btn:stay', 'stay', L('rest.stay').text, lay.b1, () => {
       restTiles.forEach((t) => { t.style.visibility = 'hidden'; });

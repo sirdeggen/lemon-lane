@@ -102,7 +102,18 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
   await press('btn:new');
   await waitScreen(page, 'confirm');
   await shot('confirm');
-  await press('btn:confirm-yes');
+  // impatient taps cannot erase the lane: Start again needs a moment's wait and a held press, and Keep my lane is the primary
+  const tc = await targets(page);
+  assert(tc['btn:confirm-no'] && tc['btn:confirm-yes'], 'both confirm tiles');
+  await tap(tc['btn:confirm-yes'].x, tc['btn:confirm-yes'].y);
+  await settle(page, 400);
+  assert((await state(page)).solvedCount === solved, 'a tap on Start again must not erase the story');
+  await page.waitForTimeout(2200);
+  await ready(page);
+  await page.mouse.move(tc['btn:confirm-yes'].x, tc['btn:confirm-yes'].y);
+  await page.mouse.down();
+  await page.waitForTimeout(950);
+  await page.mouse.up();
   await waitScreen(page, 'title');
   s = await state(page);
   assert(s.solvedCount === 0 && s.chapter === 'c1', 'New game clears the story');

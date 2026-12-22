@@ -64,7 +64,9 @@ export function laneMid(ch, o, sig) {
   const { W, H } = SIZES[o];
   const A = LANE[o];
   const Lt = L(ch);
-  const has = (c) => sig.includes(c);
+  // the signature is `lane:<flags>`: look at the flags only (the prefix itself spells a, n and l)
+  const flags = sig.slice(sig.indexOf(':') + 1);
+  const has = (c) => flags.includes(c);
   const tint = ch === 4 ? mix(P.lime, '#E8B8D8', 0.35) : ch === 5 ? mix(P.lime, '#6C86C8', 0.3) : null;
   let s = cobbles(-20, A.ground, W + 40, H - A.ground, 31, Lt, { rows: 8, base: mix(P.stone, ch === 5 ? '#5C6FB8' : ch === 4 ? '#B58AC8' : Lt.wash, ch === 5 ? 0.4 : 0.3) });
   // left walls with the blue door; right houses
@@ -91,10 +93,6 @@ export function laneMid(ch, o, sig) {
     s += path(blob(fx, fy + 4, 116, 34, 3), P.cobaltDeep) + path(blob(fx, fy - 4, 108, 30, 4), P.tile) + path(blob(fx, fy - 8, 86, 20, 5), '#7FD2E6');
     for (let i = 0; i < 14; i += 1) s += path(slab(fx - 106 + i * 15.2, fy - 28 + Math.abs(i - 6.5) * 0.4, 12, 11, i, 1), i % 2 ? P.cobalt : P.lemon);
     s += path(`M${fx - 8} ${fy - 10}V${fy - 74}Q${fx} ${fy - 92} ${fx + 8} ${fy - 74}V${fy - 10}Z`, P.lemonDeep) + path(blob(fx, fy - 84, 22, 14, 7), P.lemon) + path(blob(fx - 6, fy - 88, 8, 5, 8), P.lemonLight);
-  } else {
-    // the dry basin waits, half tiled
-    const [fx, fy] = A.fountain;
-    s += path(blob(fx, fy + 4, 100, 28, 3), P.cobaltDeep) + path(blob(fx, fy - 2, 92, 24, 4), '#CFC6B4') + path(blob(fx, fy - 6, 70, 15, 5), '#9A9AAE');
   }
   // the bench
   if (has('n')) {

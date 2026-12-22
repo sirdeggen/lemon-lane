@@ -73,3 +73,25 @@ test('the soft pause is offered once, after the third chapter in a sitting', () 
   assert.equal(restOffersPause(4, true), false);
   assert.equal(CHAPTERS.length, 5);
 });
+
+test('quitting in front of a choice asks it again; quitting before the ending shows the ending', () => {
+  const save = freshSave();
+  save.seenPlates = ['c1', 'c2'];
+  save.solved = { p01: 1, p02: 1, p03: 1, p04: 1, p05: 1, p06: 1, p07: 1 };
+  assert.equal(continueTarget(save).beat, 'fiddler');
+  save.choices.fiddler = 'gave';
+  assert.equal(continueTarget(save).chapter, 'c3');
+  Object.assign(save.solved, { p08: 1, p09: 1, p10: 1, p11: 1 });
+  save.seenPlates.push('c3');
+  assert.equal(continueTarget(save).beat, 'coin');
+  save.choices.coin = 'ran';
+  save.seenPlates.push('c4');
+  Object.assign(save.solved, { p12: 1, p13: 1 });
+  assert.equal(continueTarget(save).beat, 'price');
+  save.choices.price = 'fair';
+  assert.deepEqual(continueTarget(save), { to: 'puzzle', id: 'p14' });
+  for (const p of PUZZLES) save.solved[p.id] = 1;
+  assert.equal(continueTarget(save).to, 'ending');
+  save.chapter = 'done';
+  assert.deepEqual(continueTarget(save), { to: 'lane' });
+});

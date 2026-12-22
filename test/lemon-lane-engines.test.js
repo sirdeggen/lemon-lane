@@ -155,7 +155,7 @@ test('coin: the beam follows the law and is level exactly when solved', () => {
   const c = puzzleById('p08');
   let t = coin.init(c);
   assert.ok(coin.beamAngle(c, t) > 0 || coin.beamAngle(c, t) < 0);
-  t = coin.place(c, t, 2);
+  t = coin.place(c, coin.place(c, t, 2), 2);
   assert.equal(coin.beamAngle(c, t), 0);
   assert.equal(Math.abs(coin.beamAngle(puzzleById('p09'), coin.init(puzzleById('p09')))), 10.5);
   for (const q of PUZZLES.filter((x) => x.kind === 'coin')) assert.ok(Math.abs(coin.beamAngle(q, coin.init(q))) <= 14);

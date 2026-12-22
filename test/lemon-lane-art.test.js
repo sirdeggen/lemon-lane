@@ -149,3 +149,8 @@ test('src has no matter-js import, no Fredoka and no outside address', () => {
     assert.ok(fs.existsSync(path.join(ROOT, `public/fonts/${font}.woff2`)), font);
   }
 });
+
+test('the lane signature carries flags only, so a fresh lane is bare', async () => {
+  const { sigOf } = await import('../src/games/lemon-lane/art/lane.js');
+  assert.equal(sigOf({}), 'lane:');
+});

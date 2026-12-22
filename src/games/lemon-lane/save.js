@@ -9,7 +9,7 @@ export const SAVE_KEY = 'sparkle-lemon-lane';
 export const SAVE_VERSION = 2;
 
 const CHAPTER_IDS = CHAPTERS.map((c) => c.id);
-const PLATE_IDS = [...CHAPTER_IDS, 'end'];
+const PLATE_IDS = [...CHAPTER_IDS, 'c5b', 'end'];
 const TASTERS = ['hugh', 'mia', 'daddy', 'olivia', 'mommy'];
 export const LIMITS = { tiles: 12, ring: 6, recipes: 8 };
 
