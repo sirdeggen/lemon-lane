@@ -5,9 +5,8 @@ import { IPAD_VIEWS, KINDS, TILE, MAIN, sceneLayout } from '../src/games/lemon-l
 const NOT_CONTROLS = new Set(['ribbon', 'sign', 'barBottom', 'area', 'paint', 'strip', 'palette', 'tools', 'tabs', 'speaker']);
 const overlap = (a, b, gap = 0) => a.x < b.x + b.w + gap && b.x < a.x + a.w + gap && a.y < b.y + b.h + gap && b.y < a.y + a.h + gap;
 
-const PENDING = new Set(['studio', 'lab']); // laid out with their views
 for (const view of IPAD_VIEWS) {
-  for (const kind of KINDS.filter((k) => !PENDING.has(k))) {
+  for (const kind of KINDS) {
     test(`${kind} at ${view.w}x${view.h}: inside the safe area, big enough, nothing touching`, () => {
       const rects = sceneLayout(kind, view.w, view.h, view);
       const names = Object.keys(rects).filter((k) => typeof rects[k] === 'object');

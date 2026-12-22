@@ -1,6 +1,6 @@
 // The picture stage: three rasterized layers with two inline SVG overlays between and above them, all in one
 // cover-scaled box in art units (1200 x 900 landscape, 900 x 1200 portrait).
-import { SIZES } from '../art/scenes.js';
+import { SIZES } from '../art/world.js';
 import { getLayer, rasterScale } from '../art/layers.js';
 import { el } from './kit.js';
 

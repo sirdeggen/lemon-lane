@@ -482,3 +482,6 @@
 
 .ll .stage, .ll .stage svg, .ll .stage .layer { pointer-events: none; }
 .ll .stage [data-piece], .ll .stage [data-target], .ll .stage [role=button] { pointer-events: all; }
+@keyframes fall0 { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 50% { transform: translate(calc(var(--dx) * 0.5), -64px); } 100% { transform: translate(var(--dx), 20px); opacity: 0; } }
+@keyframes fall1 { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 50% { transform: translate(calc(var(--dx) * 0.5), -80px); } 100% { transform: translate(var(--dx), 24px); opacity: 0; } }
+@keyframes fall2 { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 50% { transform: translate(calc(var(--dx) * 0.5), -50px); } 100% { transform: translate(var(--dx), 16px); opacity: 0; } }

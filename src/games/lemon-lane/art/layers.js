@@ -1,6 +1,6 @@
 // Rasterizing the scene layers once. A layer is an SVG string; it is drawn into a canvas a single time and
 // cached (at most two scenes, six canvases). Nothing here runs per frame.
-import { buildLayer, SIZES } from './scenes.js';
+import { buildLayer, SIZES } from './world.js';
 
 const cache = new Map(); // key -> { canvas, scene }
 const order = []; // scene keys, oldest first

@@ -10,7 +10,7 @@ import { PUZZLES, CHAPTERS, puzzleById, chapterOf, chapterIndex } from './puzzle
 import { L, voiceOf, SPEAKER_NAME } from './story.js';
 import { CAST } from '../../cast.js';
 import { engineFor } from './engines/index.js';
-import { afterPuzzle, continueTarget, nextChapter, restOffersPause, plateFor, firstOpen } from './flow.js';
+import { afterPuzzle, continueTarget, nextChapter, restOffersPause, plateFor, firstOpen, chapterEntry } from './flow.js';
 import { createWipe } from './ui/wipe.js';
 import { el } from './ui/kit.js';
 import { paperGrain } from './ui/stage.js';
@@ -19,7 +19,6 @@ import { titleView } from './ui/title.js';
 import { plateView } from './ui/plate.js';
 import { puzzleView } from './ui/puzzle.js';
 import { choiceView } from './ui/choice.js';
-import { restView } from './ui/rest.js';
 import { laneView } from './ui/lane.js';
 import { confirmView } from './ui/confirm.js';
 import { chooserView } from './ui/chooser.js';
@@ -224,7 +223,7 @@ export function createApp(root, api) {
 
   // ---- navigation ---------------------------------------------------------------------
   const VIEWS = {
-    title: titleView, plate: plateView, puzzle: puzzleView, choice: choiceView, rest: restView, lane: laneView,
+    title: titleView, plate: plateView, puzzle: puzzleView, choice: choiceView, rest: laneView, lane: laneView,
     confirm: confirmView, chooser: chooserView, grownups: grownupsView, studio: studioView, lab: labView,
   };
 
@@ -279,7 +278,7 @@ export function createApp(root, api) {
   // ---- the story's moves -------------------------------------------------------------
   app.start = (continued) => {
     if (continued) return app.goTarget(continueTarget(save));
-    return app.goTarget({ to: 'plate', chapter: 'c1', then: { to: 'puzzle', id: 'p01' } });
+    return app.goTarget(app.entry('c1'));
   };
 
   app.goTarget = (t) => {
@@ -316,7 +315,12 @@ export function createApp(root, api) {
     return !wasDone;
   };
 
+  app.entry = (chapterId) => chapterEntry(chapterId, save.solved);
   app.afterSolve = (id) => afterPuzzle(save, id);
+  app.markEnding = () => {
+    save.chapter = 'done';
+    app.commit();
+  };
 
   app.chapterEnded = (chId) => {
     S.sitting.chapters.add(chId);

@@ -35,7 +35,7 @@ export function puzzleView(app, scene, props) {
   app.S.ambientChapter = chNo;
 
   // ---- run state, restored when she comes back to the same puzzle ------------------------
-  const saved = save.inPuzzle && save.inPuzzle.id === puzzle.id ? save.inPuzzle : null;
+  const saved = !props.replay && save.inPuzzle && save.inPuzzle.id === puzzle.id ? save.inPuzzle : null;
   let st = saved ? e.sanitize(puzzle, saved.state) : null;
   const resumed = !!st && (props.resume || saved);
   if (!st) st = e.init(puzzle);
@@ -46,7 +46,7 @@ export function puzzleView(app, scene, props) {
   app.S.run = run;
   save.puzzle = puzzle.id;
 
-  const stage = createStage(scene.el, { ch: chNo, w, h, kind: 'counter', layers: ['far', 'mid', 'near'] });
+  const stage = createStage(scene.el, { ch: chNo, w, h, kind: { tally: 'ground', sky: 'roof' }[puzzle.kind] || 'counter', layers: ['far', 'mid', 'near'] });
   scene.el.prepend(el('div', 'sky-fallback'));
   const bar = topBar(app, scene, lay, {
     lane: true,
@@ -197,6 +197,10 @@ export function puzzleView(app, scene, props) {
     if (!active() && app.S.phase !== 'solved') return;
     if (!app.inputReady) return;
     app.sfx.tap();
+    if (props.replay) {
+      app.silence();
+      return app.go('lane', { back: 'title' });
+    }
     const t = app.afterSolve(puzzle.id);
     if (t.to === 'rest') app.chapterEnded(t.chapter);
     app.silence();

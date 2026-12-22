@@ -152,33 +152,49 @@ export function sceneLayout(kind, w, h, ins = {}) {
       return o;
     }
     case 'studio': {
-      const o = bar(f, { lane: true });
-      const top = o.barBottom + GAP;
-      const stripH = TILE + 8;
-      const area = { x: f.l, y: top, w: f.w, h: f.b - top - stripH - GAP - MAIN - GAP };
-      o.area = rect(area.x, area.y, area.w, area.h);
-      // the palette: seven glazes in a column (landscape) or a row (portrait)
-      if (f.portrait) {
-        const rowW = 7 * TILE + 6 * 6;
-        o.palette = rect(f.l + (f.w - rowW) / 2, top, rowW, TILE);
-        o.tools = rect(f.l, o.palette.y + TILE + 8, f.w, TILE);
-        o.paint = rect(f.l, o.tools.y + TILE + 8, f.w, o.area.y + o.area.h - (o.tools.y + TILE + 8));
+      const o = bar(f, { lane: true, ribbon: false });
+      const top = f.t + TILE + GAP;
+      const bw = f.narrow ? Math.floor((f.w - GAP) / 2) : 190;
+      const save = rect(f.l + f.w / 2 - bw - GAP / 2, f.b - MAIN, bw, MAIN);
+      const laying = rect(f.l + f.w / 2 + GAP / 2, f.b - MAIN, bw, MAIN);
+      const stripH = 80;
+      const strip = rect(f.l, save.y - GAP - stripH, f.w, stripH);
+      o.save = save;
+      o.laying = laying;
+      o.strip = strip;
+      const gap = 8;
+      if (f.portrait && f.narrow) {
+        const x0 = f.l + (f.w - 4 * TILE - 3 * gap) / 2;
+        for (let i = 0; i < 7; i += 1) o[`glaze${i}`] = rect(x0 + (i % 4) * (TILE + gap), top + Math.floor(i / 4) * (TILE + gap), TILE, TILE);
+        for (let i = 0; i < 7; i += 1) o[`tool${i}`] = rect(x0 + (i % 4) * (TILE + gap), top + 2 * (TILE + gap) + Math.floor(i / 4) * (TILE + gap), TILE, TILE);
+        const bt = top + 4 * (TILE + gap) + 4;
+        o.paint = rect(f.l, bt, f.w, Math.max(80, strip.y - GAP - bt));
+      } else if (f.portrait) {
+        const rowW = 7 * TILE + 6 * gap;
+        const x0 = f.l + (f.w - rowW) / 2;
+        for (let i = 0; i < 7; i += 1) o[`glaze${i}`] = rect(x0 + i * (TILE + gap), top, TILE, TILE);
+        for (let i = 0; i < 7; i += 1) o[`tool${i}`] = rect(x0 + i * (TILE + gap), top + TILE + gap, TILE, TILE);
+        o.paint = rect(f.l, top + 2 * (TILE + gap) + 4, f.w, strip.y - GAP - (top + 2 * (TILE + gap) + 4));
       } else {
-        o.palette = rect(f.l, top, TILE, 7 * TILE + 6 * 6);
-        o.tools = rect(f.r - TILE, top, TILE, 6 * TILE + 5 * 6);
-        o.paint = rect(f.l + TILE + GAP, top, f.w - 2 * (TILE + GAP), o.area.h);
+        for (let i = 0; i < 7; i += 1) o[`glaze${i}`] = rect(f.l + (i % 2) * (TILE + gap), top + Math.floor(i / 2) * (TILE + gap), TILE, TILE);
+        for (let i = 0; i < 7; i += 1) o[`tool${i}`] = rect(f.r - 2 * TILE - gap + (i % 2) * (TILE + gap), top + Math.floor(i / 2) * (TILE + gap), TILE, TILE);
+        const px = f.l + 2 * TILE + gap + 14;
+        o.paint = rect(px, top, f.r - 2 * TILE - gap - 14 - px, strip.y - GAP - top);
       }
-      o.strip = rect(f.l, f.b - MAIN - GAP - stripH, f.w, stripH);
-      o.save = rect(f.l + f.w / 2 - 190 - GAP / 2, f.b - MAIN, 190, MAIN);
-      o.laying = rect(f.l + f.w / 2 + GAP / 2, f.b - MAIN, 190, MAIN);
       return o;
     }
     case 'lab': {
-      const o = bar(f, { lane: true });
-      const top = o.barBottom + GAP;
-      o.tabs = rect(f.l + (f.w - 2 * 168 - GAP) / 2, top, 2 * 168 + GAP, TILE);
-      o.save = rect(f.r - 220, f.b - MAIN, 220, MAIN);
-      o.area = rect(f.l, o.tabs.y + TILE + GAP, f.w, o.save.y - GAP - (o.tabs.y + TILE + GAP));
+      const o = bar(f, { lane: true, ribbon: false });
+      const top = f.t + TILE + GAP;
+      o.tabScale = rect(f.l + f.w / 2 - 176 - GAP / 2, top, 176, 72);
+      o.tabJug = rect(f.l + f.w / 2 + GAP / 2, top, 176, 72);
+      const sw = f.narrow ? 140 : 232;
+      const bw2 = f.narrow ? 84 : 150;
+      const save = rect(f.r - sw, f.b - MAIN, sw, MAIN);
+      o.save = save;
+      o.more = rect(f.l, f.b - TILE, bw2, TILE);
+      o.fewer = rect(f.l + bw2 + GAP, f.b - TILE, bw2, TILE);
+      o.paint = rect(f.l, top + 72 + GAP, f.w, save.y - GAP - (top + 72 + GAP));
       return o;
     }
     case 'chooser': {

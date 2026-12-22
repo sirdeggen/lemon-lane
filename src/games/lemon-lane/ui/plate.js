@@ -13,15 +13,16 @@ const CAST_AT = {
   c3: [['audrey', 'idle', 420, 280, 0], ['luke', 'idle', 820, 560, 0], ['bella', 'idle', 1040, 740, 0]],
   c4: [['audrey', 'idle', 260, 220, 0], ['bella', 'idle', 520, 400, 1], ['daddy', 'idle', 860, 600, 0], ['tristan', 'idle', 1070, 770, 0]],
   c5: [['rosa', 'idle', 820, 600, 1], ['audrey', 'idle', 380, 270, 0], ['mommy', 'idle', 1060, 760, 3]],
+  c5b: [['rosa', 'idle', 820, 600, 0], ['audrey', 'idle', 380, 270, 0]],
   end: [['rosa', 'laugh', 840, 600, 0], ['audrey', 'glad', 420, 300, 0], ['mia', 'glad', 190, 130, 0], ['tomas', 'playing', 1050, 770, 0]],
 };
-const GROUND = { l: 800, p: 1010 };
+const GROUND = { l: 765, p: 950 };
 
 export function plateView(app, scene, props) {
   const { w, h } = app;
   const chapter = props.chapter;
   const lines = plateFor(chapter, app.save);
-  const chNo = chapter === 'end' ? 5 : Number(chapter.slice(1));
+  const chNo = chapter === 'end' ? 5 : Number(chapter.slice(1, 2));
   const lay = app.layout('plate');
   const stage = createStage(scene.el, { ch: chNo, w, h, kind: 'ground' });
   scene.el.prepend(el('div', 'sky-fallback'));
