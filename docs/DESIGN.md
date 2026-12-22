@@ -8,7 +8,7 @@ This file is complete: one engineer can build the game from it. Where it says "c
 
 ## 0. The game in one paragraph
 
-Zia Rosa leaves Audrey in charge of the lemon stand at the sea end of Lemon Lane for one long Mediterranean day, from first light to a lantern-lit night. Her rule is painted on the sign: **Count twice. Say true.** Across five chapters (dawn, noon, afternoon, dusk, night) Audrey does real shop work with real materials: she balances a brass scale with coins to make exact prices and honest change, tastes and mixes lemonade until it suits each neighbour, scales a recipe up, builds a picture graph of the week's glasses, reads the sky to stock for tomorrow, and finally checks Rosa's tape line by line and finds two mistakes that were hiding each other. Four small moral choices (a thirsty fiddler with no coin, a stray silver coin, a fair price on a busy night, and her own mistake in the tape) are real, safe and mendable. What she earns is not coins: it is the lane itself, which fills with an awning, bougainvillea, a bench, a fountain, lanterns, and an 18-tile painted pavement, one tile per solved puzzle. Free play (a tile studio and a stand lab) is open from the first screen.
+Zia Rosa leaves Audrey in charge of the lemon stand at the sea end of Lemon Lane for one long Mediterranean day, from first light to a lantern-lit night. Her rule is painted on the sign: **Count twice. Say true.** Across five chapters (dawn, noon, afternoon, dusk, night) Audrey does real shop work with real materials: she balances a brass scale with coins to make exact prices and honest change, tastes and mixes lemonade until it suits each neighbor, scales a recipe up, builds a picture graph of the week's glasses, reads the sky to stock for tomorrow, and finally checks Rosa's tape line by line and finds two mistakes that were hiding each other. Four small moral choices (a thirsty fiddler with no coin, a stray silver coin, a fair price on a busy night, and her own mistake in the tape) are real, safe and mendable. What she earns is not coins: it is the lane itself, which fills with an awning, bougainvillea, a bench, a fountain, lanterns, and an 18-tile painted pavement, one tile per solved puzzle. Free play (a tile studio and a stand lab) is open from the first screen.
 
 ## 1. Audit: what stays, what goes, and why
 
@@ -20,18 +20,18 @@ What it is today: a beige wooden-toy scene; a title with a peg girl and no game 
 | Item | Why it goes (rule) |
 |---|---|
 | Upgrade shop (`sign 4, pitcher 6, cookies 8, umbrella 10, mia 14`), cost pips, "not yet" state | A currency to grind, with locked-thing teasing (Calm rules). Replaced by a lane which grows from what she solves. |
-| Mia as a purchase who auto-serves after 4.5 s (`MIA_WAIT`) | Idle automation removes the child's agency and rewards waiting. Mia is a neighbour in the cast, not a vending upgrade. |
+| Mia as a purchase who auto-serves after 4.5 s (`MIA_WAIT`) | Idle automation removes the child's agency and rewards waiting. Mia is a neighbor in the cast, not a vending upgrade. |
 | Cheap / Fair / Fancy price buttons that change crowd size (`crowdFor`) | It is a hidden optimisation of coins, and "fancy earns more" rewards greed in a game about honesty. Replaced by one story choice about a fair price (chapter 4). |
 | Badges (`Early Opener`, `Fair Trader`, `Hard Worker`), `seen`, dusk badge pin | Trophies and counters for effort-as-volume (`served >= 8`). Replaced by the pavement tiles, which show what she understood, not how much she tapped. |
 | Always-on jar coin counter and per-day coins pour | Score by another name. Coins now appear only inside money puzzles. |
 | `weatherFor` day cycle, `days`, `opened`, "Next morning" loop, progress pips | Endless "just one more" loop. Replaced by five chapters, each ending at a resting scene. |
-| Ingredient tray with tick badges and "N more" numbers (`stillNeeded`, `ll-need`) | The screen does the thinking. Replaced by a taster, a recipe card and a jug whose level and colour show the truth. |
+| Ingredient tray with tick badges and "N more" numbers (`stillNeeded`, `ll-need`) | The screen does the thinking. Replaced by a taster, a recipe card and a jug whose level and color show the truth. |
 | `toys.js` (Matter.js coin pour and jar, 488 lines), `kit/physics.js`, the `matter-js` dependency | A physics engine for a flourish. Remove with `npm uninstall matter-js`. Pours are tweened art. |
 | `art.js`, `view.js`, `game.css`, `layout.js` (old `controlBox`), `lines.js`, `play.js`, `logic.js` (except the ideas kept below) | Wooden-toy view layer and economy rules. Rebuilt as in section 9. |
 | `kit/wood.js` and `test/kit-wood.test.js`, `kit/physics.js` and `test/kit-physics.test.js` | Peg people and wooden props are forbidden by the bible. Delete. |
 | `test/lemon-lane.test.js`, `test/lemon-lane-controls.test.js`, `test/lemon-lane-stage.test.js` | They test the economy, the wooden art and the old view. Delete; replaced by section 9 tests. |
 | `src/style.css` Fredoka face and `--paper/--birch/--oak...` tokens, `public/fonts/fredoka-700.woff2`, `public/fonts/OFL.txt` | Beige wood world. Replaced by section 6 tokens and fonts. |
-| Old icon, favicon, `meta.js` tile (walnut and ochre), manifest name `Stand`, theme `#E6D5B8`, background `#F5EFE4` | Old look; rename to Lemon Lane, new colours. |
+| Old icon, favicon, `meta.js` tile (walnut and ochre), manifest name `Stand`, theme `#E6D5B8`, background `#F5EFE4` | Old look; rename to Lemon Lane, new colors. |
 
 ### 1.2 Stays (and why)
 
@@ -40,7 +40,7 @@ What it is today: a beige wooden-toy scene; a title with a peg girl and no game 
 | Storage key `sparkle-lemon-lane` and the parse, clean, try/catch approach of `save.js` | Required by the bible. The payload is versioned and widened (section 8). |
 | "There is no lose state" (`canLose() === false`) | It is the Montessori rule. It becomes a tested property of every engine: no engine has a failed state. |
 | Drag-or-tap placement and `gestureAction` idea; `TAP_SLOP = 24` | Meets "drag AND tap-tap". Re-implemented as `drag.js` (section 3.1). |
-| `speech.js` (`createSpeech`: speak, prepare, cancel, destroy; `who` argument) | Works and is the right size. Unchanged. |
+| `speech.js` (`createSpeech`: speak, prepare, cancel, destroy; `who` argument) | Works and is the right size. One change: before it calls the voice, `who` is resolved through `STORY.speakers` (`rosa` and `tomas` become the `narrator` voice). `src/voice` treats an unknown `who` as the narrator anyway; the explicit map keeps that deliberate and testable. |
 | `sound.js` helpers `hold`, `room`, `ampOf`, `tone` and the `MAX = 5` voice cap | Right pattern for a quiet iPad mixer. The sounds themselves are replaced (section 7). |
 | `src/kit/motion.js` (`tween`, `ease`, `loop`, `approach`) and `src/kit/touch.js` (`hits`, `SLOP`, `trackDrag`) and their tests | Generic, used by the new view layer. |
 | `src/press.js` `bindPress` and `hushPointers` (do not touch) | Prevents ghost clicks when scenes change. Every button uses it. |
@@ -57,7 +57,7 @@ What it is today: a beige wooden-toy scene; a title with a peg girl and no game 
 | Self-chosen work | The title offers Continue, Free play and The Lane; a resting scene always offers stay, next, free play. Within a puzzle she can leave to the lane and come back to the same pieces. |
 | One difficulty isolated at a time | Each puzzle has exactly one new idea (section 4 table). Coins arrive 1, 2, then 5, then 10; the scale comes before change; taste before doubling. |
 | Concrete before abstract | Prices are lemons on a pan before they are numerals; ratios are pictures of lemons and spoons on a customer's taste card; chart rows are glasses before they are numbers; numerals are always printed on the objects as well. |
-| Control of error in the material | The beam tips (coins), the glass changes colour and the taster's face changes (mix), tally strokes are circled when covered (graph), the book and the history table show the answer for the sky, and a scale weighs every line of the tape (ledger). No engine ever says "wrong". |
+| Control of error in the material | The beam tips (coins), the glass changes color and the taster's face changes (mix), tally strokes are circled when covered (graph), the book and the history table show the answer for the sky, and a scale weighs every line of the tape (ledger). No engine ever says "wrong". |
 | No buzzer, red cross, lives, lost progress | There is no failure state. An unlevel scale shows itself; pressing "Hand it over" early only makes the scale shake and the line say what to look at. |
 | Calm, not addictive | No timers, scores, streaks, daily or random rewards, currency. After a chapter the story stops at a resting scene. One soft pause offer after three chapters in one sitting. |
 | Praise effort or effect | Success lines name what happened ("The scale is level", "The jug tastes right"). No line praises Audrey as a person. `verify-design.mjs` rejects `smart`, `clever`, `good girl`, `well done`, `genius`. |
@@ -70,9 +70,9 @@ One long day in a village on a Mediterranean coast. The tale runs dawn to night,
 
 | Ch | Name | Place | Time and light | Weather | New idea (one) | Puzzles |
 |---|---|---|---|---|---|---|
-| 1 | First Light | The harbour steps at the sea end of the lane; the stand, a stone quay, fishing boats | Sunrise, sun low on the left, long shadows to the right, rose-gold wash, mist on the water | Calm, a little mist | A scale tells you when an amount is exactly right | p01 to p03 |
+| 1 | First Light | The harbor steps at the sea end of the lane; the stand, a stone quay, fishing boats | Sunrise, sun low on the left, long shadows to the right, rose-gold wash, mist on the water | Calm, a little mist | A scale tells you when an amount is exactly right | p01 to p03 |
 | 2 | Noon | The middle of the lane under a white wall with an arched blue door | Sun overhead, short black-violet shadows straight below objects, white-hot sky, sea sparkle | Clear and hot, cicadas | Taste tells you what a jug needs (sour needs sugar); people differ | p04 to p07 and the fiddler |
-| 3 | Market Afternoon | The harbour square: boats in, striped stalls, flags, a crowd | Late afternoon gold, sun low on the right, long shadows to the left | Breezy, scattered cumulus clouds, flags stream | Change: count up from the price to the coin that was paid | p08 to p11 and the stray coin |
+| 3 | Market Afternoon | The harbor square: boats in, striped stalls, flags, a crowd | Late afternoon gold, sun low on the right, long shadows to the left | Breezy, scattered cumulus clouds, flags stream | Change: count up from the price to the coin that was paid | p08 to p11 and the stray coin |
 | 4 | Lantern Eve | The upper lane and the little square with a dry fountain basin; paper lanterns on strings | Sunset behind the hills, orange to violet sky, lanterns glowing, long soft violet shadows, first star | Still and clear | A recipe grows by doing the same to every part; a picture graph | p12 to p15 and the fair price |
 | 5 | Count Twice | The roof terrace, then the stand under a lamp | Night, moon high on the right, silver sea, warm lamp light on the counter | Thin cloud arriving from the sea, wind rising | Reading signs to predict; checking every line | p16 to p18 |
 
@@ -80,7 +80,7 @@ Chapter plates (the short illustrated openings) are full-screen illustrations of
 
 ### 2.2 Cast
 
-All names, hair colours and pronouns come from `src/cast.js`. Skin is `SKIN` for everyone. Voices are the existing `SPEAKERS`.
+All names, hair colors and pronouns come from `src/cast.js`. Skin is `SKIN` for everyone. Voices are the existing `SPEAKERS`.
 
 | Who | Role | Voice (`who`) | Look in this game |
 |---|---|---|---|
@@ -88,16 +88,16 @@ All names, hair colours and pronouns come from `src/cast.js`. Skin is `SKIN` for
 | Zia Rosa | Owner of the stand, away until night (invented; not a cast member) | `narrator` voice, shown as "Rosa" | Tall, silver bun with a coral flower, terracotta dress, white apron with a tile print, big warm hands |
 | Mia | Customer, sweet tooth (ch 1, 2, 4) | `mia` | Long black hair, turquoise sundress, straw hat |
 | Luke | Customer, buys with big coins (ch 1, 3) | `luke` | Swept dark hair, navy striped boat-neck shirt |
-| Olivia | Customer (ch 1, 3) | `olivia` | Pale blonde bun, coral dress, white sunhat |
-| Hugh | Taster of the sour jug (ch 2) | `hugh` | Short auburn hair, sailor collar, bucket hat |
+| Olivia | Customer (ch 1, 3) and taster of the too-sour jug p04 (ch 2) | `olivia` | Pale blonde bun, coral dress, white sunhat |
+| Hugh | Likes it sharp and strong: taster of p06 (ch 2) | `hugh` | Short auburn hair, sailor collar, bucket hat |
 | Bella | Customer who overpays (ch 3, 4) | `bella` | Long chestnut hair, pink dress, a basket |
 | Tristan | Teen of the lane, says "charge more" (ch 4) | `tristan` | Sandy short hair, cap, rolled trousers |
-| Daddy | Brings the note, likes strong sour (ch 2, 4) | `daddy` | Blond short hair, straw hat, white shirt, sleeves rolled |
+| Daddy | Likes it sharp in p07, brings Rosa's note (ch 2, 4) | `daddy` | Blond short hair, straw hat, white shirt, sleeves rolled |
 | Mommy | Appears at the supper and in the lane (ch 4, 5) | `mommy` | Light-brown long hair, wide linen hat, cobalt dress |
 | Tomas | Old fiddler with no coin (invented; ch 2 on) | `narrator` voice, shown as "Tomas" | Lean, white moustache, flat cap, waistcoat, fiddle |
 | Limone | The stand's cat; the helper. Never speaks | none | Orange and white, curled on the counter |
 
-Rosa and Tomas use the narrator voice because `src/voice/**` cannot be edited (only the narrator entry); their lines are always shown in a speech cloud with a name plate so that nobody confuses them with the narrator (narrator lines sit on the sign board). Hugh, Luke and Tristan share a voice preset in `CAST_VOICES`; that is accepted.
+Rosa and Tomas are not in `src/cast.js`; like the other briefs' invented characters they are invented here. They use the narrator voice because `src/voice/**` cannot be edited (only the narrator entry), through an explicit `speakers` map in the story data (`"rosa": { "voice": "narrator" }`), so the choice is data and is linted. Their lines are always shown in a speech cloud with a name plate so that nobody confuses them with the narrator (narrator lines sit on the sign board). Hugh, Luke and Tristan share a voice preset in `CAST_VOICES`; that is accepted.
 
 ### 2.3 How the virtue shows in play (honesty and generosity)
 
@@ -125,6 +125,10 @@ Every line below is final. Each is at most 12 words and is shown on the sign boa
     { "id": "c4", "name": "Lantern Eve", "puzzles": ["p12","p13","p14","p15"] },
     { "id": "c5", "name": "Count Twice", "puzzles": ["p16","p17","p18"] }
   ],
+  "speakers": {
+    "rosa":  { "name": "Rosa",  "voice": "narrator" },
+    "tomas": { "name": "Tomas", "voice": "narrator" }
+  },
   "lines": {
     "title.tap":     { "who": "narrator", "text": "Lemon Lane." },
     "newgame.ask":   { "who": "narrator", "text": "Start the story again? The old lane will be put away." },
@@ -134,7 +138,7 @@ Every line below is final. Each is at most 12 words and is shown on the sign boa
 
     "c1.1": { "who": "narrator", "text": "Lemon Lane runs down to the sea." },
     "c1.2": { "who": "narrator", "text": "At the bottom stands Zia Rosa's lemon stand." },
-    "c1.3": { "who": "rosa",     "text": "Audrey, I must fetch lemons from the harbour." },
+    "c1.3": { "who": "rosa",     "text": "Audrey, I must fetch lemons from the harbor." },
     "c1.4": { "who": "rosa",     "text": "Mind the stand for me. I will be back by supper." },
     "c1.5": { "who": "rosa",     "text": "Remember my rule. Count twice. Say true." },
     "c1.6": { "who": "audrey",   "text": "I will." },
@@ -164,7 +168,7 @@ Every line below is final. Each is at most 12 words and is shown on the sign boa
     "c2.rest.2": { "who": "narrator", "text": "Pink flowers climb up the white wall." },
 
     "c3.1": { "who": "narrator", "text": "In the afternoon the boats come in." },
-    "c3.2": { "who": "narrator", "text": "The harbour is busy. Everyone pays with big coins." },
+    "c3.2": { "who": "narrator", "text": "The harbor is busy. Everyone pays with big coins." },
     "c3.3": { "who": "audrey",   "text": "Now I must give change." },
     "c3.4": { "who": "narrator", "text": "Start at the price. Add coins until you reach what they paid." },
     "c3.s1": { "who": "narrator", "text": "Bella leaves with her glass and a smile." },
@@ -210,7 +214,7 @@ Every line below is final. Each is at most 12 words and is shown on the sign boa
     "c5.6": { "who": "rosa",     "text": "Now the till. We will count twice." },
 
     "end.1": { "who": "narrator", "text": "The Lantern Supper begins on the lane." },
-    "end.2": { "who": "narrator", "text": "Every neighbour has a glass." },
+    "end.2": { "who": "narrator", "text": "Every neighbor has a glass." },
     "end.t1": { "who": "rosa",    "text": "Someone here is still thirsty, Audrey." },
     "end.t.btn": { "who": "narrator", "text": "Pour a glass" },
     "end.t2": { "who": "tomas",   "text": "Thank you. Now I can play." },
@@ -229,7 +233,11 @@ Every line below is final. Each is at most 12 words and is shown on the sign boa
     "early.mix":    { "who": "narrator", "text": "Taste it first. Tap the spoon." },
     "early.tally":  { "who": "narrator", "text": "Some chalk strokes are still uncovered." },
     "early.sky":    { "who": "narrator", "text": "Choose the sky and the jugs first." },
-    "early.ledger": { "who": "narrator", "text": "Some sales still tip the scale. Weigh each one." },
+    "early.ledger": { "who": "narrator", "text": "Some sales still tip the scale. Stamp and weigh each one." },
+    "ledger.cover": { "who": "narrator", "text": "Tell me first. Does this sale add up?" },
+    "ledger.ok":    { "who": "narrator", "text": "Adds up" },
+    "ledger.no":    { "who": "narrator", "text": "Check it" },
+    "ledger.lift":  { "who": "narrator", "text": "The scale says otherwise. Look again." },
 
     "taste.sour":   { "who": "narrator", "text": "Sour! It needs more sugar." },
     "taste.sweet":  { "who": "narrator", "text": "Too sweet. It needs more lemon." },
@@ -295,7 +303,7 @@ Material: a brass balance scale in the middle of the counter, two pans on short 
 
 - **Pay mode.** Left pan: the goods and their price, shown as `price` yellow lemon-shaped brass weights (groups of five joined by a ribbon above 5) and a paper tag with the numeral. Right pan: the dish (a shallow glazed bowl). On the counter to the right, the customer's open purse (linen pouch), with its coins laid in rows by value. She moves coins from purse to dish. The beam angle is `clamp((dishTotal - price) * 3.5, -14, 14)` degrees, springing with damping ratio 0.55, period 0.7 s, and the pans stay level by counter-rotation. Heavier side down.
 - **Change mode.** Left pan: the goods (`price` lemons) plus the dish (it sits on the same pan). Right pan: the customer's coin, large, with its numeral. Till (Audrey's coin tray) on the right of the counter. Beam angle = `clamp((price + dishTotal - paid) * 3.5, -14, 14)`. A small count-up strip above the left pan counts aloud with each coin placed: starting at the price, adding each coin ("three... four... five"), spoken through the narrator voice as numerals only (non-blocking, interruptible).
-- **Level.** At exactly zero the beam settles flat, the pointer glows lemon-yellow, a two-note bell plays (E6 then G6, 160 ms each, quiet) and the "Hand it over" tile lights up (full colour; before this it is drawn at 60 percent opacity but still pressable).
+- **Level.** At exactly zero the beam settles flat, the pointer glows lemon-yellow, a two-note bell plays (E6 then G6, 160 ms each, quiet) and the "Hand it over" tile lights up (full color; before this it is drawn at 60 percent opacity but still pressable).
 - **Dish with places.** Some puzzles limit the dish to `slots` coins. The dish is drawn with that many round hollows; a coin snaps into the next free hollow. More than that is refused by the shake above.
 - **Cabinet (p11 only).** A small tile-fronted coin cabinet at the left of the counter with the picture "one coin into small coins". Dragging a coin onto it (or tap, tap) opens a fan of the ways to break it (every multiset of smaller denominations of the same total, at most 4 choices drawn, each as a row of small coins); tapping a choice swaps the coin for those coins in the purse or till. A coin once broken can only be swapped back by Undo. Value is always the same, which is the lesson ("a five is two, two and one"); the cabinet shows "5 = 2 2 1" with the numerals.
 - **Hand it over.** If level, the customer counts the coins aloud with her (the dish coins glow one by one, 300 ms apart, a ping each), coins slide to the till (pay) or to the customer's hand (change), the customer gets the goods and the glad state, then done line, tile. If not level, the beam wobbles twice, the scale pointer pulses, and `early.coin` is spoken; nothing is lost.
@@ -305,8 +313,8 @@ Material: a brass balance scale in the middle of the counter, two pans on short 
 
 Material: a tall glass jug with a painted water scale (marks at every cup, 1 to 12), a crate of lemons, a bowl of sugar with a spoon, a ewer of water with a measuring cup, a squeezer. A taster (customer) stands at the right and a tiny tasting cup stands by the jug. The taste card (a tile-framed card on the wall, p05 onwards) shows the customer's taste as pictures: `ratio [a, b]` as `a` lemons beside `b` spoons, and `cpl` (cups per lemon) as one lemon beside `cpl` small cups. Rosa's card (p04, p12, p13) shows one jug of the recipe in pictures: 1 lemon, 1 sugar spoon (or 2), 3 cups.
 
-- **Adding.** Drag or tap, tap: a lemon from the crate onto the jug (it is cut, squeezed, a drop falls, the half skins sit on the saucer, 700 ms); a spoon of sugar (a white pile spins in); a cup of water (the water level rises exactly one mark, 600 ms). Each unit is one step. The jug mirrors its contents in three picture rows under it (lemon pictures, spoon pictures, cup pictures); tapping a picture takes that unit out again (level or colour falls). Supplies in crate, bowl and ewer are limited by `cap` (a crate holds as many lemons as `cap.L` minus what is in the jug); an empty crate wobbles when tapped and stays empty; this is the "limited supply" of p07.
-- **Colour is strength.** Liquid colour is linear in `L / W` from `#F7F0B8` (0) to `#F3D34A` (1 lemon per 3 cups) to `#E8B820` (1 per 1.5 cups), clamped. Sugar adds clear cloudy swirl `#FFFFFF` at 25 percent that settles to nothing in 1.2 s. So strength can be seen without tasting.
+- **Adding.** Drag or tap, tap: a lemon from the crate onto the jug (it is cut, squeezed, a drop falls, the half skins sit on the saucer, 700 ms); a spoon of sugar (a white pile spins in); a cup of water (the water level rises exactly one mark, 600 ms). Each unit is one step. The jug mirrors its contents in three picture rows under it (lemon pictures, spoon pictures, cup pictures); tapping a picture takes that unit out again (level or color falls). Supplies in crate, bowl and ewer are limited by `cap` (a crate holds as many lemons as `cap.L` minus what is in the jug); an empty crate wobbles when tapped and stays empty; this is the "limited supply" of p07.
+- **Color is strength.** Liquid color is linear in `L / W` from `#F7F0B8` (0) to `#F3D34A` (1 lemon per 3 cups) to `#E8B820` (1 per 1.5 cups), clamped. Sugar adds clear cloudy swirl `#FFFFFF` at 25 percent that settles to nothing in 1.2 s. So strength can be seen without tasting.
 - **Taste (control of error).** A tap on the tasting cup fills it and the taster sips; this is free and unlimited. The result of `taste(jug, card)`:
   - `L * b > S * a` (more lemon than the card's ratio): **sour**: eyes squeezed, lips pursed, cheeks drawn in, `taste.sour`.
   - `L * b < S * a`: **sweet**: heavy lids, tongue out, a string of syrup, `taste.sweet`.
@@ -322,24 +330,25 @@ Material: a tall glass jug with a painted water scale (marks at every cup, 1 to 
 Material: a slate in a tile frame with rows. Each row has a label, chalk tally strokes on the left (groups of five with a diagonal) and an empty lane of dotted circles on the right. A basket of glass tokens at the bottom: whole glass tokens, and in p15 half-glass tokens. The key at the top shows "one picture = N glasses" with the picture.
 
 - **Build (p14).** Drag or tap, tap a glass onto a row (up to the right edge). Tap a placed glass to take it back. As glasses go on, the chalk strokes they cover (in order, `unit` strokes per glass) are circled in cobalt chalk; strokes not yet covered stay white. A glass with no stroke left to cover is drawn as a dotted outline ("nothing to count here") but remains placed so she can lift it. When all four rows are fully circled and have no extra glass, the answer stage opens: the question is spoken and shown ("Which day was the thirstiest?" `p14.ask`), and she taps a row label or its last glass; a tap fixes the choice, "That's my answer" (84 px) confirms. A wrong row is not marked: the rows' lengths are the control, and the hint says "Lay the rows side by side" (the rows can be dragged by their label to stand next to each other for comparison; they ease back when released).
-- **Sum (p15).** Two finished rows (Tuesday: three whole glasses and one half; Wednesday: two whole) sit above a third row "Tonight" with an empty lane. Tuesday and Wednesday's strokes are joined in one long tally under "Tonight" (7 and 4 strokes with a plus sign between them, circled as she covers them). Tokens: whole glass (two strokes) and half glass (one stroke). Any combination of whole and half glasses covering all eleven strokes exactly solves it; two half glasses placed next to each other glow once and a soft "ting" notes that they make a whole (no auto-merge).
+- **Sum (p15).** Two finished rows (Tuesday, the same 5 as in p14: two whole glasses and one half; Wednesday, the same 2: one whole glass) sit above a third row "Tonight" with an empty lane. Tuesday and Wednesday's strokes are joined in one long tally under "Tonight" (5 and 2 strokes with a plus sign between them, circled as she covers them). Tokens: whole glass (two strokes) and half glass (one stroke). Any combination of whole and half glasses covering all seven strokes exactly solves it; two half glasses placed next to each other glow once and a soft "ting" notes that they make a whole (no auto-merge).
 
 ### 3.5 Sky and stand (p16, p17)
 
-Material: the roof terrace (ch 5): a rooftop weathervane on the right, the sea and sky window in the middle, Rosa's weather book open on a stool at the left with three pictured pages (puffy cumulus, grey stratus, tall cumulonimbus with the wind note) and a history table of past days (pictograph: one jug = 3 glasses; sunny day 9 glasses, cloudy day 6, rainy day 3, drawn as rows of glasses grouped into jugs). Each scene shows one evening sky with a cloud kind and the vane (pointing to the sea or to the land).
+Material: the roof terrace (ch 5): a rooftop weathervane on the right, the sea and sky window in the middle, Rosa's weather book open on a stool at the left with three pictured pages (puffy cumulus, gray stratus, tall cumulonimbus with the wind note) and a history table of past days (pictograph: one jug = 3 glasses; sunny day 9 glasses, cloudy day 6, rainy day 3, drawn as rows of glasses grouped into jugs). Each scene shows one evening sky with a cloud kind and the vane (pointing to the sea or to the land).
 
 - **Reading.** Tapping a cloud, the vane or a book page shows its name tag with one fact sentence in the sign board ("Cumulus: a puffy heap of cloud. It brings a fair day." and so on, section 4 data field `facts`).
 - **Choosing.** She drags a weather token (sun, cloud or rain, tile-framed) onto the "Tomorrow" frame and then drags jug tokens (a jug carrying three glasses) from the pantry shelf onto the stand shelf; 0 to 4 jugs fit. Both are tap, tap compatible. Undo works.
-- **Ready (84 px).** If the token and jug count match the stored solution for that scene, the night passes (a 2 second painted dusk-to-morning wipe) and the next morning shows that weather and glasses poured; done line. If not, the same wipe plays, the morning shows the real weather, and the consequence is shown kindly: with too few jugs a line of thirsty neighbours waits while the counter's single jug runs out; with too many, the extra jugs go round the neighbours free. Then the evening returns, with the one clue that decides the answer circled in chalk. Nothing is counted against her; she may repeat until it fits.
-- **p17 has two scenes** (two evenings, A then B). Both must be solved in order; the scene index is saved.
+- **Ready (84 px).** If the token and jug count match the stored solution for that scene, the night passes (a 2 second painted dusk-to-morning wipe) and the next morning shows that weather and glasses poured; done line. If not, the same wipe plays, the morning shows the real weather, and the consequence is shown kindly: with too few jugs a line of thirsty neighbors waits while the counter's single jug runs out; with too many, the extra jugs go round the neighbors free. Then the evening returns, with the clue that decides the answer circled in chalk (the cloud, or the vane, or both). Nothing is counted against her; she may repeat until it fits.
+- **Several evenings.** p16 has two scenes (a cumulus evening, then a stratus one) and p17 has three (a storm cloud with the wind from the sea, the same cloud with the wind from the land, and a puffy cloud with the wind from the sea). They are solved in order; the scene index is saved. The three of p17 are chosen so that two simple rules both fail: "a storm cloud means rain" fails the second evening and "wind from the sea means rain" fails the third.
 
 ### 3.6 Ledger (p18)
 
-Material: the paper tape of the day hanging from a spike, six sales as rows (customer face, goods picture, `price` tag, the customer's coin, the change coins that were given) and two totals at the bottom ("sales" and "till") which agree. The scale stands to the right, the till tray below it.
+Material: the paper tape of the day hanging from a spike, six sales as rows (customer face, goods picture, `price` tag, the customer's coin, and the change coins that were given, drawn as the actual coins) and two totals at the bottom ("sales" and "till") which agree. The scale stands to the right under a cloth, the till tray below it.
 
-- **Weigh.** Tapping a row (or dragging it to the scale) puts that sale on the scale in change mode (3.2) with the change already in the dish. If it balances it stays level and the row gets a cobalt tick-less mark (a small lemon seal); if it tips, the beam shows how much and which side.
-- **Mend.** On a tipped sale she edits the dish: too little change, she adds a coin from the till; too much change, she taps a coin and the customer gives it back (it flies from the dish to the till). When level, the row is sealed. All six rows sealed solves the puzzle. The totals at the bottom do not change colour, because they were agreeing all along.
-- **Why it is hard.** The totals look right; one sale is one coin short, another one coin over. The only way to see this is to weigh each sale.
+- **Judge first (commit).** Tapping a row lifts the cloth only a little and asks `ledger.cover`. Two stamp tiles appear beside the row: **Adds up** (a lemon seal) and **Check it** (a pencil ring). She must stamp the row from her own adding of price and change before the scale will show anything; there is no way to open the scale without a stamp.
+- **Weigh.** After the stamp the cloth lifts, the sale is put on the scale in change mode (3.2) with the change already in the dish, and the beam answers. If her stamp agrees with the beam the stamp stays; if not, the stamp lifts off, `ledger.lift` is spoken and she may stamp again (no count is kept, nothing is lost). A sale that balances keeps its seal; a sale that tips shows how much and which side.
+- **Mend.** On a tipped sale she edits the dish with real coins: too little change, she adds coins from the till; too much, she taps a coin and the customer gives it back (the coin flies to the till), then she adds whatever is then missing. Sale 5 was given 2+2+2 (6) and should have had 5: she returns a 2 and adds a 1, or returns all three and gives the 5 coin, or the 2+2+1 in any order. Sale 2 was given 2+1 (3) and should have had 4: she adds a 1 or swaps in a 2. When level the row is sealed. All six rows sealed solves the puzzle. The totals at the bottom never change color, because they were agreeing all along.
+- **Why it is hard.** The totals look right; one sale is one coin short, another one coin over. Only adding each sale (price plus change against what was paid) finds them, and the stamp makes her do that on purpose. Minimum play: 6 stamps and 3 coin moves.
 
 ### 3.7 Hint ladder
 
@@ -362,8 +371,8 @@ Quiet help: after 25 seconds without any pointer input in a puzzle, the Hint til
 - **Jug.** `L` lemons, `S` sugar spoons, `W` cups of water, each at most `cap`. A jug is **good** for a taster when `L*b == S*a` (the card's ratio `[a, b]` is lemons to spoons) and `W == cpl * L` and `minCups <= W <= maxCups` and `L >= 1`. Rosa's rule on the card: one lemon makes three cups (`cpl = 3`) and a lemon likes one spoon (ratio `[1, 1]`).
 - **Graph.** One picture is `unit` glasses; a half picture is `unit / 2`. A row is covered when `whole * unit + half * unit / 2 == count`.
 - **Sky.** `weather(cloud, vane)`: cumulus gives sun, stratus gives cloud, cumulonimbus gives rain if the vane points to the sea and sun if the vane points to the land (a weathervane points into the wind, toward where it blows from; storms travel with the wind). `jugs(weather) = history[weather] / jugCups` (9, 6, 3 glasses give 3, 2, 1 jugs).
-- **Ledger.** A sale `{price, paid, change}` is true when `price + change == paid`.
-- **Facts checked.** Cumulus: puffy heaps, usually fair weather. Stratus: a flat grey layer, dull and mostly dry. Cumulonimbus: tall storm cloud with rain and thunder. A weathervane points into the wind. Weather is carried by the wind. Bougainvillea's pink parts are leaves (bracts). A pictograph key says what one picture stands for. Cicadas sing loudest in hot sun. None of the numbers imply real prices.
+- **Ledger.** A sale `{price, paid, coins}` (the change given as real coins) is true when `price + sum(coins) == paid`. The player's stamp (adds up, check it) is stored but never scored.
+- **Facts checked.** Cumulus: puffy heaps, usually fair weather. Stratus: a flat gray layer, dull and mostly dry. Cumulonimbus: tall storm cloud with rain and thunder. A weathervane points into the wind. Weather is carried by the wind. Bougainvillea's pink parts are leaves (bracts). A pictograph key says what one picture stands for. Cicadas sing loudest in hot sun. None of the numbers imply real prices.
 
 ### 4.2 The puzzle list
 
@@ -375,7 +384,7 @@ Quiet help: after 25 seconds without any pointer input in a puzzle, the Hint til
 | p04 | 2 | Too Sour | Taste tells you what the jug needs: sour needs sugar. | 2 | mix | ratio | 3 | 2 |
 | p05 | 2 | Mia's Sweet Tooth | Different people like different tastes; a card shows how. | 3 | mix | ratio | 2 | 6 |
 | p06 | 2 | Strong and Sharp | Strength: how many cups one lemon is spread over. | 4 | mix | ratio | 2 | 7 |
-| p07 | 2 | Two Jugs | Share one small supply between two different tastes. | 5 | mix | ratio | 1 | 15 |
+| p07 | 2 | Two Jugs | One small supply must be shared: the biggest jug for one leaves nothing for the other. | 5 | mix | ratio | 1 | 21 |
 | p08 | 3 | Change for a Five | Change: the price plus the change makes the coin they paid. | 3 | coin | change | 2 | 1 |
 | p09 | 3 | Jam for Ten | The ten coin: big payments need bigger change. | 4 | coin | change | 2 | 2 |
 | p10 | 3 | Two Coins Only | Make change with the fewest coins. | 5 | coin | change | 1 | 2 |
@@ -383,10 +392,10 @@ Quiet help: after 25 seconds without any pointer input in a puzzle, the Hint til
 | p12 | 4 | Double the Card | To make more, do the same to every part. | 4 | mix | doubling | 1 | 10 |
 | p13 | 4 | Nine Sweet Cups | Scaling keeps every part in step, even an odd recipe. | 5 | mix | doubling, ratio | 1 | 18 |
 | p14 | 4 | The Thirsty Week | A picture graph: one picture for each thing counted. | 5 | tally | pictograph | 1 | 18 |
-| p15 | 4 | Tonight's Glasses | One picture can stand for two, and a half picture for one. | 7 | tally | pictograph, doubling | 4 | 6 |
-| p16 | 5 | Puffy or Grey | Cloud kinds tell the weather; the weather tells how many jugs. | 6 | sky | weather | 1 | 4 |
-| p17 | 5 | Which Way Is the Wind? | The wind carries a storm: the same cloud means two different days. | 8 | sky | weather | 1 | 4 |
-| p18 | 5 | Two Mistakes That Hide | Totals can agree while two mistakes cancel; check every line. | 10 | ledger | change, honesty | 1 | 2 |
+| p15 | 4 | Tonight's Glasses | One picture can stand for two, and a half picture for one. | 6 | tally | pictograph, doubling | 4 | 4 |
+| p16 | 5 | Puffy or Gray | Cloud kinds tell the weather; the weather tells how many jugs. | 6 | sky | weather | 1 | 4 |
+| p17 | 5 | Which Way Is the Wind? | Neither the cloud nor the wind decides alone: a storm travels the way the wind blows. | 8 | sky | weather | 1 | 6 |
+| p18 | 5 | Two Mistakes That Hide | Totals can agree while two mistakes cancel; judge every sale yourself, then check it. | 10 | ledger | change, honesty | 1 | 9 |
 
 ### 4.3 Exact data
 
@@ -423,10 +432,10 @@ Quiet help: after 25 seconds without any pointer input in a puzzle, the Hint til
 
     { "id": "p04", "ch": "c2", "n": 4, "title": "Too Sour", "kind": "mix", "diff": 2,
       "idea": "Taste tells you what the jug needs: sour needs sugar.", "strands": ["ratio"],
-      "who": "hugh", "say": "This jug is too sour. Can you sweeten it?",
+      "who": "olivia", "say": "This jug is too sour. Can you sweeten it?",
       "done": "Now it tastes just right.",
       "hints": ["Tap the spoon. Taste what the jug needs.", "Sour needs sugar. Add one spoon.", "Watch. I will add a sugar."],
-      "data": { "jugs": [ { "taster": "hugh", "ratio": [1,1], "cpl": 3, "minCups": 3, "maxCups": 9, "start": {"L":3,"S":1,"W":9} } ],
+      "data": { "jugs": [ { "taster": "olivia", "ratio": [1,1], "cpl": 3, "minCups": 3, "maxCups": 9, "start": {"L":3,"S":1,"W":9} } ],
                 "cap": {"L":3,"S":5,"W":9}, "card": "rosa" },
       "solution": [ {"L":3,"S":3,"W":9} ] },
 
@@ -441,23 +450,23 @@ Quiet help: after 25 seconds without any pointer input in a puzzle, the Hint til
 
     { "id": "p06", "ch": "c2", "n": 6, "title": "Strong and Sharp", "kind": "mix", "diff": 4,
       "idea": "Strength: how many cups one lemon is spread over.", "strands": ["ratio"],
-      "who": "daddy", "say": "Strong and sour for me. Make it bite!",
-      "done": "Strong and sharp, just right for Daddy.",
+      "who": "hugh", "say": "Strong and sour for me. Make it bite!",
+      "done": "Strong and sharp, just right for Hugh.",
       "hints": ["Look at the card. One lemon makes two cups here.", "Two lemons for each sugar.", "Watch. Two lemons, one sugar, four cups."],
-      "data": { "jugs": [ { "taster": "daddy", "ratio": [2,1], "cpl": 2, "minCups": 4, "maxCups": 8 } ],
+      "data": { "jugs": [ { "taster": "hugh", "ratio": [2,1], "cpl": 2, "minCups": 4, "maxCups": 8 } ],
                 "cap": {"L":5,"S":3,"W":9}, "card": "taster" },
       "solution": [ {"L":2,"S":1,"W":4} ] },
 
     { "id": "p07", "ch": "c2", "n": 7, "title": "Two Jugs", "kind": "mix", "diff": 5,
-      "idea": "Share one small supply between two different tastes.", "strands": ["ratio"],
+      "idea": "One small supply must be shared: the biggest jug for one leaves nothing for the other.", "strands": ["ratio"],
       "who": "mia", "say": "Daddy likes it sharp. I like it sweet.",
-      "rule": "Only four lemons and four sugars are left.",
+      "rule": "Four lemons and five sugars are left. Each needs six cups.",
       "done": "Two jugs, two happy friends.",
       "hints": ["Make Daddy's jug first. Then see what is left.", "Daddy's jug needs two lemons and one sugar.", "Watch. This is Daddy's jug."],
-      "data": { "jugs": [ { "taster": "daddy", "ratio": [2,1], "cpl": 3, "minCups": 3, "maxCups": 12 },
-                          { "taster": "mia",   "ratio": [1,2], "cpl": 3, "minCups": 3, "maxCups": 12 } ],
-                "cap": {"L":4,"S":4,"W":12}, "card": "taster" },
-      "solution": [ {"L":2,"S":1,"W":6}, {"L":1,"S":2,"W":3} ] },
+      "data": { "jugs": [ { "taster": "daddy", "ratio": [2,1], "cpl": 3, "minCups": 6, "maxCups": 12 },
+                          { "taster": "mia",   "ratio": [1,2], "cpl": 3, "minCups": 6, "maxCups": 12 } ],
+                "cap": {"L":4,"S":5,"W":12}, "card": "taster" },
+      "solution": [ {"L":2,"S":1,"W":6}, {"L":2,"S":4,"W":6} ] },
 
     { "id": "p08", "ch": "c3", "n": 8, "title": "Change for a Five", "kind": "coin", "diff": 3,
       "idea": "Change: the price plus the change makes the coin they paid.", "strands": ["change"],
@@ -495,7 +504,7 @@ Quiet help: after 25 seconds without any pointer input in a puzzle, the Hint til
 
     { "id": "p12", "ch": "c4", "n": 12, "title": "Double the Card", "kind": "mix", "diff": 4,
       "idea": "To make more, do the same to every part.", "strands": ["doubling"],
-      "who": "daddy", "say": "Six thirsty neighbours. Rosa's card makes three cups.",
+      "who": "daddy", "say": "Six thirsty neighbors. Rosa's card makes three cups.",
       "done": "Six cups, and the taste is still right.",
       "hints": ["Look at Rosa's card. It makes three cups.", "Six is two threes. Do everything twice.", "Watch. Two lemons, two sugars, six cups."],
       "data": { "jugs": [ { "taster": "mommy", "ratio": [1,1], "cpl": 3, "minCups": 6, "maxCups": 6 } ],
@@ -522,74 +531,75 @@ Quiet help: after 25 seconds without any pointer input in a puzzle, the Hint til
                 "askType": "most" },
       "solution": { "tokens": {"tue":5,"wed":2,"thu":6,"fri":4}, "answer": "thu" } },
 
-    { "id": "p15", "ch": "c4", "n": 15, "title": "Tonight's Glasses", "kind": "tally", "diff": 7,
+    { "id": "p15", "ch": "c4", "n": 15, "title": "Tonight's Glasses", "kind": "tally", "diff": 6,
       "idea": "One picture can stand for two, and a half picture for one.", "strands": ["pictograph","doubling"],
       "who": "bella", "say": "Tonight is as busy as Tuesday and Wednesday together.",
       "rule": "A whole glass means two. A half glass means one.",
-      "done": "Eleven glasses for tonight.",
-      "hints": ["Count the chalk strokes on both days together.", "Eleven is five twos and one more.", "Watch. Five whole glasses and a half."],
+      "done": "Seven glasses for tonight.",
+      "hints": ["Count the chalk strokes on both days together.", "Seven is three twos and one more.", "Watch. Three whole glasses and a half."],
       "data": { "mode": "sum", "unit": 2, "half": true,
-                "rows": [ {"id":"tue","label":"Tue","count":7}, {"id":"wed","label":"Wed","count":4} ],
+                "rows": [ {"id":"tue","label":"Tue","count":5}, {"id":"wed","label":"Wed","count":2} ],
                 "sumOf": ["tue","wed"], "target": "Tonight", "capWhole": 8, "capHalf": 8 },
-      "solution": { "whole": 5, "half": 1 } },
+      "solution": { "whole": 3, "half": 1 } },
 
-    { "id": "p16", "ch": "c5", "n": 16, "title": "Puffy or Grey", "kind": "sky", "diff": 6,
+    { "id": "p16", "ch": "c5", "n": 16, "title": "Puffy or Gray", "kind": "sky", "diff": 6,
       "idea": "Cloud kinds tell the weather; the weather tells how many jugs.", "strands": ["weather"],
       "who": "rosa", "say": "Read the sky. Then stock the stand for tomorrow.",
-      "done": "Puffy clouds and grey ones tell different days.",
+      "done": "Puffy clouds and gray ones tell different days.",
       "hints": ["Tap the clouds. Rosa's book names each kind.", "Puffy clouds, called cumulus, mean a fair day.", "Watch. Fair days need three jugs."],
       "data": { "history": {"sun": 9, "cloud": 6, "rain": 3}, "jugCups": 3,
                 "facts": { "cumulus": "Cumulus: a puffy heap of cloud. It means a fair day.",
-                           "stratus": "Stratus: a flat grey blanket of cloud. A dull, dry day.",
+                           "stratus": "Stratus: a flat gray blanket of cloud. A dull, dry day.",
                            "cumulonimbus": "Cumulonimbus: a tall storm cloud. It brings rain and thunder.",
                            "vane": "A weathervane points toward where the wind comes from." },
                 "scenes": [ { "id": "a", "cloud": "cumulus", "vane": "land" }, { "id": "b", "cloud": "stratus", "vane": "sea" } ] },
       "solution": [ {"weather": "sun", "jugs": 3}, {"weather": "cloud", "jugs": 2} ] },
 
     { "id": "p17", "ch": "c5", "n": 17, "title": "Which Way Is the Wind?", "kind": "sky", "diff": 8,
-      "idea": "The wind carries a storm: the same cloud means two different days.", "strands": ["weather"],
+      "idea": "Neither the cloud nor the wind decides alone: a storm travels the way the wind blows.", "strands": ["weather"],
       "who": "rosa", "say": "A storm cloud sits over the sea. Which way is it going?",
       "done": "The wind decides where a storm travels.",
       "hints": ["A weathervane points toward where the wind comes from.", "Wind from the sea pushes the storm to the lane.", "Watch. This vane says the storm is coming."],
       "data": { "history": {"sun": 9, "cloud": 6, "rain": 3}, "jugCups": 3,
                 "facts": { "cumulus": "Cumulus: a puffy heap of cloud. It means a fair day.",
-                           "stratus": "Stratus: a flat grey blanket of cloud. A dull, dry day.",
+                           "stratus": "Stratus: a flat gray blanket of cloud. A dull, dry day.",
                            "cumulonimbus": "Cumulonimbus: a tall storm cloud. It brings rain and thunder.",
                            "vane": "A weathervane points toward where the wind comes from." },
-                "scenes": [ { "id": "a", "cloud": "cumulonimbus", "vane": "sea" }, { "id": "b", "cloud": "cumulonimbus", "vane": "land" } ] },
-      "solution": [ {"weather": "rain", "jugs": 1}, {"weather": "sun", "jugs": 3} ] },
+                "scenes": [ { "id": "a", "cloud": "cumulonimbus", "vane": "sea" }, { "id": "b", "cloud": "cumulonimbus", "vane": "land" }, { "id": "c", "cloud": "cumulus", "vane": "sea" } ] },
+      "solution": [ {"weather": "rain", "jugs": 1}, {"weather": "sun", "jugs": 3}, {"weather": "sun", "jugs": 3} ] },
 
     { "id": "p18", "ch": "c5", "n": 18, "title": "Two Mistakes That Hide", "kind": "ledger", "diff": 10,
-      "idea": "Totals can agree while two mistakes cancel; check every line.", "strands": ["change","honesty"],
+      "idea": "Totals can agree while two mistakes cancel; judge every sale yourself, then check it.", "strands": ["change","honesty"],
       "who": "rosa", "say": "The till and the tape agree. Check each sale anyway.",
       "done": "Both mistakes are mended. Every sale is true now.",
-      "hints": ["Weigh each sale on the scale, one by one.", "Two sales do not balance. One has too little change.", "Watch. Olivia was given one coin too few."],
+      "hints": ["Add the price and the change. Is it what they paid?", "Two sales do not add up. One has too little change.", "Watch. Olivia was given one coin too few."],
       "data": { "lines": [
-          {"who":"luke",   "goods":["ice"],          "price":3, "paid":5,  "change":2},
-          {"who":"olivia", "goods":["jug"],          "price":6, "paid":10, "change":3},
-          {"who":"daddy",  "goods":["glass","glass"],"price":4, "paid":5,  "change":1},
-          {"who":"mia",    "goods":["jam"],          "price":7, "paid":10, "change":3},
-          {"who":"hugh",   "goods":["glass","ice"],  "price":5, "paid":10, "change":6},
-          {"who":"bella",  "goods":["jam","drop"],   "price":8, "paid":10, "change":2} ],
+          {"who":"luke",   "goods":["ice"],          "price":3, "paid":5,  "coins":[2]},
+          {"who":"olivia", "goods":["jug"],          "price":6, "paid":10, "coins":[2,1]},
+          {"who":"daddy",  "goods":["glass","glass"],"price":4, "paid":5,  "coins":[1]},
+          {"who":"mia",    "goods":["jam"],          "price":7, "paid":10, "coins":[2,1]},
+          {"who":"hugh",   "goods":["glass","ice"],  "price":5, "paid":10, "coins":[2,2,2]},
+          {"who":"bella",  "goods":["jam","drop"],   "price":8, "paid":10, "coins":[2]} ],
         "till": {"1": 4, "2": 3, "5": 1} },
-      "solution": { "change": [2,4,1,3,5,2] } }
+      "solution": { "coins": [[2],[2,1,1],[1],[2,1],[2,2,1],[2]] } }
   ]
 }
 ```
 
 ### 4.4 Solvability, evidence and coverage
 
-`node docs/verify-design.mjs` parses this very file and prints, for each puzzle, the number of distinct solutions found by brute force (coins: every sub-multiset of the purse, with every sequence of breaks up to depth 3; jugs: every `L, S, W` within the caps; graph: every whole and half combination; sky and ledger: by rule), that the stored solution is valid and among them, and the minimum number of steps. It also checks every line: at most 12 words, a known speaker, no banned word, 3 hints per puzzle, chapter membership, difficulty order, the six learning strands, the five kinds. The build repeats it as a unit test (section 9). Result at the time of writing: **18 puzzles, 112 story lines, no problems.**
+`node docs/verify-design.mjs` parses this very file and prints, for each puzzle, the number of distinct solutions found by brute force (coins: every sub-multiset of the purse, with every sequence of breaks up to depth 3; jugs: every `L, S, W` within the caps; graph: every whole and half combination; sky and ledger: by rule), that the stored solution is valid and among them, and the minimum number of steps. It also checks every line: at most 12 words, a known speaker, no banned word, 3 hints per puzzle, chapter membership, difficulty order, the six learning strands, the five kinds. The build repeats it as a unit test (section 9). Result at the time of writing: **18 puzzles, no problems** (the script prints the current counts of puzzles and story lines).
 
 Evidence that the hard ones need thought:
 
 - **p03** In the three-place dish, ones alone have 0 solutions (six ones cannot fit); only three twos work. Greedy "smallest first" fails.
-- **p10** With no limit there are 2 ways to make six (five and one; two, two and two); the two-place dish leaves exactly one.
+- **p10** With no limit there are 2 ways to make six (five and one; two, two, one and one); the two-place dish leaves exactly one.
 - **p11** Greedy "largest coin first, no breaking" leaves 1 unpaid (5 then nothing), and with the cabinet disabled there are 0 solutions; with it, 2 (break the two into two ones; or break the five into 2 2 1).
-- **p17** The naive rule "a storm cloud means rain" gives rain and rain; the truth is rain and sun. The vane is the whole puzzle.
-- **p18** Tape total 33 equals till total 33, so the check an adult would do first passes; the bad lines are sale 2 (change one short) and sale 5 (change one over). Only weighing each sale finds them.
+- **p07** The smallest jugs (three cups each) fail the six-cup need; making Daddy's biggest jug first (four lemons, two sugars, twelve cups) leaves no lemon for Mia. The only way is two six-cup jugs, which use every lemon and every sugar and all twelve cups of water.
+- **p17** Over the three evenings "a storm cloud means rain" gives rain, rain, sun but the truth is rain, sun, sun; "wind from the sea means rain" gives rain, sun, rain. Both clues are needed.
+- **p18** Tape total 33 equals till total 33, so the check an adult would do first passes; the bad lines are sale 2 (change one short) and sale 5 (change one over: 2+2+2 for a change of 5). Only adding each sale finds them, and the cloth and stamp make her do that before the scale answers.
 
-Multiple solutions (discovery): p02 (2), p04 (3), p05 (2), p06 (2), p08 (2), p09 (2), p11 (2), p15 (4). Unique but not obvious: p03, p07, p10, p12, p13, p14, p16 to p18.
+Multiple solutions (discovery): p02 (2), p04 (3), p05 (2), p06 (2), p08 (2), p09 (2), p11 (2), p15 (4); p18 has several ways to mend each sale. Unique but not obvious: p03, p07, p10, p12, p13, p14, p16, p17.
 
 Coverage matrix. Learning strands (BRIEFS `LEARN`) by puzzle:
 
@@ -645,14 +655,14 @@ Progress is the save object of section 8: `solved` (per puzzle) is the only sour
 
 The title's "Free play" tile opens a chooser with two big picture tiles: **Tile Studio** and **Stand Lab**. Both are reachable at any time, also from the resting scene, and neither affects story progress.
 
-**Tile Studio.** A square painted tile board and, left, a palette of seven glazes. Glazes: white `#F8F5EC`, cobalt `#1E4FA8`, lemon `#F6D336`, pink `#D93E8C`, turquoise `#19B3B1`, leaf `#4E7D2B`, terracotta `#C9532E`. The board is an 8 by 8 grid of cells. She paints in the upper-left 4 by 4 quarter (each cell at least 80 px at 1024 wide) and the rest mirrors it live, softly (the mirrored cells fade in over 150 ms). Tools (each a 72 px tile with icon and word): **Brush** (tap or drag to paint; a drag paints each cell it crosses), **Fill** (floods the connected cells of one glaze), **Rub out** (paints white), **Undo** (unlimited), **Clear** (asks once with a picture), and **Ways**: Four ways (default), Two ways (left to right mirror), One way (the whole 8 by 8 is hers; cells are 64 px). The saved tile is drawn exactly like the story tiles (6.7), each cell a gouache blob with the glaze colour and the cobalt grout line. A draft autosaves on every stroke.
+**Tile Studio.** A square painted tile board and, left, a palette of seven glazes. Glazes: white `#F8F5EC`, cobalt `#1E4FA8`, lemon `#F6D336`, pink `#D93E8C`, turquoise `#19B3B1`, leaf `#4E7D2B`, terracotta `#C9532E`. The board is an 8 by 8 grid of cells. She paints in the upper-left 4 by 4 quarter (each cell at least 80 px at 1024 wide) and the rest mirrors it live, softly (the mirrored cells fade in over 150 ms). Tools (each a 72 px tile with icon and word): **Brush** (tap or drag to paint; a drag paints each cell it crosses), **Fill** (floods the connected cells of one glaze), **Rub out** (paints white), **Undo** (unlimited), **Clear** (asks once with a picture), and **Ways**: Four ways (default), Two ways (left to right mirror), One way (the whole 8 by 8 is hers; cells are 64 px). The saved tile is drawn exactly like the story tiles (6.7), each cell a gouache blob with the glaze color and the cobalt grout line. A draft autosaves on every stroke.
   - **Save tile** (84 px) adds it to the tile box: up to 12 tiles in a strip along the bottom (each thumbnail 72 px). When the box holds 12, "Save" replaces the open tile if she opened one to edit, otherwise it asks once, with a picture, which tile to put away.
   - **Lay on the lane** (84 px): puts it in her next free ring spot (6 spots). If all six are used, she taps one of the six to replace it (a gentle swap with picture and voice).
   - The tile name is a fixed painted word chosen from a short list by tapping (Sun, Wave, Lemon, Flower, Star, Fish, Moon, Boat; icon plus word); default "Sun".
 
 **Stand Lab.** Two tabs along the top ("Scale", "Jug").
   - *Scale:* the brass scale with the lemon weights on the left pan: "More lemons" and "Fewer lemons" tiles (72 px) add or remove one at a time, 0 to 20. A chest of unlimited coins (1, 2, 5, 10) sits at the right; she may load either pan with coins; the cabinet is always on (it breaks any coin into smaller coins, unlimited). The beam follows the same law as the puzzle. It has no goal and says nothing except at balance: the bell and `early.coin` is never spoken.
-  - *Jug:* the jug with unlimited ingredients up to 12 cups, 8 lemons, 12 spoons. A row of five tasters (Hugh, Mia, Daddy, Olivia, Mommy) with their taste cards (the same cards as the story: 1:1, 1:2, 2:1 with two cups per lemon, 1:1, 1:1). She picks one, mixes, tastes; the taster's face and the glass tell her. "Save this recipe" (84 px) puts a recipe card (the three pictures and the taster's face) into the recipe box (max 8 cards; replace-with-picture when full); tapping a card loads it into the jug.
+  - *Jug:* the jug with unlimited ingredients up to 12 cups, 8 lemons, 12 spoons. A row of five tasters (Hugh, Mia, Daddy, Olivia, Mommy) with their taste cards (the same cards as the story: Hugh 2:1 with two cups per lemon, Mia 1:2, Daddy 2:1, Olivia 1:1, Mommy 1:1, all three cups per lemon except Hugh). She picks one, mixes, tastes; the taster's face and the glass tell her. "Save this recipe" (84 px) puts a recipe card (the three pictures and the taster's face) into the recipe box (max 8 cards; replace-with-picture when full); tapping a card loads it into the jug.
 
 ### 5.4 Grown-ups note
 
@@ -668,7 +678,7 @@ The voice line is `VOICE_CREDIT` from `src/sound.js`, printed verbatim in the cr
 
 ## 6. Art specification
 
-Style (binding brief): sun-drenched Mediterranean seaside **gouache**: opaque matte flat colour with visible brush edges and pigment grain, cobalt-and-white painted tiles, bougainvillea pink, lemon yellow, turquoise sea, strong shadows, striped awnings. Nothing is beige: walls are limewash white with cobalt-violet shadows, the sky and sea carry the colour. No outlines: shapes are separated by colour and by cast shadow, like gouache.
+Style (binding brief): sun-drenched Mediterranean seaside **gouache**: opaque matte flat color with visible brush edges and pigment grain, cobalt-and-white painted tiles, bougainvillea pink, lemon yellow, turquoise sea, strong shadows, striped awnings. Nothing is beige: walls are limewash white with cobalt-violet shadows, the sky and sea carry the color. No outlines: shapes are separated by color and by cast shadow, like gouache.
 Distinct from the other games by construction: opaque flat gouache (not woodblock, not blueprint, not glass, not felt), hard cobalt-violet cast shadows, and azulejo-tile buttons.
 
 ### 6.1 Palette (exact hex)
@@ -718,9 +728,11 @@ Sizes: speech and sign board 26 px bold (700) on 1024, scaling with `min(vw, vh)
 
 ### 6.3 Rendering technique (recipes, tuned in a Chrome and WebKit spike)
 
-Everything is code-drawn SVG, rasterised once per scene and layer, then moved with CSS transforms. No filter runs per frame.
+The spike was one 1200 by 900 scene (sky, sea, village, awning, tiled counter, bougainvillea, cast shadow) rendered both as inline SVG and as a Blob-URL `<img>`, in desktop Chrome (Metal) and WebKit. The filters work in both, and in image form too (no fonts are needed). Differences seen: WebKit's image render is slightly paler and shows the pigment speck a little stronger than Chrome's, so tune the speck alpha with WebKit as the reference (the iPad is WebKit).
 
-**Layers.** A scene is three stacked layers: `far` (sky, sea, hills, village), `mid` (stand, walls, trees, props that do not move), `near` (counter, floor tiles, foreground plants and the cast shadows' last pass). Each layer is built as an SVG string, turned into an `<img>` through a Blob URL, and cached by key `scene|orientation|light` (LRU, at most 2 scenes). Raster scale is `min(devicePixelRatio, 1.5)`; the `far` layer at 1. Moving things (characters, coins, jug, scale, tokens, lantern sway) are inline SVG groups moved with `transform` and `opacity` only.
+Everything is code-drawn SVG, rasterized once per scene and layer, then moved with CSS transforms. No filter runs per frame.
+
+**Layers.** Rasterized layers contain no text and no external reference: an SVG loaded as an image cannot use the page's fonts, so the sign lettering, labels, numerals and any speech are live DOM or inline SVG above the layers. (The title's "Lemon Lane" sign board is an inline SVG group with real Pacifico text; only the stand and wall behind it are in the layers.) A scene is three stacked layers: `far` (sky, sea, hills, village), `mid` (stand, walls, trees, props that do not move), `near` (counter, floor tiles, foreground plants and the cast shadows' last pass). Each layer is built as an SVG string, turned into an `<img>` through a Blob URL, and cached by key `scene|orientation|light` (LRU, at most 2 scenes). Raster scale is `min(devicePixelRatio, 1.5)`; the `far` layer at 1. Moving things (characters, coins, jug, scale, tokens, lantern sway) are inline SVG groups moved with `transform` and `opacity` only.
 
 **Gouache edge (observed values).** On the layer group:
 ```
@@ -735,7 +747,7 @@ Everything is code-drawn SVG, rasterised once per scene and layer, then moved wi
 ```
 Displacement 6 in a 1200 wide canvas gives the loaded-brush wobble; the speck is the pigment grain in cobalt-violet at under 30 percent (the first spike had `0.9 -0.38` and looked like static; `0.5 -0.2` is the keeper). Use a second seed per layer so layers do not match. Edges of small dynamic shapes (coins, glass, lemons) get no filter: they are built from jittered paths (`brush.blob`, `brush.slab`, below) so they look hand-cut yet cost nothing.
 
-**Dry brush.** Streaks of a lighter colour across a fill (sea shimmer, limewash drag, sky banding):
+**Dry brush.** Streaks of a lighter color across a fill (sea shimmer, limewash drag, sky banding):
 ```
 <filter id="dry" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
   <feTurbulence type="fractalNoise" baseFrequency="0.004 0.5" numOctaves="2" seed="2" result="t"/>
@@ -743,16 +755,16 @@ Displacement 6 in a 1200 wide canvas gives the loaded-brush wobble; the speck is
   <feComposite in="SourceGraphic" in2="m" operator="in"/>
 </filter>
 ```
-Apply to a `foam`-coloured band over the sea at 80 percent, to a `lime` band over walls at 35 percent, and to `lemonLight` bands across the sky near the sun. Direction: horizontal bristles (`baseFrequency` x small, y large).
+Apply to a `foam`-colored band over the sea at 80 percent, to a `lime` band over walls at 35 percent, and to `lemonLight` bands across the sky near the sun. Direction: horizontal bristles (`baseFrequency` x small, y large).
 
 **Brush module (`art/brush.js`).** Seeded (mulberry32), pure functions returning SVG path data: `blob(cx, cy, rx, ry, seed, wobble = 0.04)` (12 points, jittered radius, Catmull-Rom to cubic), `slab(x, y, w, h, seed, r = 4)` (corners jittered by up to 1.5 px), `stroke(points, width, seed)` (variable width outline, tapered ends), `hatch(x, y, w, h, angle, gap, seed)` (short dashes, for fabric and shade), `dab(x, y, r, seed)` (a small blob). All shapes are filled flat; a second lighter flat shape offset by (-2, -3) px gives the sunlit side; a third darker shape offset by (2, 3) gives the shade side (two-tone gouache, no gradients on objects, except sky and sea).
 
-**Light and shadow.** Each scene has `light = { sun: {x, y}, color, dx, scaleY, shadowAlpha, wash, washAlpha, ambient }`. Cast shadows are the prop's silhouette (a `<use>` of a `symbol` filled `shadow`) with `transform: translate(base) skewX(atan(dx)) scaleY(scaleY)`, `mix-blend-mode: multiply`, alpha `shadowAlpha`, edge-filtered. A sun wash is a full-layer rect of `wash` colour at `washAlpha` in `screen` mode plus a radial glow around the sun (r 300, `lemonLight`, 0.7 to 0). Light per chapter:
+**Light and shadow.** Each scene has `light = { sun: {x, y}, color, dx, scaleY, shadowAlpha, wash, washAlpha, ambient }`. Cast shadows are the prop's silhouette (a `<use>` of a `symbol` filled `shadow`) with `transform: translate(base) skewX(atan(dx)) scaleY(scaleY)`, `mix-blend-mode: multiply`, alpha `shadowAlpha`, edge-filtered. A sun wash is a full-layer rect of `wash` color at `washAlpha` in `screen` mode plus a radial glow around the sun (r 300, `lemonLight`, 0.7 to 0). Light per chapter:
 
 | Ch | `dx` (shadow lean, right is +) | `scaleY` | `shadowAlpha` | Wash | Notes |
 |---|---|---|---|---|---|
 | 1 First Light | +0.9 | 0.8 | 0.34 | `#FFB8A0` at 0.14 | Sun low left, mist band `foam` 0.55 over the water, long shadows across the quay |
-| 2 Noon | +0.05 | 0.18 | 0.44 | `#FFF3B0` at 0.12 | Sun top centre-right, shadows tucked directly under things, heat shimmer (a slow 3 px wave on the far layer, off in reduced motion) |
+| 2 Noon | +0.05 | 0.18 | 0.44 | `#FFF3B0` at 0.12 | Sun top center-right, shadows tucked directly under things, heat shimmer (a slow 3 px wave on the far layer, off in reduced motion) |
 | 3 Afternoon | -0.85 | 0.7 | 0.38 | `#FFD27A` at 0.14 | Sun low right, flags stream left to right, cumulus drift |
 | 4 Lantern Eve | -0.6 | 0.6 | 0.30 | `#F28C4B` at 0.16 | Sun gone behind the hills; shadows soft violet; each lantern is a `lemonLight` radial glow (r 90, 0.55) and casts a faint warm second shadow (`#F28C4B`, 0.18) |
 | 5 Count Twice | -0.35 (moon), +0.5 (lamp) | 0.5 | 0.30 moon, 0.20 lamp | `#1E4FA8` at 0.22 multiply for the night ambient | Moon right, silver sea, lamp light a warm radial `#FFD27A` (r 260, 0.5) on the counter |
@@ -763,7 +775,7 @@ Apply to a `foam`-coloured band over the sea at 80 percent, to a `lime` band ove
 
 ### 6.4 Characters
 
-Built by `art/people.js`: `person(id, state, opts)` returns an inline SVG group, 200 by 360 units, cached per `id|state`, re-posed by swapping the state group (not re-filtered). Proportions: 4.2 heads tall, head radius 46, hands large (mitten with thumb, 20 units), feet in sandals. Construction order: back hair, neck, torso with outfit (two-tone: lit shape, shade shape offset), legs, arms (two-segment tapered strokes, round caps, width 20 to 16), hands, head (blob), cheeks, eyes, brows, nose dab, mouth, front hair, hat, props. Eyes: dark `#3A2A22` ovals 11 by 14 with a 4 unit white glint; brows 2.5 wide strokes. Hair colour from `CAST[id].hair`, hair shape from `CAST[id].style` (`ponytail`, `long`, `bun`, `short`, `swept`; each a distinct silhouette on top of the head and behind the neck). Skin `SKIN`.
+Built by `art/people.js`: `person(id, state, opts)` returns an inline SVG group, 200 by 360 units, cached per `id|state`, re-posed by swapping the state group (not re-filtered). Proportions: 4.2 heads tall, head radius 46, hands large (mitten with thumb, 20 units), feet in sandals. Construction order: back hair, neck, torso with outfit (two-tone: lit shape, shade shape offset), legs, arms (two-segment tapered strokes, round caps, width 20 to 16), hands, head (blob), cheeks, eyes, brows, nose dab, mouth, front hair, hat, props. Eyes: dark `#3A2A22` ovals 11 by 14 with a 4 unit white glint; brows 2.5 wide strokes. Hair color from `CAST[id].hair`, hair shape from `CAST[id].style` (`ponytail`, `long`, `bun`, `short`, `swept`; each a distinct silhouette on top of the head and behind the neck). Skin `SKIN`.
 
 States for every person (face and arms): `idle` (small smile, arms relaxed, 4 s breathing: torso scaleY 1 to 1.012, head 1.5 px bob; blink every 3.5 to 6 s, 120 ms), `glad` (open smile, brows up, both hands up near the chin or one raised; a small hop of 6 px), `thinking` (eyes up and left, one brow raised, hand to chin, head tilt 6 degrees), plus the role states below. Faces are drawn from three mouths (`smile`, `open`, `o`), three eye sets (`open`, `closed-happy` arcs, `up`), two brow sets; taste faces are special mouths and eyes (below).
 
@@ -790,10 +802,20 @@ Size: in every counter and jug scene the cast stands behind the counter, bust to
 
 Rules for all scenes: art is cropped by `slice`; keep every focal element in the safe band (landscape: y 110 to 790; portrait: x 190 to 710, y 90 to 1110 for the 390 by 844 phone). The bar controls are laid by CSS on the viewport edges, not drawn in the art. Foreground, middle ground, background, light source and atmosphere are always present.
 
+**Chapter backdrops (the places).** Each chapter's place is built once in three layers and is the backdrop of its plate, its puzzle scenes and its rest scene. Landscape (1200 by 900) and portrait (900 by 1200) are separate compositions of the same objects.
+
+| Ch | Far | Mid | Near | Focal point | Portrait differences |
+|---|---|---|---|---|---|
+| 1 Harbor steps, dawn | Peach and rose sky, low sun at left with a mist band `foam` over a calm sea, two fishing boats at anchor, a stone breakwater with a lighthouse stub | Stone quay with a bollard, nets drying on poles, the bare stand frame and counter, Rosa's cart, a white house wall with a green shutter | Wet stone steps, a coil of rope, stone cobbles with long violet shadows, a lemon crate in the lower right | The sun and its reflection on the water (never covered) | Sea and sun in the top 40 percent, quay and stand in the middle, steps and cobbles below; boats stack at the right edge |
+| 2 Noon wall | White-hot sky with a high sun at upper right, the sea a turquoise strip, white cubic houses stepping down the hill with terracotta roofs | The limewash wall with the arched blue door, the stand with its tiled counter, two pots with bare stems (the bougainvillea waits), a stool | Tiled pavement under short black-violet shadows, a cat's-width of shade under the counter, dry brush on the paving | The tiled counter and the door's blue (the darkest value) | Wall and door fill the right two thirds, the sea a thin band at the very top, pavement and counter at the bottom |
+| 3 Market square | Late gold sky with cumulus, a harbor full of masts and boats, flags | Striped stalls in lemon, coral and blue (other sellers), baskets of fish and fruit, bunting, the stand at lower left | Cobbles with long shadows leaning left, a crate, a dropped paper bag, two seagulls | The stand's counter in the lit foreground, other stalls softer | Masts and sky at the top, stalls on both sides leading down to the stand, crowd silhouettes in the middle |
+| 4 Lantern lane | Sunset sky orange to violet, first star, a hill silhouette with a bell tower, the sea going dark | The lane's two white walls with arches, strings of paper lanterns, the dry fountain basin being tiled, the stand lit from within | Lamp-lit paving, a ladder, a bucket of grout, shadows soft violet, small warm pools under lanterns | The strings of lanterns converging to the vanishing point | Lane runs up the picture; lanterns arc across the top; the stand at lower left |
+| 5 Roof and counter | Night sky `#0E1E4A` to `#3F5FA8`, large moon at upper right with a halo, 40 stars, thin cloud banks over a silver sea, the far village with lit windows | Terrace parapet, roof tiles, chimney, the weathervane on its post; at the counter scene the lamp, the tape and the shelf | Terracotta pots and roof tiles with cool moon shadows and warm lamp pools | The moon (roof) and the lamp pool (counter) | Sky fills the top 55 percent; terrace below; counter scene stacks tape above scale |
+
 **S1 Title (landscape).**
 ```
 +----------------------------------------------------------------+
-| (Grown-ups 64)                         sun, halo, mist, gulls  |
+| [Home 72]                              sun, halo, mist, gulls  |
 |   sea ~~~~~~~~~~~~~ far boats ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~     |
 |   village hill, terracotta roofs, white walls, blue door       |
 |        [striped awning, SIGN "Lemon Lane" in Pacifico]         |
@@ -801,11 +823,12 @@ Rules for all scenes: art is cropped by `slice`; keep every focal element in the
 |   lemon pots                | Limone on counter                |
 |  ============ tiled pavement, long cobalt shadows ===========  |
 |   [Begin / Continue]  [New game]  [Free play]  [The Lane]      |
+| [Grown-ups 64] (lower left, over the paving)                   |
 +----------------------------------------------------------------+
 ```
 The name is painted on a hanging sign board over the stand (Pacifico, `cobaltDeep` on a `tile` board with a `lemon` rim, 7 degrees swing, 1.3 s period, damped); Audrey is on the left third at 55 percent height, glad; Limone sleeps on the counter. The buttons sit on the pavement strip (below the counter), over no face, each 84 px high. In the morning light of chapter 1; after the story is complete the title shows the night lane with lanterns. **Portrait:** sky and sign in the top 35 percent, stand and Audrey in the middle band, buttons stacked two by two on the tiled foreground (84 px each, 24 px gaps), bougainvillea fills the right edge.
 
-**S2 Plate (story opening).** One illustration per chapter, composed as a painting: Rosa leaving with her cart and basket (c1), noon wall and cicadas with Mia, Olivia carrying a vine (c2), the busy harbour square with boats and stalls (c3), the lane with lanterns being hung by Daddy and Tristan (c4), night lane with Rosa arriving with the lemon cart under a big moon (c5). The sign board at the bottom (6.6) holds the line; the speaker's name plate (their colour) sits at its left; the cast in the plate stand in the upper two thirds. Portrait recomposes: ground figures stack vertically, sky takes the top third.
+**S2 Plate (story opening).** One illustration per chapter, composed as a painting: Rosa leaving with her cart and basket (c1), noon wall and cicadas with Mia, Olivia carrying a vine (c2), the busy harbor square with boats and stalls (c3), the lane with lanterns being hung by Daddy and Tristan (c4), night lane with Rosa arriving with the lemon cart under a big moon (c5). The sign board at the bottom (6.6) holds the line; the speaker's name plate (their color) sits at its left; the cast in the plate stand in the upper two thirds. Portrait recomposes: ground figures stack vertically, sky takes the top third.
 
 **S3 Coin counter (pay and change).**
 ```
@@ -819,7 +842,7 @@ The name is painted on a hanging sign board over the stand (Pacifico, `cobaltDee
 |  [          sign board with the line + speaker 64 ]  [Hint][Hand it over 84]|
 +----------------------------------------------------------------+
 ```
-Scale at the visual centre, 360 px wide on 1024; customer behind the right half of the counter, their purse on the counter in front of them; Audrey behind the left half. The purse or till is a linen pouch with coin rows (each row on a small tile ledge). **Portrait:** characters across the top half (Audrey left, customer right, 38 percent height), scale in the middle, purse and controls in the lower third, the sign board above the controls.
+Scale at the visual center, 360 px wide on 1024; customer behind the right half of the counter, their purse on the counter in front of them; Audrey behind the left half. The purse or till is a linen pouch with coin rows (each row on a small tile ledge). **Portrait:** characters across the top half (Audrey left, customer right, 38 percent height), scale in the middle, purse and controls in the lower third, the sign board above the controls.
 
 **S4 Jug table.**
 ```
@@ -828,20 +851,20 @@ Scale at the visual centre, 360 px wide on 1024; customer behind the right half 
 |  picture rows under the jug: [lemons][spoons][cups]   [Taste]    |
 |  [Undo][Tip out]    sign board        [Hint]            [Pour 84]|
 ```
-The jug is at the centre of the counter, 280 px tall; ingredients in a row at the left; the taster stands right with the taste card hanging on the wall above the ingredients. Two-jug puzzle: jugs at one third and two thirds, tasters at each end, supply crate in the centre. **Portrait:** card top, taster top right, jug centre, ingredients in a row beneath, controls at the bottom.
+The jug is at the center of the counter, 280 px tall; ingredients in a row at the left; the taster stands right with the taste card hanging on the wall above the ingredients. Two-jug puzzle: jugs at one third and two thirds, tasters at each end, supply crate in the center. **Portrait:** card top, taster top right, jug center, ingredients in a row beneath, controls at the bottom.
 
 **S5 Chalk board.** A slate in a tile frame fills 70 percent of the width (landscape) with Audrey standing at its right holding a piece of chalk, the basket of glass tokens on a stool in front; rows are 80 px tall. Portrait: the slate fills the width, the basket sits under it, Audrey peeks from the lower left.
 
-**S6 Roof terrace (sky).** Landscape: sky and sea fill the upper 62 percent (the sky window is the scene), roof tiles and a chimney low at left with the weathervane at the right, Rosa's book on a stool lower left, "Tomorrow" frame lower centre with three weather tokens, pantry shelf lower right with jug tokens, the stand's shelf lower centre-right; moon high right. Portrait: sky top 45 percent, book and frame below, shelves at the bottom.
+**S6 Roof terrace (sky).** Landscape: sky and sea fill the upper 62 percent (the sky window is the scene), roof tiles and a chimney low at left with the weathervane at the right, Rosa's book on a stool lower left, "Tomorrow" frame lower center with three weather tokens, pantry shelf lower right with jug tokens, the stand's shelf lower center-right; moon high right. Portrait: sky top 45 percent, book and frame below, shelves at the bottom.
 
-**S7 Ledger counter (p18).** Warm lamp pool: the paper tape hangs on the left third (six rows, 90 px tall each), the scale in the centre, the till tray right; Rosa leans in from the top right (thinking); a night window with the moon top left. Portrait: tape across the top, scale below it, till and controls at the bottom.
+**S7 Ledger counter (p18).** Warm lamp pool: the paper tape hangs on the left third (six rows, 90 px tall each), the scale in the center, the till tray right; Rosa leans in from the top right (thinking); a night window with the moon top left. Portrait: tape across the top, scale below it, till and controls at the bottom.
 
 **S8 The Lane (rest and visit).**
 ```
 |          sky and sun/moon, hills, far village, sea               |
 |    bougainvillea wall + blue door      lanterns on strings       |
-|  stand with awning (lower left)   fountain square (centre-right) |
-|  pavement tiles 3 x 6 in perspective (lower centre), bench       |
+|  stand with awning (lower left)   fountain square (center-right) |
+|  pavement tiles 3 x 6 in perspective (lower center), bench       |
 |  cast standing and sitting, Limone on the counter               |
 |  [Stay and look] [Next chapter] [Free play]  (84 px, on the paving) |
 ```
@@ -849,18 +872,18 @@ Seen from a low viewpoint down the lane with the sea in the vanishing area. Port
 
 **S9 Choice scene.** The two choices (fiddler, coin, price) are painted tiles 220 by 240 px each, set on the counter, with equal weight, a picture each (a glass being poured, a hand open; a running figure, a jar; three sign boards with 1, 2 and 6 coins). Tapping a tile highlights it and a second tap on the same tile confirms (tap to choose, tap again to decide), so no choice is made by accident.
 
-**S10 Studio and S11 Lab** are workshop tables: a large board centred, palette and tools left, gallery strip below, Rosa's shelf of lemons in the background; the same tile and counter language.
+**S10 Studio and S11 Lab** are workshop tables: a large board centerd, palette and tools left, gallery strip below, Rosa's shelf of lemons in the background; the same tile and counter language.
 
 **S12 Chooser, grown-ups and New-game confirm.** Chooser: two large painted panels (Tile Studio, Stand Lab) 360 by 420 px with an illustration each. New-game confirm: a picture of the stand with the sign being turned face down and a fresh sign beside it, the question on the sign board, two equal tiles "Start again" and "Keep my lane".
 
 ### 6.6 Buttons, frames, text
 
-- **Tile button.** A square or wide painted tile: face `tile`, corner radius 6 px, a 3 px `cobalt` inner line inset 7 px with quarter-circle corner motifs (r 12), the icon painted in `cobalt` and `lemon` (1.8x line weight), label in Andika 700 20 px `cobaltDeep` under the icon (icon above word, word never below 18 px). Hard shadow, no blur: offset `(4, 5)`, colour `shadow` at 0.42, matching the world's light. Size: 72 square (top bar), 84 high main tiles (wide ones 168 to 220). Press: sinks 3 px, shadow shrinks to `(1, 2)`, face goes `#EFE9D9`. Primary action ("Hand it over", "Pour", "Next", "Begin", "Continue"): face `lemon`, rim `cobaltDeep`. Pressed toggle (sound or voice on): face `cobalt`, icon `tile`. Disabled-looking ("Hand it over" before the scale is level): 60 percent opacity, still pressable. Focus ring: 4 px `lemonDeep` outline, offset 3.
+- **Tile button.** A square or wide painted tile: face `tile`, corner radius 6 px, a 3 px `cobalt` inner line inset 7 px with quarter-circle corner motifs (r 12), the icon painted in `cobalt` and `lemon` (1.8x line weight), label in Andika 700 20 px `cobaltDeep` under the icon (icon above word, word never below 18 px). Hard shadow, no blur: offset `(4, 5)`, color `shadow` at 0.42, matching the world's light. Size: 72 square (top bar), 84 high main tiles (wide ones 168 to 220). Press: sinks 3 px, shadow shrinks to `(1, 2)`, face goes `#EFE9D9`. Primary action ("Hand it over", "Pour", "Next", "Begin", "Continue"): face `lemon`, rim `cobaltDeep`. Pressed toggle (sound or voice on): face `cobalt`, icon `tile`. Disabled-looking ("Hand it over" before the scale is level): 60 percent opacity, still pressable. Focus ring: 4 px `lemonDeep` outline, offset 3.
 - **Frames.** Puzzle plates and the slate use a painted tile border 28 px wide: alternating `tile` and `cobalt` pinwheel tiles (a 28 px square with four triangles) with a `lemon` hairline on the inner edge and large four-petal corner tiles (56 px). Built as an SVG pattern in `art/frame.js` (`frame(w, h)`), drawn once per size. Cards (taste card, Rosa's card, weather book) use the same frame at 14 px.
-- **Sign board (text line).** A hanging board of `tile` with a 4 px `cobalt` border and a `lemon` top rim, hung by two ropes from nothing visible (it sits at the bottom of the scene with a 6 px hard shadow), 26 px Andika 700 `cobaltDeep`, max width 70 percent of the view, centred, never over a face. At its left a 64 px speaker tile (icon of a bell and sound lines, word "Hear" shown as the accessible name and as a small label). Tapping the board or the speaker repeats the line. The speaker name plate (Rosa, Tomas, or the cast name) is a small `lemon` flag on the board's upper left. Speech clouds for characters: gouache `tile` clouds with a 3 px `cobalt` edge, drawn near the speaker's head but never over a face.
-- **Top bar.** Home tile (72, top-left, always, with the house icon and "Home"); Lane tile beside it (72); chapter name (Andika 700 18 px, small caps look by letter-spacing 0.08em) centred on a `tile` ribbon with scalloped ends; Sound and Voice tiles (72) at top-right. Safe-area insets are added to every edge.
+- **Sign board (text line).** A hanging board of `tile` with a 4 px `cobalt` border and a `lemon` top rim, hung by two ropes from nothing visible (it sits at the bottom of the scene with a 6 px hard shadow), 26 px Andika 700 `cobaltDeep`, max width 70 percent of the view, centerd, never over a face. At its left a 64 px speaker tile (icon of a bell and sound lines, word "Hear" shown as the accessible name and as a small label). Tapping the board or the speaker repeats the line. The speaker name plate (Rosa, Tomas, or the cast name) is a small `lemon` flag on the board's upper left. Speech clouds for characters: gouache `tile` clouds with a 3 px `cobalt` edge, drawn near the speaker's head but never over a face.
+- **Top bar.** Home tile (72, top-left, always, with the house icon and "Home"); Lane tile beside it (72); chapter name (Andika 700 18 px, small caps look by letter-spacing 0.08em) centerd on a `tile` ribbon with scalloped ends; Sound and Voice tiles (72) at top-right. Safe-area insets are added to every edge.
 - **Hint tile.** A brass bell (`lemonDeep`) with a lemon painted on it, 72 px, bottom right above the primary action; the word "Hint" under it.
-- **Coins.** Round, 2-tone gouache, numeral engraved in the edge colour, the 10 scalloped. Coins in rows overlap by 30 percent so the row is readable but still 64 px hit boxes (hit boxes do not overlap: each coin gets a 64 px square slot, and overlapping coins stack top-to-bottom in tap order).
+- **Coins.** Round, 2-tone gouache, numeral engraved in the edge color, the 10 scalloped. Coins in rows overlap by 30 percent so the row is readable but still 64 px hit boxes (hit boxes do not overlap: each coin gets a 64 px square slot, and overlapping coins stack top-to-bottom in tap order).
 
 ### 6.7 The pavement and the 18 story tiles
 
@@ -887,7 +910,7 @@ A tile is a 64 by 64 cell mosaic rendered as 8 by 8 gouache blobs (the same rend
 | t17 | p17 | `c.t.` `.c.t` `t.c.` `.t.c` | wind |
 | t18 | p18 | `.l..` `lcl.` `.cl.` `..l.` | seal |
 
-(The quarter is the top-left 4 by 4, mirrored left-right and top-bottom. The engineer may adjust cell colours for beauty; each tile must stay distinct and use only these six glazes, and `tiles.test.js` checks that all 18 differ.) Pavement perspective in the Lane: a 3 by 6 grid, each tile a projected quad; tiles laid appear with a 700 ms arc from the counter and a soft settle (scale 1.08 to 1).
+(The quarter is the top-left 4 by 4, mirrored left-right and top-bottom. The engineer may adjust cell colors for beauty; each tile must stay distinct and use only these six glazes, and `tiles.test.js` checks that all 18 differ.) Pavement perspective in the Lane: a 3 by 6 grid, each tile a projected quad; tiles laid appear with a 700 ms arc from the counter and a soft settle (scale 1.08 to 1).
 
 ### 6.8 Motion list
 
@@ -901,7 +924,7 @@ Between scenes: the **painted wipe**: a band of the cobalt-and-white pinwheel ti
 
 ### 6.10 Icons
 
-- **App icon** (`scripts/make-icons.mjs`, rewritten; it currently draws the old paper and walnut style; the script keeps its PNG encoder and pixel helpers and replaces the drawing): a 512 by 512 canvas, `cobalt` ground with a `tile` pinwheel border 28 px, a large `lemon` lemon with a `leaf` leaf and a `lemonLight` highlight in the centre (radius 150), a cobalt-and-white striped awning across the top 22 percent with scallops, and a small white 4-petal tile motif in each lower corner. Maskable: the same art inside the central 80 percent on a full-bleed `cobalt` ground. Sizes: 180 (apple-touch-icon), 192, 512, 512 maskable, `favicon.svg` (the same art as an SVG with the gouache filter removed).
+- **App icon** (`scripts/make-icons.mjs`, rewritten; it currently draws the old paper and walnut style; the script keeps its PNG encoder and pixel helpers and replaces the drawing): a 512 by 512 canvas, `cobalt` ground with a `tile` pinwheel border 28 px, a large `lemon` lemon with a `leaf` leaf and a `lemonLight` highlight in the center (radius 150), a cobalt-and-white striped awning across the top 22 percent with scallops, and a small white 4-petal tile motif in each lower corner. Maskable: the same art inside the central 80 percent on a full-bleed `cobalt` ground. Sizes: 180 (apple-touch-icon), 192, 512, 512 maskable, `favicon.svg` (the same art as an SVG with the gouache filter removed).
 - **Hub tile icon** (`meta.js`, `viewBox="0 0 160 150"`): the striped awning over a tiled counter with two lemons on top, a leaf, and the blue door and bougainvillea behind; palette from 6.1 only; `name: 'Lemon Lane'`, `tone: 'sea'`.
 - `public/manifest.webmanifest`: `name` "Lemon Lane", `short_name` "Lemon Lane", `description` "Run a lemon stand by the sea: coins, change, taste, graphs and weather.", `background_color` `#1E4FA8`, `theme_color` `#1E4FA8`. `index.html`: `<meta name="theme-color" content="#1E4FA8">`, inline `html, body { background: #1E4FA8; }` (the cobalt shows briefly before first paint, which is intentional), description as the manifest.
 
@@ -911,7 +934,7 @@ Everything goes through `withMix(audio, (ctx, dest, time) => ...)` from `src/sou
 
 **Two switches** (top-right tiles, saved in `settings`): **Sound** (effects, ambient bed and Tomas's music) and **Voice** (speech). Sound off: our effect functions return at once and the beds are faded out in 400 ms. Voice off: `speech.cancel()` and `speak` does nothing, lines are still shown. Both default on. The ambient bed starts only after the first gesture, fades in over 2 s, fades out when the page is hidden and returns when it is visible.
 
-**Character of the world:** glass, ceramic and brass, warm and close (tiles, coins, bells), over the sea. Triangle and sine partials, short envelopes, a little bandpassed noise for water and hands. No sawtooth except the fiddle. Pentatonic and major-seventh colours on a C and A centre.
+**Character of the world:** glass, ceramic and brass, warm and close (tiles, coins, bells), over the sea. Triangle and sine partials, short envelopes, a little bandpassed noise for water and hands. No sawtooth except the fiddle. Pentatonic and major-seventh colors on a C and A center.
 
 | Sound | Recipe | Peak |
 |---|---|---|
@@ -993,7 +1016,7 @@ It plays only while the lane is on screen with Tomas playing, or in the ending, 
 | `legacy` | `null` or `{ days, served, shown }` (integers 0 to 9999, boolean) | `null` |
 | `t` | Integer milliseconds since epoch of the last write, 0 if unknown | `0` |
 
-Sanitising never throws and never returns more than the table allows. Prototype keys (`__proto__`, `constructor`) are ignored by reading only the listed fields with `Object.hasOwn`. Numbers are floored and clamped; strings are matched against allowed lists; arrays are cut to their limits; any exception while sanitising a sub-object drops only that sub-object.
+Sanitizing never throws and never returns more than the table allows. Prototype keys (`__proto__`, `constructor`) are ignored by reading only the listed fields with `Object.hasOwn`. Numbers are floored and clamped; strings are matched against allowed lists; arrays are cut to their limits; any exception while sanitizing a sub-object drops only that sub-object.
 
 **Autosave.** After every piece placed or taken back, every hint rung, a plate seen, a choice, a solve (before the tile flight), a settings change, a recipe saved, and each studio stroke (debounced 300 ms). Writes are coalesced to at most one per animation frame, flushed on `pagehide` and `visibilitychange: hidden`. A solve is saved before the animation, so a reload never loses a solved puzzle. Reload in a puzzle: the title shows "Continue: <puzzle title>" and restores `inPuzzle` exactly (pieces, hint rung, scene); the intro line is not repeated.
 
@@ -1026,12 +1049,12 @@ Pure logic (no DOM, node-testable):
 | `puzzles.js` | `PUZZLES` (the `puzzles` block of section 4.3, verbatim, frozen), `CHAPTERS`, `puzzleById`, `chapterOf`, `nextUnsolved(solved)` |
 | `story.js` | `STORY` lines (the `story` block, verbatim) and `L(id)` returning `{ who, text }`; throws in tests if an id is missing |
 | `engines/coin.js` | `init(puzzle)`, `place(state, coin)`, `take(state, coin)`, `breakCoin(state, coin, into)`, `diff(puzzle, state)`, `level(puzzle, state)`, `solved(puzzle, state)`, `beamAngle(puzzle, state)`, `nextStep(puzzle, state)`, `enumerate(puzzle)`, `sanitize(puzzle, raw)` |
-| `engines/mix.js` | `init`, `add(state, jug, ingredient)`, `remove`, `taste(puzzle, jug)` returning `sour`, `sweet`, `weak`, `strong` or `good`, `colour(jug)`, `solved`, `nextStep`, `enumerate`, `sanitize` |
+| `engines/mix.js` | `init`, `add(state, jug, ingredient)`, `remove`, `taste(puzzle, jug)` returning `sour`, `sweet`, `weak`, `strong` or `good`, `color(jug)`, `solved`, `nextStep`, `enumerate`, `sanitize` |
 | `engines/tally.js` | `init`, `place(state, row, kind)`, `take`, `covered(puzzle, state, row)`, `answer(state, rowId)`, `solved`, `nextStep`, `enumerate`, `sanitize` |
 | `engines/sky.js` | `weatherOf(cloud, vane)`, `jugsFor(puzzle, weather)`, `init`, `pick(state, weather)`, `setJugs(state, n)`, `ready(puzzle, state)`, `consequence(puzzle, state)` (what the morning shows), `solved`, `nextStep`, `sanitize` |
 | `engines/ledger.js` | `init`, `weigh(puzzle, state, line)`, `edit(state, line, coin, delta)`, `lineDiff`, `sealed`, `solved`, `nextStep`, `sanitize` |
 | `hints.js` | The ladder: `askHint(puzzle, state, rung)` returning `{ rung, line, highlight, step }`; idle wiggle schedule `createIdle({ now })` (25 s, then every 40 s, at most 3) |
-| `save.js` | `SAVE_KEY`, `freshSave`, `parseSave(raw)` (sanitise, migrate v1), `loadSave(store)`, `createSaver(store)` (coalesce, flush), `derived(save)` (chapter items, lane contents, puzzle titles) |
+| `save.js` | `SAVE_KEY`, `freshSave`, `parseSave(raw)` (sanitize, migrate v1), `loadSave(store)`, `createSaver(store)` (coalesce, flush), `derived(save)` (chapter items, lane contents, puzzle titles) |
 | `tiles.js` | `STORY_TILES` (the 18 quarters), `expand(quarter, ways)`, `mirror(cells, ways)`, `GLAZES` |
 | `layout.js` | `IPAD_VIEWS` (kept), `sceneLayout(kind, w, h, insets)` returning named rects (bar tiles, sign board, art anchors, controls, coin slots) in CSS px; every rect at least 64 (main 84), none clipped, none overlapping |
 
@@ -1066,21 +1089,22 @@ Installed in every build (also production). It never changes the game; it only r
 ```
 window.__sparkleTest = {
   v: 1,
-  state(): { screen, phase, chapter, puzzleId, kind, solvedCount, solved: ['p01', ...], hasSave, choices,
+  state(): { screen, phase, inputReady, chapter, puzzleId, kind, solvedCount, solved: ['p01', ...], hasSave, choices,
              line: { id, who, text }, voice: bool, sound: bool, rung, engine }   // engine: kind-specific, e.g. coin {dish: [2,2], purse: {1:3,2:1}, diff: 1, level: false, slots: null}
   solution(): [ { do: 'place', coin: 2 } | { do: 'break', coin: 2 } | { do: 'add', jug: 0, what: 'lemon' } | { do: 'token', row: 'tue' } | { do: 'pick', weather: 'sun' } | { do: 'jugs', n: 3 } | { do: 'weigh', line: 1 } | { do: 'press', button: 'primary' } ... ]   // the nearest steps from the current pieces, from engine.nextStep
-  targets(): { [name]: { x, y, w, h } }   // viewport pixels, centre-based x and y; only for things on screen now
+  targets(): { [name]: { x, y, w, h } }   // viewport pixels, center-based x and y; only for things on screen now
   lines(): number    // count of story lines (for tests)
 }
 ```
-Target names (stable): `btn:begin`, `btn:continue`, `btn:new`, `btn:free`, `btn:lane`, `btn:grownups`, `btn:home`, `btn:confirm-yes`, `btn:confirm-no`, `plate:next`, `plate:skip`, `btn:primary` (the 84 px action: Hand it over, Pour, Ready, That's my answer), `btn:next`, `btn:hint`, `btn:undo`, `btn:tipout`, `btn:sound`, `btn:voice`, `btn:stay`, `btn:nextchapter`, `btn:freeplay`, `choice:a`, `choice:b`, `choice:c`, `dish`, `pan:left`, `pan:right`, `cabinet`, `coin:<value>:<index>` (index within its row, left to right), `ing:lemon`, `ing:sugar`, `ing:water`, `jug:<i>`, `taste:<i>`, `basket:whole`, `basket:half`, `row:<id>`, `token:<weather>`, `shelf:stand`, `shelf:pantry`, `line:<i>` (ledger rows), `tile:<n>`.
+`inputReady` is false while a scene is changing (the painted wipe, the 500 ms `hushPointers` guard, the tile flight) and true when a tap will be accepted; scripts wait on it after every scene change. Target names (stable): `btn:begin`, `btn:continue`, `btn:new`, `btn:free`, `btn:lane`, `btn:grownups`, `btn:home`, `btn:confirm-yes`, `btn:confirm-no`, `plate:next`, `plate:skip`, `btn:primary` (the 84 px action: Hand it over, Pour, Ready, That's my answer), `stamp:ok`, `stamp:no` (ledger), `btn:next`, `btn:hint`, `btn:undo`, `btn:tipout`, `btn:sound`, `btn:voice`, `btn:stay`, `btn:nextchapter`, `btn:freeplay`, `choice:a`, `choice:b`, `choice:c`, `dish`, `pan:left`, `pan:right`, `cabinet`, `coin:<value>:<index>` (index within its row, left to right), `ing:lemon`, `ing:sugar`, `ing:water`, `jug:<i>`, `taste:<i>`, `basket:whole`, `basket:half`, `row:<id>`, `token:<weather>`, `shelf:stand`, `shelf:pantry`, `line:<i>` (ledger rows), `tile:<n>`.
 Test hook dev-only shortcut for the engineer: `?lemon=c3` etc. (section 9.5).
 
 ### 9.4 `scripts/play.mjs`
 
 The gate imports `play({ page, shot, reload, assert, tap, drag, viewport, browser })` and needs `{ solved >= 2, continued: true, reset: true }`. It must be fast (about one minute a cell, four cells in six minutes), use only `page.mouse` (via `tap` and `drag`), never tap Home (`onHome` leaves the origin and the gate fails on off-origin requests), never wait for speech (`.onnx` and `.wasm` are blocked in the gate, so the voice falls back or stays silent) and never rely on time beyond short waits. Plan:
 
-1. `await page.waitForFunction(() => window.__sparkleTest?.state().screen === 'title')`; `shot('title')`. Assert `hasSave` false and a `btn:begin` target exists. `tap` it.
+0. After every `tap` that changes the scene (and after every `reload`), wait: `await page.waitForFunction(() => window.__sparkleTest?.state().inputReady)`. The 500 ms hush guard and the 600 ms wipe would swallow a tap sent at the moment `screen` flips.
+1. `await page.waitForFunction(() => window.__sparkleTest?.state().screen === 'title' && window.__sparkleTest.state().inputReady)`; `shot('title')`. Assert `hasSave` false and a `btn:begin` target exists. `tap` it.
 2. In `plate`: `tap` `plate:skip`. Wait for `screen === 'puzzle'`, `puzzleId === 'p01'`; `shot('p01-start')`.
 3. p01 by **drag**: for each `place` step in `solution()`, read `targets()` and `drag` from the first free coin to `dish`; once, use **tap-tap** (`tap` the coin, `tap` the dish) to prove both paths. Assert `engine.level` true; `shot('p01-level')`; `tap` `btn:primary`; wait for `phase === 'solved'`; `shot('p01-solved')`; `tap` `btn:next`.
 4. p02: place one coin by drag; `await reload()`; wait for title; `tap` `btn:continue`; assert `puzzleId === 'p02'` and `engine.dish.length === 1` (the pieces were restored; this also proves **continued**); finish p02 the same way; `solved` is now 2.
@@ -1103,18 +1127,17 @@ Dev shortcuts (only in `import.meta.env.DEV`, name `lemon` or `stand` in the que
 
 ### 9.6 Build order (commit plan; one real step per commit)
 
-1. Fonts, `style.css`, `sw.js`, delete Fredoka; manifest, index.html, theme colours. 2. `npm uninstall matter-js`; delete toys, kit/wood, kit/physics and old tests. 3. `puzzles.js` and `story.js` from the doc blocks, with the design test. 4. `engines/coin.js` and its tests; 5. `mix.js`; 6. `tally.js`; 7. `sky.js`; 8. `ledger.js`; 9. `hints.js`. 10. `save.js` with migration and tests. 11. `tiles.js`. 12. `layout.js` and test. 13. `art/palette.js`, `brush.js`, `filters.js`, `layers.js` and tests. 14. One commit each for people (Audrey, then each cast member, then Rosa, Tomas, Limone), and each state group. 15. `props.js`: coin, scale, jug, lemon, glass, purse, cabinet, bell. 16. `frame.js`, buttons, sign board, top bar, wipe, `game.css` (landscape then portrait). 17. `drag.js`. 18. Scenes in order: title, plate c1, coin counter, then screenshot round 1; jug; board; roof; ledger; lane; choice; studio; lab; grown-ups; confirm; chooser; each followed by a screenshot look and a tuning commit (at least four full rounds). 19. `app.js` wiring: flow, save, choices. 20. `sound.js` sounds, beds, music. 21. `test-hook.js` and `scripts/play.mjs`. 22. Icons, favicon, hub tile, README. 23. Gate, fix, and final tidy (dead code, tests). Chapter by chapter the plates and beats are one commit each.
+1. Fonts, `style.css`, `sw.js`, delete Fredoka; manifest, index.html, theme colors. 2. `npm uninstall matter-js`; delete toys, kit/wood, kit/physics and old tests. 3. `puzzles.js` and `story.js` from the doc blocks, with the design test. 4. `engines/coin.js` and its tests; 5. `mix.js`; 6. `tally.js`; 7. `sky.js`; 8. `ledger.js`; 9. `hints.js`. 10. `save.js` with migration and tests. 11. `tiles.js`. 12. `layout.js` and test. 13. `art/palette.js`, `brush.js`, `filters.js`, `layers.js` and tests. 14. One commit each for people (Audrey, then each cast member, then Rosa, Tomas, Limone), and each state group. 15. `props.js`: coin, scale, jug, lemon, glass, purse, cabinet, bell. 16. `frame.js`, buttons, sign board, top bar, wipe, `game.css` (landscape then portrait). 17. `drag.js`. 18. Scenes in order: title, plate c1, coin counter, then screenshot round 1; jug; board; roof; ledger; lane; choice; studio; lab; grown-ups; confirm; chooser; each followed by a screenshot look and a tuning commit (at least four full rounds). 19. `app.js` wiring: flow, save, choices. 20. `sound.js` sounds, beds, music. 21. `test-hook.js` and `scripts/play.mjs`. 22. Icons, favicon, hub tile, README. 23. Gate, fix, and final tidy (dead code, tests). Chapter by chapter the plates and beats are one commit each.
 
 ### 9.7 Budgets and checks
 
-JS about 120 kB gzipped (no dependencies besides the code), far under the 900 kB limit. First paint: the title shows a CSS gradient sky and the sign immediately; layer rasterisation runs after, and the title never waits on fonts (`swap`). Raster cache at most 2 scenes. All SVG ids are scoped per scene to avoid collisions. The gate's layout check warns about any `button` under 60 px: every control is a `button` of at least 64 px with an accessible name; coins are buttons (hit 64) and the dish, scale and jug are `role="img"` regions with `aria-label` that change with state ("Scale: the dish side is lower by 2"). The line is in an `aria-live="polite"` element. Colour is never the only cue: coins carry numerals, taste has face plus words, rows have strokes plus glasses.
+JS about 120 kB gzipped (no dependencies besides the code), far under the 900 kB limit. First paint: the title shows a CSS gradient sky and the sign immediately; layer rasterization runs after, and the title never waits on fonts (`swap`). Raster cache at most 2 scenes. All SVG ids are scoped per scene to avoid collisions. The gate's layout check warns about any `button` under 60 px: every control is a `button` of at least 64 px with an accessible name; coins are buttons (hit 64) and the dish, scale and jug are `role="img"` regions with `aria-label` that change with state ("Scale: the dish side is lower by 2"). The line is in an `aria-live="polite"` element. Color is never the only cue: coins carry numerals, taste has face plus words, rows have strokes plus glasses.
 
 ## 10. Notes on the gate and on risks
 
-- The gate (`qa/gate.mjs`) needs no change for this design. It runs the four cells at once against one preview server, so the title must be fully painted within about a second even under that load: the title's CSS gradient sky and the sign appear at once, the rasterised layers fade in as they finish (never a blank frame), and all heavy art for later scenes is built on first use, not at load.
+- The gate (`qa/gate.mjs`) needs no change for this design. It runs the four cells at once against one preview server, so the title must be fully painted within about a second even under that load: the title's CSS gradient sky and the sign appear at once, the rasterized layers fade in as they finish (never a blank frame), and all heavy art for later scenes is built on first use, not at load.
 - The gate writes junk to every `sparkle-...` literal under `src/games/lemon-lane`; the design has exactly one (`sparkle-lemon-lane`), and `test/lemon-lane-save.test.js` asserts that by grepping.
 - The gate flags any `button` or `a[href]` under 60 px and any off-screen one, per screen it passes through (title and the final screen); the plan keeps every control at least 64 px, including the Grown-ups tile (64) and the coins (64 hit box).
 - `play.mjs` never taps Home: `onHome` navigates to the hub URL, which is an external request and fails the cell.
 - The voice model download (`.onnx`, `.wasm`) is aborted by the gate; `createSpeech` already falls back to the system voice or silence and never rejects. The game must never wait for speech to finish before it enables a button.
-- Attribution: the studio's commit rule asks for a "Claude Opus 5.6" trailer, the session's own attribution reminder says "Claude Sonnet 5.5"; the commits made while writing this document use the reminder's line.
 - Known trade-offs chosen deliberately: Rosa and Tomas share the narrator's voice because `src/voice/**` is closed; Hugh, Luke and Tristan share a preset; a puzzle can have only one solution when the idea needs it (p03, p07, p10, p12, p13, p14, p16 to p18), and eight puzzles have several.
