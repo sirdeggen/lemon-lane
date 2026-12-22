@@ -665,3 +665,242 @@ A small tile in the lower left of the title (icon: a tiny house with a heart, la
 
 The voice line is `VOICE_CREDIT` from `src/sound.js`, printed verbatim in the credits paragraph. A "Close" tile (84 px, icon and word) returns to the title.
 
+## 6. Art specification
+
+Style (binding brief): sun-drenched Mediterranean seaside **gouache**: opaque matte flat colour with visible brush edges and pigment grain, cobalt-and-white painted tiles, bougainvillea pink, lemon yellow, turquoise sea, strong shadows, striped awnings. Nothing is beige: walls are limewash white with cobalt-violet shadows, the sky and sea carry the colour. No outlines: shapes are separated by colour and by cast shadow, like gouache.
+Distinct from the other games by construction: opaque flat gouache (not woodblock, not blueprint, not glass, not felt), hard cobalt-violet cast shadows, and azulejo-tile buttons.
+
+### 6.1 Palette (exact hex)
+
+| Token | Hex | Use |
+|---|---|---|
+| `cobalt` | `#1E4FA8` | Tile lines, awning stripes, doors, buttons, text accents |
+| `cobaltDeep` | `#14327A` | All text ink, deep tile lines, night sky base |
+| `cobaltLight` | `#5C86D6` | Glaze highlights, water glints |
+| `tile` | `#F8F5EC` | Tile white, button faces, sign boards |
+| `lime` | `#F4EFE3` | Limewash walls (never as a large flat background) |
+| `lemon` | `#F6D336` | Lemons, primary button, sunlight, coins (10) |
+| `lemonLight` | `#FBE98A` | Highlights, sun halo |
+| `lemonDeep` | `#E5A91C` | Shaded lemon, brass |
+| `leaf` | `#4E7D2B` | Leaves |
+| `leafLight` | `#86AE45` | Sunlit leaves |
+| `leafDeep` | `#2F5A2A` | Leaf shadow |
+| `bougainvillea` | `#D93E8C` | Flowers |
+| `bougLight` | `#F08DB8` | Sunlit flowers |
+| `bougDeep` | `#A21F63` | Flower shadow |
+| `sea` | `#19B3B1` | Turquoise sea |
+| `seaDeep` | `#0B7E95` | Deep water, horizon line |
+| `seaLight` | `#7FE0D2` | Shallows |
+| `foam` | `#CFF3EE` | Foam, mist |
+| `terracotta` | `#C9532E` | Roofs, pots, Rosa's dress |
+| `terracottaLight` | `#E0794B` | Sunlit roof |
+| `terracottaDeep` | `#8E3A22` | Shaded roof |
+| `stone` | `#E9D5AE` | Lane stone (always under cobalt shadow or tiles) |
+| `shadow` | `#3A3A8C` | All cast shadows, `mix-blend-mode: multiply` at 38 to 44 percent |
+| `copper` | `#C9784E` (edge `#8E4A2A`) | Coin 1 |
+| `brass` | `#E3B23C` (edge `#9A7418`) | Coin 2 |
+| `silver` | `#C4D0DC` (edge `#6B7C8E`) | Coin 5 |
+| `gold` | `#F6D336` (edge `#B8860B`, scalloped) | Coin 10 |
+| `skin` | `#F2D0B1` | `SKIN` from `src/cast.js`; shaded `#D9A987`, blush `#F08DB8` at 45 percent |
+
+Sky ramps (top, middle, horizon): dawn `#F6A9A0, #FBD7A8, #BFEFE8`; noon `#3F96E0, #8FD3F2, #E3F6F3`; afternoon `#6AB7EA, #BFE6F0, #FCE3A6`; dusk `#3B2F7A, #B8479A, #F28C4B`; night `#0E1E4A, #1B2F7A, #3F5FA8`. Stars and moon `#FFF3B0`. Ink on tile white: `#14327A` (contrast 11 to 1); ink on lemon: `#14327A` (8 to 1); light text on cobalt: `#F8F5EC`.
+
+### 6.2 Fonts
+
+Two families, Latin subset, both OFL, bundled (no requests):
+
+- **Pacifico**, only for the words "Lemon Lane" (title sign, Lane sign, icon). Package `@fontsource/pacifico@5.3.1`, file `files/pacifico-latin-400-normal.woff2`, copied to `public/fonts/pacifico-latin-400.woff2`, licence `public/fonts/OFL-pacifico.txt` (from the package's `LICENSE`).
+- **Andika**, all other text, made for early readers. Package `@fontsource/andika@5.3.1`, files `files/andika-latin-400-normal.woff2` and `files/andika-latin-700-normal.woff2`, copied to `public/fonts/andika-latin-400.woff2` and `public/fonts/andika-latin-700.woff2`, licence `public/fonts/OFL-andika.txt`.
+
+Get them with `npm pack @fontsource/pacifico @fontsource/andika` in a temp folder (not in the repo; no dependency added). Delete `public/fonts/fredoka-700.woff2` and `public/fonts/OFL.txt`, remove the Fredoka `@font-face` and `font-family` from `src/style.css`. In `public/sw.js` REQUIRED replace `'/fonts/fredoka-700.woff2'` by the three new font paths; every one must exist in `dist` (the gate fails the service worker otherwise). `@font-face` uses `font-display: swap`; fallback stack `Andika, "Trebuchet MS", system-ui, sans-serif` and `Pacifico, "Brush Script MT", cursive`.
+Sizes: speech and sign board 26 px bold (700) on 1024, scaling with `min(vw, vh) / 768` between 0.9 and 1.4; button labels 20 px bold; numerals on coins 22 to 28 px bold; chart labels 22 px; line height 1.25. No text below 18 px.
+
+### 6.3 Rendering technique (recipes, tuned in a Chrome and WebKit spike)
+
+Everything is code-drawn SVG, rasterised once per scene and layer, then moved with CSS transforms. No filter runs per frame.
+
+**Layers.** A scene is three stacked layers: `far` (sky, sea, hills, village), `mid` (stand, walls, trees, props that do not move), `near` (counter, floor tiles, foreground plants and the cast shadows' last pass). Each layer is built as an SVG string, turned into an `<img>` through a Blob URL, and cached by key `scene|orientation|light` (LRU, at most 2 scenes). Raster scale is `min(devicePixelRatio, 1.5)`; the `far` layer at 1. Moving things (characters, coins, jug, scale, tokens, lantern sway) are inline SVG groups moved with `transform` and `opacity` only.
+
+**Gouache edge (observed values).** On the layer group:
+```
+<filter id="edge" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="n"/>
+  <feDisplacementMap in="SourceGraphic" in2="n" scale="6" xChannelSelector="R" yChannelSelector="G" result="d"/>
+  <feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="9" result="g"/>
+  <feColorMatrix in="g" type="matrix" values="0 0 0 0 0.12  0 0 0 0 0.12  0 0 0 0 0.35  0 0 0 0.5 -0.2" result="speck"/>
+  <feComposite in="speck" in2="d" operator="in" result="speck2"/>
+  <feMerge><feMergeNode in="d"/><feMergeNode in="speck2"/></feMerge>
+</filter>
+```
+Displacement 6 in a 1200 wide canvas gives the loaded-brush wobble; the speck is the pigment grain in cobalt-violet at under 30 percent (the first spike had `0.9 -0.38` and looked like static; `0.5 -0.2` is the keeper). Use a second seed per layer so layers do not match. Edges of small dynamic shapes (coins, glass, lemons) get no filter: they are built from jittered paths (`brush.blob`, `brush.slab`, below) so they look hand-cut yet cost nothing.
+
+**Dry brush.** Streaks of a lighter colour across a fill (sea shimmer, limewash drag, sky banding):
+```
+<filter id="dry" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency="0.004 0.5" numOctaves="2" seed="2" result="t"/>
+  <feColorMatrix in="t" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -4 2.3" result="m"/>
+  <feComposite in="SourceGraphic" in2="m" operator="in"/>
+</filter>
+```
+Apply to a `foam`-coloured band over the sea at 80 percent, to a `lime` band over walls at 35 percent, and to `lemonLight` bands across the sky near the sun. Direction: horizontal bristles (`baseFrequency` x small, y large).
+
+**Brush module (`art/brush.js`).** Seeded (mulberry32), pure functions returning SVG path data: `blob(cx, cy, rx, ry, seed, wobble = 0.04)` (12 points, jittered radius, Catmull-Rom to cubic), `slab(x, y, w, h, seed, r = 4)` (corners jittered by up to 1.5 px), `stroke(points, width, seed)` (variable width outline, tapered ends), `hatch(x, y, w, h, angle, gap, seed)` (short dashes, for fabric and shade), `dab(x, y, r, seed)` (a small blob). All shapes are filled flat; a second lighter flat shape offset by (-2, -3) px gives the sunlit side; a third darker shape offset by (2, 3) gives the shade side (two-tone gouache, no gradients on objects, except sky and sea).
+
+**Light and shadow.** Each scene has `light = { sun: {x, y}, color, dx, scaleY, shadowAlpha, wash, washAlpha, ambient }`. Cast shadows are the prop's silhouette (a `<use>` of a `symbol` filled `shadow`) with `transform: translate(base) skewX(atan(dx)) scaleY(scaleY)`, `mix-blend-mode: multiply`, alpha `shadowAlpha`, edge-filtered. A sun wash is a full-layer rect of `wash` colour at `washAlpha` in `screen` mode plus a radial glow around the sun (r 300, `lemonLight`, 0.7 to 0). Light per chapter:
+
+| Ch | `dx` (shadow lean, right is +) | `scaleY` | `shadowAlpha` | Wash | Notes |
+|---|---|---|---|---|---|
+| 1 First Light | +0.9 | 0.8 | 0.34 | `#FFB8A0` at 0.14 | Sun low left, mist band `foam` 0.55 over the water, long shadows across the quay |
+| 2 Noon | +0.05 | 0.18 | 0.44 | `#FFF3B0` at 0.12 | Sun top centre-right, shadows tucked directly under things, heat shimmer (a slow 3 px wave on the far layer, off in reduced motion) |
+| 3 Afternoon | -0.85 | 0.7 | 0.38 | `#FFD27A` at 0.14 | Sun low right, flags stream left to right, cumulus drift |
+| 4 Lantern Eve | -0.6 | 0.6 | 0.30 | `#F28C4B` at 0.16 | Sun gone behind the hills; shadows soft violet; each lantern is a `lemonLight` radial glow (r 90, 0.55) and casts a faint warm second shadow (`#F28C4B`, 0.18) |
+| 5 Count Twice | -0.35 (moon), +0.5 (lamp) | 0.5 | 0.30 moon, 0.20 lamp | `#1E4FA8` at 0.22 multiply for the night ambient | Moon right, silver sea, lamp light a warm radial `#FFD27A` (r 260, 0.5) on the counter |
+
+**Texture on top.** One full-screen overlay at the end of the stack: a 256 px seamless paper-tooth tile generated at start by canvas 2D (value noise, two octaves, mean 0.5) used as a CSS background, `mix-blend-mode: multiply`, opacity 0.10, `pointer-events: none`. This is the single runtime texture (one image decode, no per-frame cost). It sits under the text and controls.
+
+**Misregistration.** Cobalt tile lines on tiles are drawn once in `cobalt` and once, offset (1.2, 0.8) px, in `cobaltLight` at 40 percent: the painted-glaze double line.
+
+### 6.4 Characters
+
+Built by `art/people.js`: `person(id, state, opts)` returns an inline SVG group, 200 by 360 units, cached per `id|state`, re-posed by swapping the state group (not re-filtered). Proportions: 4.2 heads tall, head radius 46, hands large (mitten with thumb, 20 units), feet in sandals. Construction order: back hair, neck, torso with outfit (two-tone: lit shape, shade shape offset), legs, arms (two-segment tapered strokes, round caps, width 20 to 16), hands, head (blob), cheeks, eyes, brows, nose dab, mouth, front hair, hat, props. Eyes: dark `#3A2A22` ovals 11 by 14 with a 4 unit white glint; brows 2.5 wide strokes. Hair colour from `CAST[id].hair`, hair shape from `CAST[id].style` (`ponytail`, `long`, `bun`, `short`, `swept`; each a distinct silhouette on top of the head and behind the neck). Skin `SKIN`.
+
+States for every person (face and arms): `idle` (small smile, arms relaxed, 4 s breathing: torso scaleY 1 to 1.012, head 1.5 px bob; blink every 3.5 to 6 s, 120 ms), `glad` (open smile, brows up, both hands up near the chin or one raised; a small hop of 6 px), `thinking` (eyes up and left, one brow raised, hand to chin, head tilt 6 degrees), plus the role states below. Faces are drawn from three mouths (`smile`, `open`, `o`), three eye sets (`open`, `closed-happy` arcs, `up`), two brow sets; taste faces are special mouths and eyes (below).
+
+| Who | Outfit and look | Extra states |
+|---|---|---|
+| **Audrey** | Lemon-yellow sundress `#F6D336` with white collar, cobalt-and-white striped apron, high ponytail `#E2BD5F` with a cobalt bow, bare arms, sandals | `counting` (lips move, right forefinger taps the air 3 times), `handing` (both hands out with a coin or glass), `pouring` (both hands on the jug), `squeeze` (lemon in fist), `relief` (shoulders drop, long breath), `run` (3-frame cycle for the stray coin run, 3 s total) |
+| **Zia Rosa** | Tall, silver bun with a coral flower, terracotta dress `#C9532E`, white apron with a tile print, big warm hands, round glasses on a chain | `wave` (goodbye), `laugh`, `kind-stern` (one brow raised, small smile) |
+| **Mia** | Long black hair, turquoise sundress, straw hat | `sip` |
+| **Luke** | Swept dark-brown hair, navy-and-white striped shirt | `sip` |
+| **Olivia** | Pale blonde bun, coral dress, white sunhat | `sip` |
+| **Hugh** | Short auburn hair, sailor collar, bucket hat | taste faces |
+| **Bella** | Long chestnut hair, pink dress, basket on her arm | `wave` |
+| **Tristan** | Sandy short hair, cap, rolled trousers | `shrug` |
+| **Daddy** | Blond short hair, straw hat, white shirt with sleeves rolled | taste faces |
+| **Mommy** | Light-brown long hair, wide linen hat, cobalt dress | `sip` |
+| **Tomas** | Lean, white moustache, flat cap, waistcoat, a fiddle | `thirsty` (hand at throat), `playing` (bow arm sweeps 1.1 s period, head sways), `drinking`, `waiting` (sitting, fiddle across knees) |
+| **Limone** | Orange-and-white cat, curled | `sleep` (breath), `watch` (eyes open, tail slow), `nudge` (paw slides toward the target), `wiggle` (tail flick for hints), `stretch`, `purr` (glad) |
+
+Taster faces (Hugh, Mia, Daddy, Olivia, Mommy, in the jug scenes) swap only the face group: `sour` (eyes squeezed, lips pursed in a tiny `o`, cheeks drawn in with two shade dabs), `sweet` (heavy lids, tongue out, a string of syrup from the mouth), `weak` (flat mouth, brows lifted, eyes half), `strong` (eyes wide, hair lifts 4 px, mouth `o`), `good` (eyes `closed-happy`, wide smile, a small lemon-light glint). Reaction transition: 160 ms scale-in; hold until the next tasting or 3 s, then back to `idle`.
+
+Size: in every counter and jug scene the cast stands behind the counter, bust to hip, head height about 17 percent of the scene height (never below 140 px on 768) and in plates the full figure fills 55 to 70 percent of the height. Nothing may cover a face, and the sun or moon, which are focal points, is never covered by UI or text.
+
+### 6.5 Scenes: composition (landscape 1200 by 900 art, portrait 900 by 1200)
+
+Rules for all scenes: art is cropped by `slice`; keep every focal element in the safe band (landscape: y 110 to 790; portrait: x 190 to 710, y 90 to 1110 for the 390 by 844 phone). The bar controls are laid by CSS on the viewport edges, not drawn in the art. Foreground, middle ground, background, light source and atmosphere are always present.
+
+**S1 Title (landscape).**
+```
++----------------------------------------------------------------+
+| (Grown-ups 64)                         sun, halo, mist, gulls  |
+|   sea ~~~~~~~~~~~~~ far boats ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~     |
+|   village hill, terracotta roofs, white walls, blue door       |
+|        [striped awning, SIGN "Lemon Lane" in Pacifico]         |
+|   bougainvillea over wall   | Audrey behind counter, lemon     |
+|   lemon pots                | Limone on counter                |
+|  ============ tiled pavement, long cobalt shadows ===========  |
+|   [Begin / Continue]  [New game]  [Free play]  [The Lane]      |
++----------------------------------------------------------------+
+```
+The name is painted on a hanging sign board over the stand (Pacifico, `cobaltDeep` on a `tile` board with a `lemon` rim, 7 degrees swing, 1.3 s period, damped); Audrey is on the left third at 55 percent height, glad; Limone sleeps on the counter. The buttons sit on the pavement strip (below the counter), over no face, each 84 px high. In the morning light of chapter 1; after the story is complete the title shows the night lane with lanterns. **Portrait:** sky and sign in the top 35 percent, stand and Audrey in the middle band, buttons stacked two by two on the tiled foreground (84 px each, 24 px gaps), bougainvillea fills the right edge.
+
+**S2 Plate (story opening).** One illustration per chapter, composed as a painting: Rosa leaving with her cart and basket (c1), noon wall and cicadas with Mia, Olivia carrying a vine (c2), the busy harbour square with boats and stalls (c3), the lane with lanterns being hung by Daddy and Tristan (c4), night lane with Rosa arriving with the lemon cart under a big moon (c5). The sign board at the bottom (6.6) holds the line; the speaker's name plate (their colour) sits at its left; the cast in the plate stand in the upper two thirds. Portrait recomposes: ground figures stack vertically, sky takes the top third.
+
+**S3 Coin counter (pay and change).**
+```
++----------------------------------------------------------------+
+| [Home 72]  [Lane]   Chapter name                   [Sound][Voice]|
+|                 (sky, sea strip, awning edge, sun/moon)          |
+|    Audrey (L)          [price lemons] \_beam_/ [dish]  customer(R)|
+|    hands on counter           pans, pillar, pointer              |
+|  ========= tiled counter front =================================  |
+|  [Undo] [Tip out]   [cabinet*]        [purse / till: coin rows]   |
+|  [          sign board with the line + speaker 64 ]  [Hint][Hand it over 84]|
++----------------------------------------------------------------+
+```
+Scale at the visual centre, 360 px wide on 1024; customer behind the right half of the counter, their purse on the counter in front of them; Audrey behind the left half. The purse or till is a linen pouch with coin rows (each row on a small tile ledge). **Portrait:** characters across the top half (Audrey left, customer right, 38 percent height), scale in the middle, purse and controls in the lower third, the sign board above the controls.
+
+**S4 Jug table.**
+```
+|  Rosa's card / taste card (tile frame, upper left)    taster (R) |
+|  crate of lemons | sugar bowl | ewer   ====  JUG  ====  tasting cup|
+|  picture rows under the jug: [lemons][spoons][cups]   [Taste]    |
+|  [Undo][Tip out]    sign board        [Hint]            [Pour 84]|
+```
+The jug is at the centre of the counter, 280 px tall; ingredients in a row at the left; the taster stands right with the taste card hanging on the wall above the ingredients. Two-jug puzzle: jugs at one third and two thirds, tasters at each end, supply crate in the centre. **Portrait:** card top, taster top right, jug centre, ingredients in a row beneath, controls at the bottom.
+
+**S5 Chalk board.** A slate in a tile frame fills 70 percent of the width (landscape) with Audrey standing at its right holding a piece of chalk, the basket of glass tokens on a stool in front; rows are 80 px tall. Portrait: the slate fills the width, the basket sits under it, Audrey peeks from the lower left.
+
+**S6 Roof terrace (sky).** Landscape: sky and sea fill the upper 62 percent (the sky window is the scene), roof tiles and a chimney low at left with the weathervane at the right, Rosa's book on a stool lower left, "Tomorrow" frame lower centre with three weather tokens, pantry shelf lower right with jug tokens, the stand's shelf lower centre-right; moon high right. Portrait: sky top 45 percent, book and frame below, shelves at the bottom.
+
+**S7 Ledger counter (p18).** Warm lamp pool: the paper tape hangs on the left third (six rows, 90 px tall each), the scale in the centre, the till tray right; Rosa leans in from the top right (thinking); a night window with the moon top left. Portrait: tape across the top, scale below it, till and controls at the bottom.
+
+**S8 The Lane (rest and visit).**
+```
+|          sky and sun/moon, hills, far village, sea               |
+|    bougainvillea wall + blue door      lanterns on strings       |
+|  stand with awning (lower left)   fountain square (centre-right) |
+|  pavement tiles 3 x 6 in perspective (lower centre), bench       |
+|  cast standing and sitting, Limone on the counter               |
+|  [Stay and look] [Next chapter] [Free play]  (84 px, on the paving) |
+```
+Seen from a low viewpoint down the lane with the sea in the vanishing area. Portrait: lane runs up the picture, sea at the top, stand lower left, tiles in the foreground, buttons on the lowest paving.
+
+**S9 Choice scene.** The two choices (fiddler, coin, price) are painted tiles 220 by 240 px each, set on the counter, with equal weight, a picture each (a glass being poured, a hand open; a running figure, a jar; three sign boards with 1, 2 and 6 coins). Tapping a tile highlights it and a second tap on the same tile confirms (tap to choose, tap again to decide), so no choice is made by accident.
+
+**S10 Studio and S11 Lab** are workshop tables: a large board centred, palette and tools left, gallery strip below, Rosa's shelf of lemons in the background; the same tile and counter language.
+
+**S12 Chooser, grown-ups and New-game confirm.** Chooser: two large painted panels (Tile Studio, Stand Lab) 360 by 420 px with an illustration each. New-game confirm: a picture of the stand with the sign being turned face down and a fresh sign beside it, the question on the sign board, two equal tiles "Start again" and "Keep my lane".
+
+### 6.6 Buttons, frames, text
+
+- **Tile button.** A square or wide painted tile: face `tile`, corner radius 6 px, a 3 px `cobalt` inner line inset 7 px with quarter-circle corner motifs (r 12), the icon painted in `cobalt` and `lemon` (1.8x line weight), label in Andika 700 20 px `cobaltDeep` under the icon (icon above word, word never below 18 px). Hard shadow, no blur: offset `(4, 5)`, colour `shadow` at 0.42, matching the world's light. Size: 72 square (top bar), 84 high main tiles (wide ones 168 to 220). Press: sinks 3 px, shadow shrinks to `(1, 2)`, face goes `#EFE9D9`. Primary action ("Hand it over", "Pour", "Next", "Begin", "Continue"): face `lemon`, rim `cobaltDeep`. Pressed toggle (sound or voice on): face `cobalt`, icon `tile`. Disabled-looking ("Hand it over" before the scale is level): 60 percent opacity, still pressable. Focus ring: 4 px `lemonDeep` outline, offset 3.
+- **Frames.** Puzzle plates and the slate use a painted tile border 28 px wide: alternating `tile` and `cobalt` pinwheel tiles (a 28 px square with four triangles) with a `lemon` hairline on the inner edge and large four-petal corner tiles (56 px). Built as an SVG pattern in `art/frame.js` (`frame(w, h)`), drawn once per size. Cards (taste card, Rosa's card, weather book) use the same frame at 14 px.
+- **Sign board (text line).** A hanging board of `tile` with a 4 px `cobalt` border and a `lemon` top rim, hung by two ropes from nothing visible (it sits at the bottom of the scene with a 6 px hard shadow), 26 px Andika 700 `cobaltDeep`, max width 70 percent of the view, centred, never over a face. At its left a 64 px speaker tile (icon of a bell and sound lines, word "Hear" shown as the accessible name and as a small label). Tapping the board or the speaker repeats the line. The speaker name plate (Rosa, Tomas, or the cast name) is a small `lemon` flag on the board's upper left. Speech clouds for characters: gouache `tile` clouds with a 3 px `cobalt` edge, drawn near the speaker's head but never over a face.
+- **Top bar.** Home tile (72, top-left, always, with the house icon and "Home"); Lane tile beside it (72); chapter name (Andika 700 18 px, small caps look by letter-spacing 0.08em) centred on a `tile` ribbon with scalloped ends; Sound and Voice tiles (72) at top-right. Safe-area insets are added to every edge.
+- **Hint tile.** A brass bell (`lemonDeep`) with a lemon painted on it, 72 px, bottom right above the primary action; the word "Hint" under it.
+- **Coins.** Round, 2-tone gouache, numeral engraved in the edge colour, the 10 scalloped. Coins in rows overlap by 30 percent so the row is readable but still 64 px hit boxes (hit boxes do not overlap: each coin gets a 64 px square slot, and overlapping coins stack top-to-bottom in tap order).
+
+### 6.7 The pavement and the 18 story tiles
+
+A tile is a 64 by 64 cell mosaic rendered as 8 by 8 gouache blobs (the same renderer as the studio) so the story tiles and hers look alike. Each tile is built from a 4 by 4 quarter mirrored four ways, in `cobalt`, `tile`, `lemon` and one accent. Data lives in `tiles.js` as 16 characters per tile (`.` tile white, `c` cobalt, `l` lemon, `p` pink, `t` turquoise, `g` leaf, `r` terracotta), row by row, so the engineer has a deterministic source:
+
+| Tile | Puzzle | Quarter (rows top to bottom) | Motif |
+|---|---|---|---|
+| t01 | p01 | `.l..` `l.c.` `.c..` `....` | three small lemons |
+| t02 | p02 | `c.c.` `.l..` `c.c.` `....` | two and two and one |
+| t03 | p03 | `.cc.` `cll.` `cl..` `....` | dish with three places |
+| t04 | p04 | `.l.l` `l.l.` `.l.l` `l.l.` | lemon lattice |
+| t05 | p05 | `p.p.` `.pp.` `p.p.` `.p..` | sweet flower |
+| t06 | p06 | `c.l.` `.cl.` `ll..` `.l..` | bite |
+| t07 | p07 | `cpcp` `pcpc` `cpcp` `pcpc` | two jugs, checks |
+| t08 | p08 | `.t..` `ttl.` `.t..` `..c.` | scale beam |
+| t09 | p09 | `tl.t` `.l..` `.lt.` `t..l` | ten coin |
+| t10 | p10 | `cc..` `.cc.` `..cc` `...c` | two coins diagonal |
+| t11 | p11 | `rl.r` `lr.l` `.rl.` `r.lr` | broken coin |
+| t12 | p12 | `ll..` `ll.c` `..cc` `.ccc` | double |
+| t13 | p13 | `pl.p` `lpl.` `.lpl` `pl.p` | nine sweet |
+| t14 | p14 | `c...` `cc..` `ccc.` `cccc` | bar graph stairs |
+| t15 | p15 | `cc..` `c.l.` `.l.l` `..ll` | whole and half |
+| t16 | p16 | `t.t.` `.ll.` `t.t.` `.t.t` | sun and cloud |
+| t17 | p17 | `c.t.` `.c.t` `t.c.` `.t.c` | wind |
+| t18 | p18 | `.l..` `lcl.` `.cl.` `..l.` | seal |
+
+(The quarter is the top-left 4 by 4, mirrored left-right and top-bottom. The engineer may adjust cell colours for beauty; each tile must stay distinct and use only these six glazes, and `tiles.test.js` checks that all 18 differ.) Pavement perspective in the Lane: a 3 by 6 grid, each tile a projected quad; tiles laid appear with a 700 ms arc from the counter and a soft settle (scale 1.08 to 1).
+
+### 6.8 Motion list
+
+All motion is slow and physical, at 60 fps, transform and opacity only. `prefers-reduced-motion`: sways and shimmer stop, tweens become 120 ms fades, no hops, the beam does not overshoot, the wipe becomes a crossfade. All loops pause on `visibilitychange` hidden and resume when visible.
+
+1. Awning valance sways 1.2 degrees, 6 s period. 2. Sign board swings 7 degrees at entry and damps in 2 s; ropes taut. 3. Sea: three `dry` bands slide 40 px over 40 s, alternating directions. 4. Clouds drift 15 px per 30 s. 5. Bougainvillea petals fall every 4 to 7 s (3 petals, 6 s fall, spin). 6. Characters breathe, blink, shift weight. 7. Limone tail 3 s period, ear flick 9 s, wiggle on hint. 8. Lantern sway 2 degrees, 3.5 s, phases offset. 9. Coin lift 90 ms, settle 160 ms with a 3 px bounce, flight to dish 320 ms arc. 10. Beam spring (period 0.7 s, damping 0.55). 11. Lemon squeeze 700 ms; drop falls 350 ms. 12. Water pour: level rises over 600 ms, 6 bubbles. 13. Taster face swap 160 ms. 14. Tile flight 700 ms to its pavement slot. 15. Done light: lemon halo 600 ms. 16. Hint wiggle 1.2 s. 17. Fountain: five arcs of 8 droplets looping, 2.2 s. 18. Heat shimmer (ch 2) 3 px, 5 s. 19. Fiddler bow 1.1 s period when music plays. 20. Stars twinkle 4 to 8 s each (ch 4, 5), 12 stars.
+
+### 6.9 Transitions
+
+Between scenes: the **painted wipe**: a band of the cobalt-and-white pinwheel tile pattern (the frame pattern, 120 px wide) sweeps left to right (landscape) or bottom to top (portrait) over 600 ms, covering and then revealing, with the scene swapped when covered; reduced motion: a 200 ms crossfade. Within a scene: pieces fly, nothing cuts. Chapter plate to puzzle: the same wipe. The painted wipe is a single `div` with a pre-rendered SVG background and `transform: translateX`.
+
+### 6.10 Icons
+
+- **App icon** (`scripts/make-icons.mjs`, rewritten; it currently draws the old paper and walnut style; the script keeps its PNG encoder and pixel helpers and replaces the drawing): a 512 by 512 canvas, `cobalt` ground with a `tile` pinwheel border 28 px, a large `lemon` lemon with a `leaf` leaf and a `lemonLight` highlight in the centre (radius 150), a cobalt-and-white striped awning across the top 22 percent with scallops, and a small white 4-petal tile motif in each lower corner. Maskable: the same art inside the central 80 percent on a full-bleed `cobalt` ground. Sizes: 180 (apple-touch-icon), 192, 512, 512 maskable, `favicon.svg` (the same art as an SVG with the gouache filter removed).
+- **Hub tile icon** (`meta.js`, `viewBox="0 0 160 150"`): the striped awning over a tiled counter with two lemons on top, a leaf, and the blue door and bougainvillea behind; palette from 6.1 only; `name: 'Lemon Lane'`, `tone: 'sea'`.
+- `public/manifest.webmanifest`: `name` "Lemon Lane", `short_name` "Lemon Lane", `description` "Run a lemon stand by the sea: coins, change, taste, graphs and weather.", `background_color` `#1E4FA8`, `theme_color` `#1E4FA8`. `index.html`: `<meta name="theme-color" content="#1E4FA8">`, inline `html, body { background: #1E4FA8; }` (the cobalt shows briefly before first paint, which is intentional), description as the manifest.
+
