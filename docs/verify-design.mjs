@@ -120,7 +120,32 @@ for (const p of P.puzzles.slice(-2)) if (p.diff < 8) fail('last two must be hard
 const kinds = ['coin','mix','tally','sky','ledger']; for (const k of kinds) if (!P.puzzles.some((p) => p.kind === k)) fail('kind missing ' + k);
 // line ids used by the design text exist
 for (const id of ['c1.1','c1.7','c2.5','c2.f3','c3.s3','c4.m1','c4.p3','c5.price','end.6','rest.pause','early.coin','taste.good','lane.sign']) if (!story.lines[id]) fail('missing line ' + id);
-if (SAVE) { /* section 8 checks are appended when that block exists */ }
+
+// ---------- save block ----------
+if (SAVE) {
+  const okChapter = [...chapterIds, 'done'];
+  if (SAVE.v !== 2) fail('save v');
+  if (!okChapter.includes(SAVE.chapter)) fail('save chapter');
+  if (!ids.has(SAVE.puzzle)) fail('save puzzle');
+  for (const k of ['solved', 'inPuzzle', 'seenPlates', 'choices', 'settings', 'free', 'legacy', 't']) if (!(k in SAVE)) fail('save field ' + k);
+  for (const k of ['tiles', 'ring', 'draft', 'recipes']) if (!(k in SAVE.free)) fail('save.free.' + k);
+}
+// ---------- tile table ----------
+{
+  const rows = [...md.matchAll(/^\| (t\d\d) \| (p\d\d) \| (`[^|]+`) \|/gm)]; const seen = new Set();
+  if (rows.length !== 18) fail('tile rows ' + rows.length);
+  for (const [, id, pid, q] of rows) { const parts = [...q.matchAll(/`([^`]+)`/g)].map((m) => m[1]); if (parts.length !== 4 || parts.some((r) => !/^[.cltgpr]{4}$/.test(r))) fail('tile quarter ' + id); const k = parts.join(''); if (seen.has(k)) fail('tile duplicate ' + id); seen.add(k); if (!ids.has(pid)) fail('tile puzzle ' + pid); }
+}
+// ---------- line ids mentioned in the prose exist ----------
+{
+  const re = /`((?:c\d|end|rest|early|taste|lane|studio|title|newgame|home|legacy|lab)\.[\w.]+?)(?:-(\d))?`/g; let m; const missing = new Set();
+  const prose = md.replace(/```[\s\S]*?```/g, '');
+  while ((m = re.exec(prose))) { const [, base, to] = m; if (/\.js$|^c1\.\.c5$|^legacy\.(days|served|shown)$/.test(base)) continue; if (to) { const mm = base.match(/^(.*?)(\d+)$/); for (let i = Number(mm[2]); i <= Number(to); i++) if (!story.lines[`${mm[1]}${i}`]) missing.add(`${mm[1]}${i}`); } else if (!story.lines[base] && !chapterIds.includes(base)) missing.add(base); }
+  for (const id of missing) fail('prose mentions missing line ' + id);
+}
+// ---------- hex colours ----------
+for (const h of md.match(/`#[0-9A-Fa-f]{3,8}`/g) || []) if (![4, 7, 9].includes(h.length - 2)) fail('hex ' + h);
+
 console.log('\nid   ch kind    diff solutions steps  title / note');
 for (const r of report) console.log(`${r.id}  ${r.ch} ${r.kind.padEnd(7)} ${String(r.diff).padStart(3)} ${String(r.nsol).padStart(8)} ${String(r.steps).padStart(5)}  ${r.title}${r.note ? '  [' + r.note + ']' : ''}`);
 console.log(bad ? `\n${bad} PROBLEM(S)` : `\nOK: ${P.puzzles.length} puzzles, ${Object.keys(story.lines).length} story lines`);

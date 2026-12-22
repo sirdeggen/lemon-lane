@@ -48,7 +48,7 @@ What it is today: a beige wooden-toy scene; a title with a peg girl and no game 
 | `IPAD_VIEWS` list in `layout.js` (eight viewport and inset combinations) | Reused as the layout test matrix; `controlBox` is replaced. |
 | Everything quiet: soft sounds, no buzzer, nothing is ever taken away | It is the right character. |
 
-`package.json`: remove `matter-js`. Keep `vite`. Add no dependency. `README.md`: new description, how to run the gate, the Pane rules are not mentioned.
+`package.json`: remove `matter-js`. Keep `vite`. Add no dependency. `README.md`: new description of the game, how to run the tests and the gate.
 
 ### 1.3 Audit against the Montessori and calm rules, for the design that replaces it
 
@@ -104,7 +104,7 @@ Rosa and Tomas use the narrator voice because `src/voice/**` cannot be edited (o
 The story never states the moral. It is in what her hands do and what the lane looks like afterwards.
 
 1. **Count twice (honesty as method).** Every scale puzzle has two checks: the beam and, when she presses "Hand it over", the customer counts the coins aloud with her. Nothing is hidden; the material cannot be cheated, only completed.
-2. **A thirsty man with no coin (generosity), end of ch 2.** Real choice with two equal buttons. Gives: he plays under the flowers and the lane fills with music (a looping tarantella, section 7) from then on. Asks him to wait: he sits mute under the flowers, a glowing glass stands on the counter in every later stand scene, and tapping it at any moment pours the glass and starts the music. Mending is a good act with no penalty; Rosa notices at the ending if it was never done and gives Audrey the glass to pour.
+2. **A thirsty man with no coin (generosity), end of ch 2.** Real choice with two equal buttons. Gives: he plays by the wall and the lane fills with music (a looping tarantella, section 7) from then on. Asks him to wait: he sits mute in the shade of the wall, a glowing glass stands on the counter in every later stand scene, and tapping it at any moment pours the glass and starts the music. Mending is a good act with no penalty; Rosa notices at the ending if it was never done and gives Audrey the glass to pour.
 3. **A silver coin that is not hers (honesty), end of ch 3.** Real choice. She runs after Bella (a short animated walk, 3 seconds, Bella's glad face) or puts it in the jar (the jar clinks heavy). In the second case Bella comes back in chapter 4 looking at the ground, and the single button "Give it back" mends it.
 4. **A fair price on a busy night (honesty and fairness), ch 4.** Three sign tiles: 1 coin, 2 coins, 6 coins. Rosa's slip shows what a jug costs. Fair (2) fills the queue; 6 thins the queue and Mia says it is a lot; 1 is happy but the jar stays light. Whatever she picks she can repaint the sign by tapping it until the end; Rosa asks once at the start of chapter 5 "Is that a fair price, do you think?" and the same three tiles open again.
 5. **Her own mistake (honesty), ch 5.** The tape and the till agree, so nothing looks wrong. She counts twice anyway, weighs each sale and finds two small mistakes (one customer short of change, one given a coin too many). She puts both right by going back to the scale. The mending is the final puzzle.
@@ -130,6 +130,7 @@ Every line below is final. Each is at most 12 words and is shown on the sign boa
     "newgame.ask":   { "who": "narrator", "text": "Start the story again? The old lane will be put away." },
     "newgame.keep":  { "who": "narrator", "text": "Your own tiles stay." },
     "home.hint":     { "who": "narrator", "text": "Your lane is saved." },
+    "legacy.welcome":{ "who": "narrator", "text": "You have kept this stand before. Welcome back." },
 
     "c1.1": { "who": "narrator", "text": "Lemon Lane runs down to the sea." },
     "c1.2": { "who": "narrator", "text": "At the bottom stands Zia Rosa's lemon stand." },
@@ -156,7 +157,7 @@ Every line below is final. Each is at most 12 words and is shown on the sign boa
     "c2.f.give.3": { "who": "narrator", "text": "He drinks slowly. Then he plays." },
     "c2.f.wait.1": { "who": "audrey", "text": "Please wait in the shade for Rosa." },
     "c2.f.wait.2": { "who": "tomas",  "text": "I will wait. I am good at waiting." },
-    "c2.f.wait.3": { "who": "narrator", "text": "He sits under the flowers. His fiddle stays quiet." },
+    "c2.f.wait.3": { "who": "narrator", "text": "He sits in the shade of the wall. His fiddle stays quiet." },
     "c2.f.later.1": { "who": "audrey", "text": "Here. A glass for you." },
     "c2.f.later.2": { "who": "tomas",  "text": "Thank you. Now I can play." },
     "c2.rest.1": { "who": "narrator", "text": "Mia and Olivia plant a bougainvillea by the wall." },
@@ -257,7 +258,7 @@ Every line below is final. Each is at most 12 words and is shown on the sign boa
 
 | Beat | Where | Choice A | Choice B | Mend | Visible in the world |
 |---|---|---|---|---|---|
-| Thirsty fiddler | End of ch 2 (after p07) | `c2.f.give` then `c2.f.give.1-3` | `c2.f.wait` then `c2.f.wait.1-3` | A glowing glass on the counter in every stand scene until poured (`c2.f.later.1-2`); Rosa's `end.t1` and the button `end.t.btn` if still not poured at the ending | Music in the lane (A, or after the mend); a mute fiddler under the flowers (B) |
+| Thirsty fiddler | End of ch 2 (after p07) | `c2.f.give` then `c2.f.give.1-3` | `c2.f.wait` then `c2.f.wait.1-3` | A glowing glass on the counter in every stand scene until poured (`c2.f.later.1-2`); Rosa's `end.t1` and the button `end.t.btn` if still not poured at the ending | Music in the lane (A, or after the mend); a mute fiddler in the wall's shade (B) |
 | Stray coin | End of ch 3 (after p11), lines `c3.s1-3` | `c3.s.run` then `c3.s.run.1-3` | `c3.s.jar` then `c3.s.jar.1` | Start of ch 4: `c4.m1`, button `c4.m.btn`, `c4.m2`, `c4.m3` (only if B) | A heavy jar on the counter until Bella's visit; Bella waves on the lane afterwards |
 | Fair price | Mid ch 4 (after p13) | tile 2 coins `c4.p.fair.1-2` | tile 6 coins `c4.p.high.1-3`; tile 1 coin `c4.p.low.1-2` | Tap the sign tile at any time later in the stand scenes; `c4.p.repaint` and `c5.price` | Queue length behind the counter: long and cheerful (2), thin (6), long (1) |
 | Her mistake | Ch 5 (p18) | There is no wrong branch: the puzzle is the mend | | | The pavement tile 18 |
@@ -618,7 +619,7 @@ The Lane is one illustrated scene (section 6.5) looking down the lane toward the
 
 | Appears | After | What it is | Tap it and |
 |---|---|---|---|
-| Pavement tile *n* | Puzzle *n* solved | A painted tile (section 6.7) laid in the pavement square in front of the stand: 3 rows of 6, laid in order p01 first, row by row from the stand outward. Every tile has its own motif | A label with the puzzle title, `lane.empty` is never needed; a "Play again" tile (84 px) opens that puzzle fresh without changing progress |
+| Pavement tile *n* | Puzzle *n* solved | A painted tile (section 6.7) laid in the pavement square in front of the stand: 3 rows of 6, laid in order p01 first, row by row from the stand outward. Every tile has its own motif | A label with the puzzle title and a "Play again" tile (84 px) opens that puzzle fresh without changing progress |
 | Striped awning and the potted lemon tree | Chapter 1 | Cobalt and white awning over the stand; a lemon tree in a blue pot with real fruit on it | `lane.awning` |
 | Bougainvillea over the wall and the blue door | Chapter 2 | A flowering vine, petals drifting | `lane.arch` |
 | Tomas under the vine | Fiddler glass poured | The fiddler plays; a small loop of music | His name on the board |
@@ -904,3 +905,216 @@ Between scenes: the **painted wipe**: a band of the cobalt-and-white pinwheel ti
 - **Hub tile icon** (`meta.js`, `viewBox="0 0 160 150"`): the striped awning over a tiled counter with two lemons on top, a leaf, and the blue door and bougainvillea behind; palette from 6.1 only; `name: 'Lemon Lane'`, `tone: 'sea'`.
 - `public/manifest.webmanifest`: `name` "Lemon Lane", `short_name` "Lemon Lane", `description` "Run a lemon stand by the sea: coins, change, taste, graphs and weather.", `background_color` `#1E4FA8`, `theme_color` `#1E4FA8`. `index.html`: `<meta name="theme-color" content="#1E4FA8">`, inline `html, body { background: #1E4FA8; }` (the cobalt shows briefly before first paint, which is intentional), description as the manifest.
 
+## 7. Sound specification
+
+Everything goes through `withMix(audio, (ctx, dest, time) => ...)` from `src/sound.js` (the shared mixer; nothing else touches the audio context). Rules: peak gain per voice 0.035 at most, the whole effects mix well below the speech voice, ambient beds at 0.004 to 0.014, at most `MAX = 5` simultaneous effect voices (the `hold` and `room` pattern from the old `sound.js` is kept), every effect rate-limited so a flurry of taps stays quiet. The game works silent. `audio.unlockFromGesture()` is called inside the first tap of every session and every button press, as before.
+
+**Two switches** (top-right tiles, saved in `settings`): **Sound** (effects, ambient bed and Tomas's music) and **Voice** (speech). Sound off: our effect functions return at once and the beds are faded out in 400 ms. Voice off: `speech.cancel()` and `speak` does nothing, lines are still shown. Both default on. The ambient bed starts only after the first gesture, fades in over 2 s, fades out when the page is hidden and returns when it is visible.
+
+**Character of the world:** glass, ceramic and brass, warm and close (tiles, coins, bells), over the sea. Triangle and sine partials, short envelopes, a little bandpassed noise for water and hands. No sawtooth except the fiddle. Pentatonic and major-seventh colours on a C and A centre.
+
+| Sound | Recipe | Peak |
+|---|---|---|
+| Coin placed in dish, `coinTink(value)` | Two sines: fundamental `1760, 1568, 1318, 1047` Hz for coins `1, 2, 5, 10`, partial at x2.76 (40 percent), attack 8 ms, decay `90, 110, 140, 180` ms; a low "tok" (sine 220 Hz, 40 ms, 40 percent) 12 ms later for the ceramic dish | 0.035 |
+| Coin picked up | Triangle 900 Hz, 30 ms | 0.012 |
+| Coin back in purse | Triangle 700 Hz, 40 ms | 0.012 |
+| Beam moves | Bandpassed noise 600 to 400 Hz, Q 3, 80 ms, once per beam movement above 3 degrees per second, at most every 250 ms | 0.010 |
+| Level bell | Triangle plus sine, E6 `1318.5` Hz then G6 `1568` Hz, 160 ms each, 110 ms apart | 0.030 |
+| Count-up ping (hand over) | Sine 1568 Hz, 120 ms, one per coin, 300 ms apart | 0.020 |
+| Hand it over | Bandpassed noise 3 kHz, 120 ms (coins sliding), then C5 and G5 sines 160 ms (a quiet fifth) | 0.025 |
+| Lemon squeeze | Bandpassed noise 900 Hz, Q 2 sweeping to 500 Hz in 0.5 s, then a drop: sine glide 700 to 350 Hz, 90 ms | 0.030 |
+| Sugar | Highpassed noise 5 kHz, 250 ms, soft attack | 0.018 |
+| Water pour | Lowpassed noise sweeping 800 to 420 Hz over 0.5 s plus three sine blips 500 to 900 Hz, 30 ms (bubbles) | 0.030 |
+| Taste sip | Bandpassed noise sweeping 400 to 1400 Hz, 80 ms; then the verdict: **good** C5 then E5 triangles 120 ms; **sour** G4 sliding to F#4 with 6 Hz vibrato, 250 ms; **sweet** a lazy slide A4 to C5, 300 ms; **weak** E3 sine, 200 ms; **strong** E5 with a quick 20 ms attack and 5 percent beating | 0.030 |
+| Pour into glasses | The water pour, then a ceramic "tink" per glass (triangle 2200 Hz, 40 ms, 120 ms apart) | 0.025 |
+| Tile laid | Clack (noise 2.5 kHz 40 ms plus sine 600 Hz 60 ms), then C5 E5 G5 sines 100 ms each | 0.025 |
+| Hint bell | Sines 1760 and 2637 Hz, 0.8 s decay | 0.020 |
+| Cat purr (hint wiggle, glad) | Lowpassed (200 Hz) noise, amplitude modulated at 25 Hz, 1.2 s | 0.010 |
+| UI tap | Triangle 660 Hz, 30 ms | 0.012 |
+| Chapter rest chord | Cmaj7 pad (C4 E4 G4 B4 sines), attack and release 1.6 s | 0.012 each |
+| Fountain (Lane, after ch 4) | Bandpassed noise 2 to 6 kHz with random amplitude flicker at 8 Hz | 0.008 |
+
+**Ambient beds** (one at a time, crossfaded 1.5 s on chapter change): *sea* always (brown noise through a 400 Hz lowpass with a 0.08 Hz amplitude swell, 0.012), plus per chapter: c1 a gull cry every 9 to 15 s (sine glide 1800 to 1200 Hz with 40 Hz vibrato, 350 ms, 0.010) and quiet mist silence; c2 cicadas (noise bandpassed at 4.2 kHz, amplitude modulated by a 28 Hz pulse train gated by a 0.4 Hz envelope, 0.006); c3 gulls and a halyard clink (triangle 1500 Hz, 30 ms, random every 3 to 7 s, 0.008); c4 crickets (4.8 kHz sine pulses at 6 Hz, 0.004) and a soft lantern chime now and then; c5 the sea alone, gentler (0.009) and crickets at 0.003. Title uses the c1 bed. The title also plays a slow pentatonic pluck (C D E G A triangles, one note every 1.8 s, random walk, 0.012) which stops as soon as the story begins.
+
+**Tomas's tune** (original, a tarantella-style loop; no existing tune, so no licence question), 6/8, dotted quarter equals 104 (an eighth is 0.192 s), A minor, form A A B A, 8 bars each (about 37 s per loop). Fiddle: sawtooth plus triangle (0.6 to 0.4) through a 2.4 kHz lowpass, 18 ms attack, 5.5 Hz vibrato at 0.4 percent depth. Guitar chords on eighth 0 and eighth 3 of each bar (triangle pluck, 140 ms), peak 0.012. Fiddle peak 0.020. Notes (eighths, six per bar; `-` holds the previous note):
+
+```
+A  bars 1-4   Am | Am | E7 | Am
+ 1: A4 C5 E5 A5 E5 C5
+ 2: A4 C5 E5 C6 B5 A5
+ 3: G#4 B4 D5 B5 D5 B4
+ 4: A4 E5 A5 A5 - -
+B  bars 5-8   Dm | Am | E7 | Am
+ 5: F5 A5 D6 A5 F5 D5
+ 6: E5 A4 C5 E5 A5 E5
+ 7: D5 B4 G#4 B4 D5 F5
+ 8: E5 C5 A4 A4 - -
+```
+It plays only while the lane is on screen with Tomas playing, or in the ending, and ducks to 40 percent while a line is spoken.
+
+## 8. Save schema and migration
+
+**One key**, the existing `sparkle-lemon-lane`. No other `sparkle-...` string literal may appear anywhere under `src/games/lemon-lane` (the gate writes junk to every such literal; free play lives inside the same payload). The payload is plain JSON, versioned `v: 2`. Storage may throw anywhere: every read and write is inside try/catch and the game keeps its state in memory.
+
+```json save
+{
+  "v": 2,
+  "chapter": "c1",
+  "puzzle": "p01",
+  "solved": {},
+  "inPuzzle": null,
+  "seenPlates": [],
+  "choices": { "fiddler": null, "fiddlerPoured": false, "coin": null, "coinMended": false, "price": null },
+  "settings": { "sound": true, "voice": true },
+  "free": { "tiles": [], "ring": [], "draft": null, "recipes": [] },
+  "legacy": null,
+  "t": 0
+}
+```
+
+| Field | Type and rule | Default |
+|---|---|---|
+| `v` | Written as 2. On read it only selects the migration (1 means the old stand); any other number or type is treated as a version 2 object and its fields are validated | 2 |
+| `chapter` | The furthest chapter reached: `c1` to `c5`, or `done` after the ending. Anything else becomes `c1` | `c1` |
+| `puzzle` | The puzzle to play next (first unsolved, or the one last open). Must be a puzzle id of `chapter` or earlier; else the first unsolved | `p01` |
+| `solved` | Object `{ pNN: 1 }`; unknown ids dropped; if `pNN` is solved every earlier puzzle is also marked solved | `{}` |
+| `inPuzzle` | `null` or `{ id, state, rung, scene }`: `id` a puzzle id that is not yet solved or is being replayed; `state` is that engine's own state, which is passed to `engine.sanitize(puzzle, state)` and dropped if it returns null; `rung` 0 to 3; `scene` the sky scene index | `null` |
+| `seenPlates` | Subset of `c1..c5` and `end` | `[]` |
+| `choices.fiddler` | `null`, `gave` or `waited` | `null` |
+| `choices.fiddlerPoured` | boolean; true after any glass was poured | `false` |
+| `choices.coin` | `null`, `ran` or `jar` | `null` |
+| `choices.coinMended` | boolean; `jar` with `coinMended` false means Bella comes back at the start of chapter 4 | `false` |
+| `choices.price` | `null`, `low`, `fair` or `high` | `null` |
+| `settings.sound`, `settings.voice` | booleans | `true` |
+| `free.tiles` | At most 12 of `{ id, name, ways, cells }`; `cells` 64 integers 0 to 6 (anything else drops the tile); `name` one of `Sun, Wave, Lemon, Flower, Star, Fish, Moon, Boat`; `ways` 1, 2 or 4; `id` unique string up to 8 characters | `[]` |
+| `free.ring` | At most 6 entries, each a tile id from `free.tiles` or `null` | `[]` |
+| `free.draft` | `null` or `{ cells, ways, name }` (same rules) | `null` |
+| `free.recipes` | At most 8 of `{ taster, L, S, W }`, `taster` one of `hugh, mia, daddy, olivia, mommy`, `L` 0 to 8, `S` 0 to 12, `W` 0 to 12 | `[]` |
+| `legacy` | `null` or `{ days, served, shown }` (integers 0 to 9999, boolean) | `null` |
+| `t` | Integer milliseconds since epoch of the last write, 0 if unknown | `0` |
+
+Sanitising never throws and never returns more than the table allows. Prototype keys (`__proto__`, `constructor`) are ignored by reading only the listed fields with `Object.hasOwn`. Numbers are floored and clamped; strings are matched against allowed lists; arrays are cut to their limits; any exception while sanitising a sub-object drops only that sub-object.
+
+**Autosave.** After every piece placed or taken back, every hint rung, a plate seen, a choice, a solve (before the tile flight), a settings change, a recipe saved, and each studio stroke (debounced 300 ms). Writes are coalesced to at most one per animation frame, flushed on `pagehide` and `visibilitychange: hidden`. A solve is saved before the animation, so a reload never loses a solved puzzle. Reload in a puzzle: the title shows "Continue: <puzzle title>" and restores `inPuzzle` exactly (pieces, hint rung, scene); the intro line is not repeated.
+
+**Title with a save.** "Continue" (primary) shows a small painted label "Chapter 2: Noon" under it (chapter name, plus the puzzle number in the chapter) and goes to the plate not yet seen or to `inPuzzle` or to the next puzzle or to the Lane when `chapter` is `done`. "New game" asks once: the confirm scene of 6.5, voice `newgame.ask`, then `newgame.keep` (the free tiles and recipes and settings stay, `solved`, `choices`, `inPuzzle`, `seenPlates` and `legacy` are cleared, and the old story-save is overwritten, not archived). "Keep my lane" returns to the title. The title without a save (or with only free play data and settings) shows "Begin".
+
+**Migration from v1** (the current stand, `{ v: 1, progress, day, pitcher, pendingDusk }`, or a flat progress object):
+
+| v1 field | Becomes | Why |
+|---|---|---|
+| `progress.coins` | dropped | There is no currency any more |
+| `progress.price` | dropped | The price choice is now the story's fair price beat |
+| `progress.upgrades.*` | dropped | The shop is gone |
+| `progress.badges`, `progress.seen` | dropped | Badges are gone; the pavement replaces them |
+| `progress.days` | `legacy.days` | Kept only to greet a returning player once |
+| `progress.served` | `legacy.served` | Same |
+| `progress.opened`, `progress.fairDays` | dropped | Counters of volume |
+| `day`, `pitcher`, `pendingDusk` | dropped | The day loop is gone |
+| (none) | `chapter: c1`, `puzzle: p01`, `solved: {}`, `choices` null, `free` empty, `settings` defaults | A returning player starts the story at its first chapter |
+
+If `legacy.days > 0` or `legacy.served > 0`, the c1 plate starts with `legacy.welcome` once, then `shown` becomes true. The migrated object is written back as version 2 at the first save. A v1 payload that fails to parse, is the wrong type or has no usable numbers yields a normal fresh save. Gate payloads `{"v":99,"x":[1,` (unparseable) and `{"v":2,"chapter":"zz","done":7,"progress":null}` (field validation: `chapter` becomes `c1`, the rest is ignored) must both mount to the title with "Begin".
+
+## 9. Module plan, hook, scripts and tests
+
+### 9.1 Files (all under `src/games/lemon-lane/` unless stated)
+
+Pure logic (no DOM, node-testable):
+
+| File | Responsibility |
+|---|---|
+| `puzzles.js` | `PUZZLES` (the `puzzles` block of section 4.3, verbatim, frozen), `CHAPTERS`, `puzzleById`, `chapterOf`, `nextUnsolved(solved)` |
+| `story.js` | `STORY` lines (the `story` block, verbatim) and `L(id)` returning `{ who, text }`; throws in tests if an id is missing |
+| `engines/coin.js` | `init(puzzle)`, `place(state, coin)`, `take(state, coin)`, `breakCoin(state, coin, into)`, `diff(puzzle, state)`, `level(puzzle, state)`, `solved(puzzle, state)`, `beamAngle(puzzle, state)`, `nextStep(puzzle, state)`, `enumerate(puzzle)`, `sanitize(puzzle, raw)` |
+| `engines/mix.js` | `init`, `add(state, jug, ingredient)`, `remove`, `taste(puzzle, jug)` returning `sour`, `sweet`, `weak`, `strong` or `good`, `colour(jug)`, `solved`, `nextStep`, `enumerate`, `sanitize` |
+| `engines/tally.js` | `init`, `place(state, row, kind)`, `take`, `covered(puzzle, state, row)`, `answer(state, rowId)`, `solved`, `nextStep`, `enumerate`, `sanitize` |
+| `engines/sky.js` | `weatherOf(cloud, vane)`, `jugsFor(puzzle, weather)`, `init`, `pick(state, weather)`, `setJugs(state, n)`, `ready(puzzle, state)`, `consequence(puzzle, state)` (what the morning shows), `solved`, `nextStep`, `sanitize` |
+| `engines/ledger.js` | `init`, `weigh(puzzle, state, line)`, `edit(state, line, coin, delta)`, `lineDiff`, `sealed`, `solved`, `nextStep`, `sanitize` |
+| `hints.js` | The ladder: `askHint(puzzle, state, rung)` returning `{ rung, line, highlight, step }`; idle wiggle schedule `createIdle({ now })` (25 s, then every 40 s, at most 3) |
+| `save.js` | `SAVE_KEY`, `freshSave`, `parseSave(raw)` (sanitise, migrate v1), `loadSave(store)`, `createSaver(store)` (coalesce, flush), `derived(save)` (chapter items, lane contents, puzzle titles) |
+| `tiles.js` | `STORY_TILES` (the 18 quarters), `expand(quarter, ways)`, `mirror(cells, ways)`, `GLAZES` |
+| `layout.js` | `IPAD_VIEWS` (kept), `sceneLayout(kind, w, h, insets)` returning named rects (bar tiles, sign board, art anchors, controls, coin slots) in CSS px; every rect at least 64 (main 84), none clipped, none overlapping |
+
+View layer (DOM, SVG):
+
+| File | Responsibility |
+|---|---|
+| `game.js` | `mount(root, api)` (keeps the DEV shortcut `?lemon=` or `?stand=`), creates the app |
+| `app.js` | The screen state machine (below), owns the save, the voice, the audio, the timers (all through `later()` with cleanup), `destroy()` |
+| `ui/title.js`, `plate.js`, `counter.js` (coin scale), `jug.js`, `board.js` (tally), `roof.js` (sky), `ledger.js`, `lane.js` (rest and visit), `choice.js`, `studio.js`, `lab.js`, `grownups.js`, `confirm.js`, `chooser.js` | One scene each: `render(root, props)` returning `{ update, destroy, targets }` |
+| `ui/bar.js`, `ui/board-sign.js`, `ui/buttons.js`, `ui/wipe.js` | Top bar, the sign board (text and speaker), tile buttons built on `bindPress`, the painted wipe |
+| `ui/drag.js` | One input layer: pointer events, drag and tap-tap, slop, hit boxes, ghost, return tween, `onPlace(piece, target)`; used by every puzzle view |
+| `art/palette.js`, `brush.js`, `filters.js`, `layers.js` (raster cache), `frame.js`, `people.js`, `props.js` (coin, scale, jug, lemon, glass, purse, bell, cabinet), `scenes.js` (per scene far, mid, near builders and `LIGHTS`), `tile.js` (tile renderer), `icons.js` | Section 6 |
+| `sound.js` | Rewritten effects and beds, music (section 7), same helpers |
+| `speech.js` | Unchanged |
+| `meta.js` | New hub tile (6.10) |
+| `game.css` | All game CSS: tokens, buttons, frame, sign board, layout of bars, `@media (orientation: portrait)`, reduced motion |
+| `test-hook.js` | `installTestHook(app)` for `window.__sparkleTest` |
+
+Other repo files: `src/style.css` (new `@font-face` for Pacifico and Andika, reset only; delete the wood tokens), `public/sw.js` (REQUIRED fonts), `public/fonts/*`, `public/favicon.svg`, `public/manifest.webmanifest`, `index.html`, `scripts/make-icons.mjs`, `README.md`, `package.json` (remove `matter-js`, run `npm uninstall matter-js`), `scripts/play.mjs`, `docs/verify-design.mjs` (kept, still passing, its checks reused by tests). Delete: `toys.js`, `play.js`, `view.js`, `art.js`, `logic.js`, `lines.js`, `src/kit/wood.js`, `src/kit/physics.js` and their tests. Do not touch: `public/voice/**`, `src/voice/**` (only the narrator line `'lemon-lane'` in `NARRATORS` may be re-tuned), `src/audio.js`, `src/gesture.js`, `src/guards.js`, `src/pwa.js`, `src/sound.js`, `vercel.json`.
+
+### 9.2 Screens and flow
+
+`screen` is one of: `title`, `confirm`, `chooser`, `grownups`, `plate`, `puzzle` (with `phase`: `play`, `solved`), `choice`, `rest`, `lane`, `studio`, `lab`. Flow: title, Begin or Continue, plate (first time per chapter), puzzle p(n), solved (tile laid, "Next"), puzzle p(n+1) ... the last puzzle of a chapter, then the chapter's closing story beat (fiddler, stray coin, price), then `rest`. `rest` offers stay (go to `lane`), next (the plate of the next chapter) and free (`chooser`). Home always calls `onHome`. Pressing Back (the "Lane" tile's return) goes to the previous screen with its state.
+
+Transitions use the painted wipe. Every timer, tween and listener is registered with the app and released in `destroy()`. When the page is hidden, loops pause. `hushPointers(500)` is called after each scene change (the existing ghost-tap guard).
+
+### 9.3 `window.__sparkleTest`
+
+Installed in every build (also production). It never changes the game; it only reads. It returns plain data, never DOM nodes:
+
+```
+window.__sparkleTest = {
+  v: 1,
+  state(): { screen, phase, chapter, puzzleId, kind, solvedCount, solved: ['p01', ...], hasSave, choices,
+             line: { id, who, text }, voice: bool, sound: bool, rung, engine }   // engine: kind-specific, e.g. coin {dish: [2,2], purse: {1:3,2:1}, diff: 1, level: false, slots: null}
+  solution(): [ { do: 'place', coin: 2 } | { do: 'break', coin: 2 } | { do: 'add', jug: 0, what: 'lemon' } | { do: 'token', row: 'tue' } | { do: 'pick', weather: 'sun' } | { do: 'jugs', n: 3 } | { do: 'weigh', line: 1 } | { do: 'press', button: 'primary' } ... ]   // the nearest steps from the current pieces, from engine.nextStep
+  targets(): { [name]: { x, y, w, h } }   // viewport pixels, centre-based x and y; only for things on screen now
+  lines(): number    // count of story lines (for tests)
+}
+```
+Target names (stable): `btn:begin`, `btn:continue`, `btn:new`, `btn:free`, `btn:lane`, `btn:grownups`, `btn:home`, `btn:confirm-yes`, `btn:confirm-no`, `plate:next`, `plate:skip`, `btn:primary` (the 84 px action: Hand it over, Pour, Ready, That's my answer), `btn:next`, `btn:hint`, `btn:undo`, `btn:tipout`, `btn:sound`, `btn:voice`, `btn:stay`, `btn:nextchapter`, `btn:freeplay`, `choice:a`, `choice:b`, `choice:c`, `dish`, `pan:left`, `pan:right`, `cabinet`, `coin:<value>:<index>` (index within its row, left to right), `ing:lemon`, `ing:sugar`, `ing:water`, `jug:<i>`, `taste:<i>`, `basket:whole`, `basket:half`, `row:<id>`, `token:<weather>`, `shelf:stand`, `shelf:pantry`, `line:<i>` (ledger rows), `tile:<n>`.
+Test hook dev-only shortcut for the engineer: `?lemon=c3` etc. (section 9.5).
+
+### 9.4 `scripts/play.mjs`
+
+The gate imports `play({ page, shot, reload, assert, tap, drag, viewport, browser })` and needs `{ solved >= 2, continued: true, reset: true }`. It must be fast (about one minute a cell, four cells in six minutes), use only `page.mouse` (via `tap` and `drag`), never tap Home (`onHome` leaves the origin and the gate fails on off-origin requests), never wait for speech (`.onnx` and `.wasm` are blocked in the gate, so the voice falls back or stays silent) and never rely on time beyond short waits. Plan:
+
+1. `await page.waitForFunction(() => window.__sparkleTest?.state().screen === 'title')`; `shot('title')`. Assert `hasSave` false and a `btn:begin` target exists. `tap` it.
+2. In `plate`: `tap` `plate:skip`. Wait for `screen === 'puzzle'`, `puzzleId === 'p01'`; `shot('p01-start')`.
+3. p01 by **drag**: for each `place` step in `solution()`, read `targets()` and `drag` from the first free coin to `dish`; once, use **tap-tap** (`tap` the coin, `tap` the dish) to prove both paths. Assert `engine.level` true; `shot('p01-level')`; `tap` `btn:primary`; wait for `phase === 'solved'`; `shot('p01-solved')`; `tap` `btn:next`.
+4. p02: place one coin by drag; `await reload()`; wait for title; `tap` `btn:continue`; assert `puzzleId === 'p02'` and `engine.dish.length === 1` (the pieces were restored; this also proves **continued**); finish p02 the same way; `solved` is now 2.
+5. `await reload()`; assert the title offers `btn:continue` (and `btn:new`); `tap` `btn:new`; assert `screen === 'confirm'`; `shot('confirm')`; `tap` `btn:confirm-yes`; assert `state().solvedCount === 0` and `chapter === 'c1'` (**reset**).
+6. Return `{ solved: 2, continued: true, reset: true }`.
+Screens captured with `shot(label)` give the gate's screenshot set; the engineer also extends it with `shot` calls at each puzzle kind's first screen for the look-and-improve rounds (not required by the gate).
+
+### 9.5 Tests (`npm test`, node:test)
+
+- `test/lemon-lane-design.test.js`: imports `puzzles.js`, `story.js`; for every puzzle the stored solution is valid and among `engine.enumerate(puzzle)`; solution counts equal the table in 4.2; three hints; every line at most 12 words, a known speaker; every `L('...')` id used in `src` exists (grep); the six strands and five kinds are covered; the last two puzzles have `diff >= 8`; p11 has no solution without `swap`; p17's naive rule differs from the truth; p18's totals agree while two lines tip.
+- `test/lemon-lane-engines.test.js`: per engine: init is not solved; every operation on junk input returns the state unchanged and never throws; `nextStep` applied repeatedly from the start and from 50 seeded random partial states reaches `solved` (at most 40 steps); no state is a failure (nothing returns an error or a lost life); coin `beamAngle` matches 3.2 and is zero exactly at level; mix `taste` returns balance verdicts before strength verdicts (a table of 20 jugs); tally `covered` and the half rule; sky `weatherOf` table; ledger weighing finds exactly the two bad lines.
+- `test/lemon-lane-save.test.js`: round trip; every junk payload (`null`, empty, `{`, `[]`, `"x"`, `{"v":99,"x":[1,`, `{"v":2,"chapter":"zz","done":7,"progress":null}`, huge numbers, wrong types, `__proto__`) yields a valid save and never throws; v1 migration table row by row; `inPuzzle` with a bad id or bad state is dropped; tiles with bad cells are dropped; limits (12 tiles, 6 ring, 8 recipes); a store whose `getItem` and `setItem` throw still returns a playable fresh save; coalesced saver writes once per flush.
+- `test/lemon-lane-layout.test.js`: for every entry of `IPAD_VIEWS` plus `[390, 844, ...]` and each scene kind, `sceneLayout` rects are inside the safe area, at least 64 px (main 84), 72 for bar tiles, do not overlap, and label boxes do not touch.
+- `test/lemon-lane-art.test.js`: `brush` functions are deterministic and valid; `STORY_TILES` are 18 distinct 4 by 4 quarters over the six glazes; `mirror` is symmetric; `people.person` returns markup for every cast id and state without an external URL; no `http` in any art string; palette tokens are valid hex; `src` has no `matter-js` import and no `Fredoka`.
+- `test/lemon-lane-sound.test.js`: every effect runs on the fake audio of `test/voice-fakes.js` without throwing; the cap of 5 voices holds; `Sound off` plays nothing.
+- Kept unchanged: `kit-motion`, `kit-touch`, `press`, `audio-session`, all `voice-*`.
+- The gate (`node /Users/personal/git/sparkle-studio/qa/gate.mjs lemon-lane`) after `npm run build`: four cells (Chrome 1024 by 768 and 768 by 1024; WebKit the same), broken and throwing storage, service worker offline, COEP header.
+
+Dev shortcuts (only in `import.meta.env.DEV`, name `lemon` or `stand` in the query): `c1` to `c5` (chapter with all earlier puzzles solved), `p01` to `p18`, `rest`, `lane`, `studio`, `lab`, `end`, `grownups`, `fiddler`, `coin`, `price`, `confirm`. Production ignores them.
+
+### 9.6 Build order (commit plan; one real step per commit)
+
+1. Fonts, `style.css`, `sw.js`, delete Fredoka; manifest, index.html, theme colours. 2. `npm uninstall matter-js`; delete toys, kit/wood, kit/physics and old tests. 3. `puzzles.js` and `story.js` from the doc blocks, with the design test. 4. `engines/coin.js` and its tests; 5. `mix.js`; 6. `tally.js`; 7. `sky.js`; 8. `ledger.js`; 9. `hints.js`. 10. `save.js` with migration and tests. 11. `tiles.js`. 12. `layout.js` and test. 13. `art/palette.js`, `brush.js`, `filters.js`, `layers.js` and tests. 14. One commit each for people (Audrey, then each cast member, then Rosa, Tomas, Limone), and each state group. 15. `props.js`: coin, scale, jug, lemon, glass, purse, cabinet, bell. 16. `frame.js`, buttons, sign board, top bar, wipe, `game.css` (landscape then portrait). 17. `drag.js`. 18. Scenes in order: title, plate c1, coin counter, then screenshot round 1; jug; board; roof; ledger; lane; choice; studio; lab; grown-ups; confirm; chooser; each followed by a screenshot look and a tuning commit (at least four full rounds). 19. `app.js` wiring: flow, save, choices. 20. `sound.js` sounds, beds, music. 21. `test-hook.js` and `scripts/play.mjs`. 22. Icons, favicon, hub tile, README. 23. Gate, fix, and final tidy (dead code, tests). Chapter by chapter the plates and beats are one commit each.
+
+### 9.7 Budgets and checks
+
+JS about 120 kB gzipped (no dependencies besides the code), far under the 900 kB limit. First paint: the title shows a CSS gradient sky and the sign immediately; layer rasterisation runs after, and the title never waits on fonts (`swap`). Raster cache at most 2 scenes. All SVG ids are scoped per scene to avoid collisions. The gate's layout check warns about any `button` under 60 px: every control is a `button` of at least 64 px with an accessible name; coins are buttons (hit 64) and the dish, scale and jug are `role="img"` regions with `aria-label` that change with state ("Scale: the dish side is lower by 2"). The line is in an `aria-live="polite"` element. Colour is never the only cue: coins carry numerals, taste has face plus words, rows have strokes plus glasses.
+
+## 10. Notes on the gate and on risks
+
+- The gate (`qa/gate.mjs`) needs no change for this design. It runs the four cells at once against one preview server, so the title must be fully painted within about a second even under that load: the title's CSS gradient sky and the sign appear at once, the rasterised layers fade in as they finish (never a blank frame), and all heavy art for later scenes is built on first use, not at load.
+- The gate writes junk to every `sparkle-...` literal under `src/games/lemon-lane`; the design has exactly one (`sparkle-lemon-lane`), and `test/lemon-lane-save.test.js` asserts that by grepping.
+- The gate flags any `button` or `a[href]` under 60 px and any off-screen one, per screen it passes through (title and the final screen); the plan keeps every control at least 64 px, including the Grown-ups tile (64) and the coins (64 hit box).
+- `play.mjs` never taps Home: `onHome` navigates to the hub URL, which is an external request and fails the cell.
+- The voice model download (`.onnx`, `.wasm`) is aborted by the gate; `createSpeech` already falls back to the system voice or silence and never rejects. The game must never wait for speech to finish before it enables a button.
+- Attribution: the studio's commit rule asks for a "Claude Opus 5.6" trailer, the session's own attribution reminder says "Claude Sonnet 5.5"; the commits made while writing this document use the reminder's line.
+- Known trade-offs chosen deliberately: Rosa and Tomas share the narrator's voice because `src/voice/**` is closed; Hugh, Luke and Tristan share a preset; a puzzle can have only one solution when the idea needs it (p03, p07, p10, p12, p13, p14, p16 to p18), and eight puzzles have several.
