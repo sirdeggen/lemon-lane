@@ -211,7 +211,7 @@ export function studioView(app, scene, props) {
     ['rub', 'rub', 'Rub out', () => { tool = 'rub'; }],
     ['undo', 'undo', 'Undo', () => { const p = history.pop(); if (p) { src = p; drawBoard(); persist(); app.sfx.coinBack(); } }],
     ['clear', 'clear', 'Clear', () => askClear()],
-    ['ways', 'ways', '4 ways', () => { ways = ways === 4 ? 2 : ways === 2 ? 1 : 4; if (ways === 2) src = mirror(src, 4).map((v, i) => src[i] || v && false); drawBoard(); persist(); }],
+    ['ways', 'ways', '4 ways', () => { ways = ways === 4 ? 2 : ways === 2 ? 1 : 4; drawBoard(); persist(); }],
     ['name', 'star', name, () => { name = TILE_NAMES[(TILE_NAMES.indexOf(name) + 1) % TILE_NAMES.length]; persist(); }],
   ];
   const toolTiles = toolDefs.map(([id, ic, label, fn], i) => tile(scene.el, { name: `btn:${id}`, icon: ic, label, rect: lay[`tool${i}`], repeat: id === 'undo', onPress: () => {
@@ -231,7 +231,7 @@ export function studioView(app, scene, props) {
   // ---- the box of tiles, save and lay ----------------------------------------------------------------------------------
   const strip = el('div', 'tilebox', { role: 'list', 'aria-label': 'Your tile box' });
   place(strip, lay.strip);
-  strip.style.cssText += `;display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;padding:4px 8px;background:rgba(248,245,236,.94);border:3px solid ${P.cobalt};border-radius:8px;box-shadow:4px 5px 0 rgba(58,58,140,.42)`;
+  strip.style.cssText += `;display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px;overflow:hidden;padding:4px 8px;background:rgba(248,245,236,.94);border:3px solid ${P.cobalt};border-radius:8px;box-shadow:4px 5px 0 rgba(58,58,140,.42)`;
   scene.el.append(strip);
   function drawStrip() {
     strip.replaceChildren();
@@ -368,7 +368,8 @@ export function studioView(app, scene, props) {
     scene.el.append(panel);
   }
 
-  topBar(app, scene, lay, { lane: true, onLane: () => app.go('lane', { back: { screen: 'studio', props: {} } }) });
+  topBar(app, scene, lay, { lane: false });
+  tile(scene.el, { name: 'btn:back', icon: 'back', label: 'Back', rect: lay.back, onPress: () => { if (app.inputReady) { app.sfx.tap(); app.goBack(props.back); } } });
   drawBoard();
   drawStrip();
   paintTools();

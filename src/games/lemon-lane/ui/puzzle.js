@@ -45,7 +45,7 @@ export function puzzleView(app, scene, props) {
     summary: () => view?.summary?.() ?? null,
   };
   app.S.run = run;
-  save.puzzle = puzzle.id;
+  if (!props.replay) save.puzzle = puzzle.id;
 
   const stage = createStage(scene.el, { ch: chNo, w, h, kind: { tally: 'ground', sky: 'roof' }[puzzle.kind] || 'counter', layers: ['far', 'mid', 'near'] });
   scene.el.prepend(el('div', 'sky-fallback'));
@@ -117,7 +117,8 @@ export function puzzleView(app, scene, props) {
 
   function setState(n, info = {}) {
     run.st = n;
-    app.inPuzzleSave(puzzle.id, n, run.rung, run.sceneIdx);
+    // playing a puzzle again from the Lane never touches the story's own place
+    if (!props.replay) app.inPuzzleSave(puzzle.id, n, run.rung, run.sceneIdx);
     view.refresh?.(info);
   }
 
@@ -136,7 +137,7 @@ export function puzzleView(app, scene, props) {
       if (leave) view.glow?.(h1.step);
       else view.perform?.(h1.step);
     }
-    app.inPuzzleSave(puzzle.id, run.st, run.rung, run.sceneIdx);
+    if (!props.replay) app.inPuzzleSave(puzzle.id, run.st, run.rung, run.sceneIdx);
   }
 
   // ---- finishing --------------------------------------------------------------------------

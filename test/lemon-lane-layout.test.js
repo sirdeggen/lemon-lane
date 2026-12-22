@@ -20,8 +20,8 @@ for (const view of IPAD_VIEWS) {
         if (['area', 'paint'].includes(k)) continue;
         const phone = view.w < 600 || view.h < 450;
         assert.ok(r.w >= 64 && r.h >= 64, `${k} is ${r.w}x${r.h}`);
-        if (/^b[1-4]$|primary|back|skip|close|save|laying/.test(k)) assert.ok(r.h >= MAIN, `${k} main action ${r.h} high`);
-        if (/^(home|lane|sound|voice|hint|undo|tipout|time)$/.test(k)) assert.ok(r.w >= TILE && r.h >= TILE - (phone ? 0 : 0), `${k} tile ${r.w}x${r.h}`);
+        if (/^b[1-4]$|primary|skip|close|save|laying/.test(k) || (k === 'back' && kind === 'lane')) assert.ok(r.h >= MAIN, `${k} main action ${r.h} high`);
+        if (/^(home|lane|sound|voice|hint|undo|tipout|time)$/.test(k) || (k === 'back' && kind !== 'lane')) assert.ok(r.w >= TILE && r.h >= TILE - (phone ? 0 : 0), `${k} tile ${r.w}x${r.h}`);
       }
       const all = names.filter((k) => !['area', 'paint', 'barBottom'].includes(k));
       for (let i = 0; i < all.length; i += 1) {

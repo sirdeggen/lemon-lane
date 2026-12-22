@@ -293,7 +293,7 @@ export function counterView(shell, props) {
     const n = coin.place(puzzle, st, value);
     app.sfx.coinTink(value);
     shell.setState(n, { arrived: n.dish.length - 1 });
-    if (mode === 'change') app.speech.speak(numeral(coin.countUp(puzzle, n).at(-1)), 'narrator');
+    if (mode === 'change' && app.save.settings.voice) app.speech.speak(numeral(coin.countUp(puzzle, n).at(-1)), 'narrator');
     return true;
   }
   const NUMERALS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];

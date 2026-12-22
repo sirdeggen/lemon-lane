@@ -257,14 +257,25 @@ export function createApp(root, api) {
       if (doWipe) await wipe.cover(app.o === 'p');
       if (S.dead) return;
       vp = measure();
-      build(screen, props);
-      if (doWipe) await wipe.reveal(app.o === 'p');
+      try {
+        build(screen, props);
+      } catch (e) {
+        // a screen that cannot be built must never leave a child stuck: fall back to the title
+        console.error(e);
+        if (screen !== 'title') build('title', {});
+      } finally {
+        // whatever happens while a screen is built, the wipe goes away and the child is never left under it
+        if (doWipe) await wipe.reveal(app.o === 'p');
+      }
     } finally {
       S.busy = false;
       S.readyAt = now() + HUSH_MS + 250;
       host.classList.remove('blocked');
     }
   };
+
+  /** Go back to where a screen was opened from: the title, or a { screen, props } pair. */
+  app.goBack = (back) => (back && typeof back === 'object' ? app.go(back.screen, back.props) : app.go('title'));
 
   app.rerender = () => {
     if (S.busy || S.screen === 'none') return;

@@ -43,7 +43,8 @@ export function labView(app, scene, props) {
     scale: tile(scene.el, { name: 'tab:scale', icon: 'scale', label: 'Scale', rect: lay.tabScale, wide: true, onPress: () => open('scale') }),
     jug: tile(scene.el, { name: 'tab:jug', icon: 'jug', label: 'Jug', rect: lay.tabJug, wide: true, onPress: () => open('jug') }),
   };
-  topBar(app, scene, lay, { lane: true, onLane: () => app.go('lane', { back: { screen: 'lab', props: { tab } } }) });
+  topBar(app, scene, lay, { lane: false });
+  tile(scene.el, { name: 'btn:back', icon: 'back', label: 'Back', rect: lay.back, onPress: () => { if (app.inputReady) { app.sfx.tap(); app.goBack(props.back); } } });
   const hello = el('div', 'label');
   hello.style.cssText = `left:${lay.paint.x + lay.paint.w / 2 - 190}px;top:${lay.paint.y + 4}px;width:380px;text-align:center;font-size:20px;z-index:3;transition:opacity .4s`;
   hello.textContent = L('lab.hello').text;
@@ -282,7 +283,7 @@ function jugLab(app, scene, holder, lay) {
   }
   // the five tasters, as portraits to tap
   Object.keys(TASTERS).forEach((id, i) => {
-    const r = { x: lay.paint.x + 8 + i * 80, y: lay.paint.y + lay.paint.h - 72 - 0, w: 72, h: 72 };
+    const r = { x: lay.paint.x + 8 + i * 80, y: lay.paint.y + lay.paint.h - 72, w: 72, h: 72 };
     const b = tile(scene.el, { name: `taster:${id}`, rect: r, aria: `${CAST[id].name} will taste`, small: true, onPress: () => { app.sfx.tap(); load(id); } });
     b.innerHTML = `<svg viewBox="40 14 120 120" width="52" height="52" aria-hidden="true">${person(id, 'idle', { bust: true })}</svg>`;
     nodes.push(b);
@@ -301,7 +302,8 @@ function jugLab(app, scene, holder, lay) {
   } });
   saveBtn.querySelector('.lab') && (saveBtn.querySelector('.lab').style.fontSize = '20px');
   const box = el('div', 'recipebox', { role: 'list', 'aria-label': 'Recipe box' });
-  box.style.cssText = `position:absolute;left:${lay.paint.x + 5 * 80 + 16}px;top:${lay.paint.y + lay.paint.h - 72}px;width:${Math.max(120, lay.save.x - (lay.paint.x + 5 * 80 + 16) - 12)}px;height:72px;display:flex;gap:8px;overflow-x:auto;touch-action:pan-x`;
+  const boxRows = app.w < 800 ? 2 : 1;
+  box.style.cssText = `position:absolute;left:${lay.paint.x}px;top:${lay.paint.y + lay.paint.h - 72 - 8 - boxRows * 80}px;width:${lay.paint.w}px;height:${boxRows * 80}px;display:flex;flex-wrap:wrap;align-content:flex-end;gap:8px;overflow:hidden;pointer-events:none`;
   scene.el.append(box);
   function paintBox() {
     box.replaceChildren();
@@ -310,6 +312,7 @@ function jugLab(app, scene, holder, lay) {
       b.style.cssText = `flex:none;width:72px;height:72px;position:relative;background:${P.tile};box-shadow:3px 4px 0 rgba(58,58,140,.42);border:3px solid ${P.cobalt};border-radius:6px;font:700 15px Andika;color:${P.cobaltDeep}`;
       b.innerHTML = `<div style="line-height:1.05">${r.L}L ${r.S}S ${r.W}W</div>`;
       bindPress(b, () => { app.sfx.page(); load(r.taster, r); });
+      b.style.pointerEvents = 'auto';
       box.append(b);
     });
   }

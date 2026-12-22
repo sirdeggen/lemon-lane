@@ -36,5 +36,6 @@ export function chooserView(app, scene, props) {
     scene.el.append(b);
   });
   topBar(app, scene, lay, { lane: false });
+  tile(scene.el, { name: 'btn:back', icon: 'back', label: 'Back', rect: lay.back, onPress: () => { if (app.inputReady) { app.sfx.tap(); app.goBack(props.back); } } });
   return { destroy: () => stage.destroy() };
 }

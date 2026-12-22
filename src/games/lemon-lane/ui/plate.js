@@ -68,7 +68,10 @@ export function plateView(app, scene, props) {
     mendBtn?.remove();
     mendBtn = null;
     const save = app.save;
-    if (item.mend === 'coin') {
+    const kind = item.mend;
+    item.mend = null; // done: Skip no longer stops here
+    item.button = null;
+    if (kind === 'coin') {
       save.choices.coinMended = true;
       app.commit();
       app.say('c4.m2');
@@ -115,9 +118,17 @@ export function plateView(app, scene, props) {
     advance();
   });
   tile(scene.el, { name: 'plate:skip', icon: 'skip', label: 'Skip', rect: lay.skip, aria: 'Skip the story', onPress: () => {
-    if (!app.inputReady) return;
+    if (!app.inputReady || locked) return;
     app.sfx.tap();
     app.silence();
+    // skipping never skips a mend: the stray coin and the thirsty fiddler are still hers to put right
+    const pending = lines.findIndex((l, k) => k >= i && l.mend);
+    if (pending >= 0 && !mendBtn) {
+      i = pending;
+      show(i);
+      return;
+    }
+    if (pending >= 0) return;
     finish();
   } });
   show(0);

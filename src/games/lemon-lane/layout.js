@@ -152,12 +152,13 @@ export function sceneLayout(kind, w, h, ins = {}) {
       return o;
     }
     case 'studio': {
-      const o = bar(f, { lane: true, ribbon: false });
+      const o = bar(f, { lane: false, ribbon: false });
+      o.back = rect(f.l + TILE + GAP, f.t, TILE, TILE);
       const top = f.t + TILE + GAP;
       const bw = f.narrow ? Math.floor((f.w - GAP) / 2) : 190;
       const save = rect(f.l + f.w / 2 - bw - GAP / 2, f.b - MAIN, bw, MAIN);
       const laying = rect(f.l + f.w / 2 + GAP / 2, f.b - MAIN, bw, MAIN);
-      const stripH = 80;
+      const stripH = f.portrait && f.w < 900 ? 164 : 80;
       const strip = rect(f.l, save.y - GAP - stripH, f.w, stripH);
       o.save = save;
       o.laying = laying;
@@ -184,7 +185,8 @@ export function sceneLayout(kind, w, h, ins = {}) {
       return o;
     }
     case 'lab': {
-      const o = bar(f, { lane: true, ribbon: false });
+      const o = bar(f, { lane: false, ribbon: false });
+      o.back = rect(f.l + TILE + GAP, f.t, TILE, TILE);
       const top = f.t + TILE + GAP;
       o.tabScale = rect(f.l + f.w / 2 - 176 - GAP / 2, top, 176, 72);
       o.tabJug = rect(f.l + f.w / 2 + GAP / 2, top, 176, 72);
@@ -199,10 +201,11 @@ export function sceneLayout(kind, w, h, ins = {}) {
     }
     case 'chooser': {
       const o = bar(f, { lane: false, ribbon: false });
+      o.back = rect(f.l + TILE + GAP, f.t, TILE, TILE);
       return o;
     }
     case 'grownups': {
-      const o = bar(f, { lane: false, ribbon: false, home: false });
+      const o = bar(f, { lane: false, ribbon: false });
       o.close = rect(f.r - 168, f.b - MAIN, 168, MAIN);
       return o;
     }

@@ -10,8 +10,6 @@ export function grownupsView(app, scene, props) {
   const panel = el('div', 'panel', { role: 'region', 'aria-label': 'Note for grown-ups' });
   const px = 24;
   place(panel, { x: px + (app.ins.left || 0), y: lay.sound.y + lay.sound.h + 18, w: w - 2 * px - (app.ins.left || 0) - (app.ins.right || 0), h: lay.close.y - (lay.sound.y + lay.sound.h + 18) - 16 });
-  panel.style.overflowY = 'auto';
-  panel.style.touchAction = 'pan-y';
   panel.innerHTML = `<h2>For grown-ups</h2>
 <p><b>What this teaches.</b> Making exact amounts with coins and giving change by counting up; ratio and scaling (a recipe made twice or three times as big keeps its taste); reading and building a picture graph; reading cloud and wind signs to predict tomorrow; and checking work twice, because two mistakes can hide each other.</p>
 <p><b>Something to talk about.</b> Rosa says: "Count twice. Say true." When is it hard to say true? Who can help you put a mistake right?</p>
@@ -19,11 +17,17 @@ export function grownupsView(app, scene, props) {
 <p><b>Credits.</b> Lemon Lane is a Sparkle Games story. The words, pictures and music are made in code. Fonts: Pacifico and Andika, SIL Open Font License. ${VOICE_CREDIT}</p>
 <p><b>Saves.</b> Your progress is kept on this device only.</p>`;
   scene.el.append(panel);
+  // the note always fits: the text shrinks (never below 18 px) instead of scrolling
+  let fs = 22;
+  while (panel.scrollHeight > panel.clientHeight + 2 && fs > 18) {
+    fs -= 1;
+    panel.querySelectorAll('p').forEach((p) => { p.style.fontSize = `${fs}px`; p.style.marginBottom = '8px'; });
+  }
   topBar(app, scene, lay, { lane: false });
   tile(scene.el, { name: 'btn:close', icon: 'close', label: 'Close', rect: lay.close, primary: true, wide: true, onPress: () => {
     if (!app.inputReady) return;
     app.sfx.tap();
-    app.go(props.back === 'title' || !props.back ? 'title' : props.back);
+    app.goBack(props.back);
   } });
   return { destroy() {} };
 }
