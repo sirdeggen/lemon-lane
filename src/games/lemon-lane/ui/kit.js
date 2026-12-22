@@ -1,0 +1,96 @@
+// DOM helpers for the painted controls. Every control is a real <button> with an accessible name.
+import { bindPress } from '../../../press.js';
+import { icon } from '../art/icons.js';
+
+export function el(tag, cls = '', attrs = {}, html = null) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  for (const [k, v] of Object.entries(attrs || {})) if (v != null) node.setAttribute(k, v);
+  if (html != null) node.innerHTML = html;
+  return node;
+}
+
+export function place(node, r) {
+  node.style.left = `${r.x}px`;
+  node.style.top = `${r.y}px`;
+  node.style.width = `${r.w}px`;
+  node.style.height = `${r.h}px`;
+  return node;
+}
+
+/**
+ * A painted tile button. `rect` comes from layout.js. `label` is the word under the icon (and the accessible name).
+ * Returns the button; call `setIcon`, `setLabel`, `setOn` on it through its dataset-free helper object `b.api`.
+ */
+export function tile(parent, { name, icon: ic, label, rect, primary = false, wide = false, onPress, aria, repeat = false, small = false, sizeIcon }) {
+  const b = el('button', `tile${primary ? ' primary' : ''}${wide ? ' wide' : ''}${small ? ' small' : ''}`, { type: 'button', 'aria-label': aria || label, 'data-name': name });
+  const isz = sizeIcon || (rect.h >= 80 ? (wide ? 40 : 34) : 34);
+  const paint = () => {
+    b.innerHTML = `${ic ? icon(ic, isz) : ''}${label ? `<span class="lab">${label}</span>` : ''}`;
+  };
+  paint();
+  if (rect) place(b, rect);
+  bindPress(b, (e) => onPress?.(e, b), { repeat });
+  parent.append(b);
+  b.api = {
+    setIcon(n) {
+      ic = n;
+      paint();
+    },
+    setLabel(t, a) {
+      label = t;
+      b.setAttribute('aria-label', a || t);
+      paint();
+    },
+    setOn(on) {
+      b.classList.toggle('on', !!on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    },
+    setDim(d) {
+      b.classList.toggle('dim', !!d);
+    },
+    wiggle() {
+      b.classList.remove('wiggle');
+      void b.offsetWidth;
+      b.classList.add('wiggle');
+    },
+    glow() {
+      b.classList.remove('glow');
+      void b.offsetWidth;
+      b.classList.add('glow');
+    },
+  };
+  return b;
+}
+
+/** Font scaling: 26 px on a 768 short side, between 0.9x and 1.4x. */
+export const fontScale = (w, h) => Math.max(0.9, Math.min(1.4, Math.min(w, h) / 768));
+
+/** The sign board: a hanging board with the line, a speaker tile and a name plate. */
+export function signBoard(parent, rects, { onRepeat, w, h }) {
+  const board = el('div', 'sign', { role: 'status', 'aria-live': 'polite', 'data-name': 'sign' });
+  place(board, rects.sign);
+  const txt = el('span', 'txt');
+  board.append(txt);
+  const plate = el('span', 'plate');
+  plate.hidden = true;
+  board.append(plate);
+  board.style.fontSize = `${Math.round(26 * fontScale(w, h))}px`;
+  bindPress(board, () => onRepeat?.());
+  parent.append(board);
+  const speaker = tile(parent, { name: 'speaker', icon: 'speaker', label: 'Hear', rect: rects.speaker, aria: 'Hear it again', small: true, onPress: () => onRepeat?.(), sizeIcon: 28 });
+  speaker.style.display = 'flex';
+  return {
+    board,
+    speaker,
+    set(text, who = null) {
+      txt.textContent = text || '';
+      board.classList.toggle('hidden', !text);
+      speaker.style.visibility = text ? 'visible' : 'hidden';
+      plate.hidden = !who;
+      plate.textContent = who || '';
+    },
+  };
+}
+
+export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

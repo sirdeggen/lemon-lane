@@ -1,0 +1,484 @@
+/* Lemon Lane: sun-drenched seaside gouache. Cobalt and white tiles, lemon, bougainvillea, strong shadows. */
+.ll {
+  --cobalt: #1E4FA8;
+  --cobalt-deep: #14327A;
+  --cobalt-light: #5C86D6;
+  --tile: #F8F5EC;
+  --lemon: #F6D336;
+  --lemon-light: #FBE98A;
+  --lemon-deep: #E5A91C;
+  --shadow: rgba(58, 58, 140, 0.42);
+  --u: 1px;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--cobalt);
+  color: var(--cobalt-deep);
+  font-family: Andika, "Trebuchet MS", system-ui, sans-serif;
+  font-weight: 700;
+  touch-action: none;
+}
+
+.ll .scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* The picture: layers and overlays share one cover-scaled box. */
+.ll .stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.ll .stage > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+.ll .stage canvas {
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+.ll .stage canvas.in {
+  opacity: 1;
+}
+.ll .stage svg {
+  overflow: visible;
+}
+.ll .stage .back {
+  pointer-events: none;
+}
+.ll .sky-fallback {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #F6A9A0 0%, #FBD7A8 38%, #BFEFE8 55%, #19B3B1 60%, #E9D5AE 66%, #F8F5EC 100%);
+}
+.ll .grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0.1;
+  background-size: 256px 256px;
+}
+
+/* Tile buttons. */
+.ll .tile {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  border-radius: 7px;
+  background: var(--tile);
+  color: var(--cobalt-deep);
+  box-shadow: 4px 5px 0 var(--shadow);
+  font: 700 20px/1 Andika, "Trebuchet MS", sans-serif;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: transform 90ms ease-out, box-shadow 90ms ease-out;
+  touch-action: none;
+}
+.ll .tile::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 3px solid var(--cobalt);
+  border-radius: 4px;
+  box-shadow: 1.2px 0.8px 0 rgba(92, 134, 214, 0.45);
+  pointer-events: none;
+}
+.ll .tile::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 0 0, var(--cobalt) 0 10px, transparent 11px) top left / 100% 100% no-repeat,
+    radial-gradient(circle at 100% 0, var(--cobalt) 0 10px, transparent 11px) top left / 100% 100% no-repeat,
+    radial-gradient(circle at 0 100%, var(--cobalt) 0 10px, transparent 11px) top left / 100% 100% no-repeat,
+    radial-gradient(circle at 100% 100%, var(--cobalt) 0 10px, transparent 11px) top left / 100% 100% no-repeat;
+  opacity: 0.9;
+  border-radius: 4px;
+}
+.ll .tile > * {
+  position: relative;
+  z-index: 1;
+}
+.ll .tile .ico {
+  display: block;
+  flex: none;
+}
+.ll .tile .lab {
+  margin-top: 1px;
+  font-size: 18px;
+  line-height: 1.05;
+  max-width: 100%;
+  white-space: nowrap;
+  text-align: center;
+}
+.ll .tile.small .lab {
+  font-size: 18px;
+}
+.ll .tile:active,
+.ll .tile.down {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 2px 0 var(--shadow);
+  background: #EFE9D9;
+}
+.ll .tile.primary {
+  background: var(--lemon);
+  font-size: 24px;
+}
+.ll .tile.primary::before {
+  border-color: var(--cobalt-deep);
+}
+.ll .tile.primary .lab {
+  font-size: 24px;
+}
+.ll .tile.dim {
+  opacity: 0.72;
+}
+.ll .tile.on {
+  background: var(--cobalt);
+  color: var(--tile);
+}
+.ll .tile.on::before {
+  border-color: var(--tile);
+}
+.ll .tile.wide {
+  flex-direction: row;
+  gap: 10px;
+}
+.ll .tile.wide .lab {
+  margin-top: 0;
+  font-size: 22px;
+}
+.ll .tile.wiggle {
+  animation: wiggle 1.2s ease-in-out 2;
+}
+.ll .tile.glow {
+  animation: glow 1.3s ease-in-out 3;
+}
+.ll .tile.sel {
+  box-shadow: 4px 5px 0 var(--shadow), 0 0 0 5px var(--lemon-deep);
+}
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(6deg); }
+  50% { transform: rotate(-6deg); }
+  80% { transform: rotate(3deg); }
+}
+@keyframes glow {
+  0%, 100% { filter: none; }
+  50% { filter: drop-shadow(0 0 10px var(--lemon)) brightness(1.08); }
+}
+
+/* The sign board: the line, its speaker, and a name plate. */
+.ll .sign {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 22px;
+  background: var(--tile);
+  border: 4px solid var(--cobalt);
+  border-top: 8px solid var(--lemon);
+  border-radius: 6px;
+  box-shadow: 6px 7px 0 var(--shadow);
+  font-weight: 700;
+  line-height: 1.22;
+  text-align: center;
+  color: var(--cobalt-deep);
+  cursor: pointer;
+  overflow: visible;
+}
+.ll .sign::before,
+.ll .sign::after {
+  content: '';
+  position: absolute;
+  top: -26px;
+  width: 4px;
+  height: 20px;
+  background: #6B4A2E;
+}
+.ll .sign::before { left: 18%; }
+.ll .sign::after { right: 18%; }
+.ll .sign .txt {
+  display: block;
+  max-height: 100%;
+  overflow: hidden;
+}
+.ll .sign .plate {
+  position: absolute;
+  left: 10px;
+  top: -22px;
+  background: var(--lemon);
+  color: var(--cobalt-deep);
+  border: 3px solid var(--cobalt-deep);
+  border-radius: 3px 10px 10px 3px;
+  padding: 2px 12px 3px;
+  font-size: 18px;
+  line-height: 1.1;
+}
+.ll .sign.hidden {
+  visibility: hidden;
+}
+
+/* Top ribbon with the chapter name. */
+.ll .ribbon {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--tile);
+  color: var(--cobalt-deep);
+  border-top: 3px solid var(--cobalt);
+  border-bottom: 3px solid var(--cobalt);
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 3px 4px 0 var(--shadow);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 12px 50%);
+  pointer-events: none;
+  padding: 0 22px;
+  white-space: nowrap;
+}
+
+/* Painted wipe between scenes. */
+.ll .wipe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 50;
+  will-change: transform;
+  background-color: var(--cobalt);
+  visibility: hidden;
+}
+.ll .wipe.live {
+  visibility: visible;
+}
+.ll.blocked .scene {
+  pointer-events: none;
+}
+
+/* Title lettering and sign. */
+.ll .titlesign {
+  position: absolute;
+  transform-origin: 50% 0;
+  pointer-events: none;
+}
+.ll .titlesign svg {
+  display: block;
+  overflow: visible;
+}
+.ll .pacifico {
+  font-family: Pacifico, "Brush Script MT", cursive;
+  font-weight: 400;
+}
+
+/* In-art interactive pieces. */
+.ll svg [data-piece] {
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+}
+.ll svg [data-piece]:focus-visible .focus-ring {
+  stroke: var(--lemon-deep);
+  stroke-width: 4;
+}
+.ll .focus-ring {
+  fill: none;
+  stroke: transparent;
+}
+.ll svg [data-piece].held {
+  cursor: grabbing;
+}
+
+/* People move a little. */
+.ll .person .breath {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: breathe 4s ease-in-out infinite;
+}
+.ll .person .eyes {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: blink 4.6s infinite;
+}
+@keyframes breathe {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(1.012); }
+}
+@keyframes blink {
+  0%, 94%, 100% { transform: scaleY(1); }
+  97% { transform: scaleY(0.08); }
+}
+@keyframes sway {
+  0%, 100% { transform: rotate(-1.2deg); }
+  50% { transform: rotate(1.2deg); }
+}
+@keyframes drift {
+  from { transform: translateX(0); }
+  to { transform: translateX(15px); }
+}
+@keyframes petal {
+  0% { transform: translate(0, 0) rotate(0); opacity: 0; }
+  10% { opacity: 1; }
+  100% { transform: translate(-40px, 220px) rotate(220deg); opacity: 0; }
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes pulse {
+  0%, 100% { opacity: 0.0; transform: scale(0.96); }
+  50% { opacity: 0.85; transform: scale(1.04); }
+}
+@keyframes halo {
+  from { opacity: 0.9; transform: scale(0.6); }
+  to { opacity: 0; transform: scale(1.4); }
+}
+.ll .pulse-ring {
+  fill: none;
+  stroke: var(--lemon-deep);
+  stroke-width: 6;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: pulse 1.4s ease-in-out 3;
+  pointer-events: none;
+}
+.ll .halo {
+  fill: var(--lemon-light);
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: halo 0.6s ease-out forwards;
+  pointer-events: none;
+}
+.ll .loops.paused *,
+.ll.paused svg *,
+.ll.paused .person * {
+  animation-play-state: paused !important;
+}
+.ll .hidden-page * {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ll *,
+  .ll *::before,
+  .ll *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.12s !important;
+  }
+}
+
+/* Notes (grown-ups, chooser, confirm). */
+.ll .panel {
+  position: absolute;
+  background: var(--tile);
+  border: 4px solid var(--cobalt);
+  border-radius: 8px;
+  box-shadow: 6px 8px 0 var(--shadow);
+  padding: 22px 28px;
+  color: var(--cobalt-deep);
+  overflow: hidden;
+}
+.ll .panel h2 {
+  margin: 0 0 10px;
+  font-size: 26px;
+}
+.ll .panel p {
+  margin: 0 0 14px;
+  font-weight: 400;
+  font-size: 22px;
+  line-height: 1.3;
+}
+.ll .panel p b {
+  font-weight: 700;
+}
+.ll .choice {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 10px 8px 12px;
+  background: var(--tile);
+  border: 4px solid var(--cobalt);
+  border-radius: 8px;
+  box-shadow: 5px 6px 0 var(--shadow);
+  font-size: 22px;
+  line-height: 1.12;
+  text-align: center;
+  cursor: pointer;
+  touch-action: none;
+}
+.ll .choice.picked {
+  border-color: var(--cobalt-deep);
+  background: var(--lemon-light);
+  box-shadow: 5px 6px 0 var(--shadow), 0 0 0 6px var(--lemon-deep);
+  transform: translateY(-4px);
+}
+.ll .choice svg {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+}
+.ll .label {
+  position: absolute;
+  padding: 6px 14px;
+  background: var(--tile);
+  border: 3px solid var(--cobalt);
+  border-radius: 6px;
+  box-shadow: 3px 4px 0 var(--shadow);
+  font-size: 20px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.ll .sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+@keyframes tail {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(7deg); }
+}
+.ll .selected .sel { opacity: 1; }
+.ll [data-piece] .sel { opacity: 0; }
+.ll .want { animation: wantpulse 1.6s ease-in-out infinite; }
+@keyframes wantpulse { 0%, 100% { opacity: 0.0; } 50% { opacity: 0.0; } }
+@keyframes signswing {
+  0% { transform: rotate(7deg); }
+  20% { transform: rotate(-5.5deg); }
+  40% { transform: rotate(4deg); }
+  60% { transform: rotate(-2.6deg); }
+  80% { transform: rotate(1.4deg); }
+  100% { transform: rotate(0); }
+}
+@keyframes signsway {
+  0%, 100% { transform: rotate(-0.8deg); }
+  50% { transform: rotate(0.8deg); }
+}
+
+.ll .stage, .ll .stage svg, .ll .stage .layer { pointer-events: none; }
+.ll .stage [data-piece], .ll .stage [data-target], .ll .stage [role=button] { pointer-events: all; }
