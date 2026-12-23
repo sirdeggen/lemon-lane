@@ -55,6 +55,7 @@ export function roofView(shell, props) {
   const vaneG = ns('g', { transform: `translate(${A.vane[0]} ${A.vane[1]})`, role: 'button', tabindex: 0, 'aria-label': 'The weathervane', 'data-name': 'clue:vane' }, skyG);
   const chalk = ns('g', { 'pointer-events': 'none' }, skyG);
 
+  let missedScene = -1; // the evening whose morning did not match: its clue stays circled
   function drawSky(st) {
     const sc = d.scenes[Math.min(st.scene, d.scenes.length - 1)];
     const hit = `<rect x="-170" y="-130" width="340" height="270" fill="transparent" pointer-events="all"/>`;
@@ -70,8 +71,8 @@ export function roofView(shell, props) {
     const home = ns('g', { class: 'shore' }, skyG);
     home.innerHTML = shore(land ? 1100 : 780, land ? 170 : 200, 'lane', `<path d="M-30 6L0 -24L30 6V32H-30Z" fill="#E8EEFF"/><path d="M-6 32V12H6V32Z" fill="${P.lemon}"/>`);
     chalk.replaceChildren();
-    // the chalk circles the clue only after the second miss: the first miss just lets her look again
-    if (st.tries > 1) {
+    // after a morning that did not match, the clue is circled in chalk so she need not remember it
+    if (st.tries > 0 && missedScene === st.scene) {
       const cl = ns('ellipse', { cx: A.cloud[0], cy: A.cloud[1] - 10, rx: 190, ry: 130, fill: 'none', stroke: '#7FD6F2', 'stroke-width': 5, 'stroke-dasharray': '2 0', opacity: 0.95 }, chalk);
       void cl;
       if (sky.clue(puzzle, st) === 'both') ns('ellipse', { cx: A.vane[0], cy: A.vane[1], rx: 100, ry: 70, fill: 'none', stroke: '#7FD6F2', 'stroke-width': 5, opacity: 0.95 }, chalk);
@@ -210,6 +211,7 @@ export function roofView(shell, props) {
     app.S.phase = 'play';
     working = false;
     run.sceneIdx = Math.min(next.scene, d.scenes.length - 1);
+    missedScene = c.fits ? -1 : st.scene;
     if (sky.solved(puzzle, next)) {
       shell.setState(next);
       rosa.set('laugh');
@@ -239,7 +241,7 @@ ${Array.from({ length: Math.min(8, need) }, (_, i) => `<g transform="translate($
     const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
     app.sfx.page();
     await o.animate([{ opacity: 0 }, { opacity: 1 }], { duration: reduced ? 120 : 900, fill: 'forwards' }).finished.catch(() => {});
-    await new Promise((r) => scene.scope.later(r, reduced ? 200 : 1500));
+    await new Promise((r) => scene.scope.later(r, reduced ? 200 : 2800));
     await o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: reduced ? 120 : 800, fill: 'forwards' }).finished.catch(() => {});
     o.remove();
   }

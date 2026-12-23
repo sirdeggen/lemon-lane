@@ -144,10 +144,39 @@ export function createDrag({ svg, art, onDrop, onTap, onTargetTap, onSelect, sfx
       e.preventDefault();
       e.stopPropagation();
       const p = selected;
-      if (onDrop?.(p, t, 'tap') !== false && !p.keep) select(null);
+      const ok = onDrop?.(p, t, 'tap') !== false;
+      if (ok && !p.keep) select(null);
+      else if (ok) holdRepeat(t, e.pointerId);
       return;
     }
     onTargetTap?.(t, e);
+  }
+
+  // Holding a finger on a target while a source is selected keeps adding, one a beat, up to 30 (a jug of 18 units, a row
+  // of 10 glasses): the same move as tapping again, done by waiting. Undo still takes any of it back.
+  function holdRepeat(t, id) {
+    let n = 0;
+    let timer = 0;
+    let beat = 0;
+    const stop = () => {
+      clearTimeout(timer);
+      clearInterval(beat);
+      window.removeEventListener('pointerup', end, true);
+      window.removeEventListener('pointercancel', end, true);
+    };
+    const end = (ev) => {
+      if (ev.pointerId === id) stop();
+    };
+    window.addEventListener('pointerup', end, true);
+    window.addEventListener('pointercancel', end, true);
+    timer = setTimeout(() => {
+      beat = setInterval(() => {
+        const p = selected;
+        if (dead || !p || !p.keep || n >= 30 || onDrop?.(p, t, 'tap') === false) return stop();
+        n += 1;
+      }, 260);
+    }, 520);
+    return stop;
   }
 
   function bgDown(e) {

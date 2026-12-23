@@ -31,7 +31,7 @@ export function chooserView(app, scene, props) {
     bindPress(b, () => {
       if (!app.inputReady) return;
       app.sfx.tap();
-      app.go(p.id, { back: props.back || 'title' });
+      app.go(p.id, { back: { screen: 'chooser', props: { back: props.back || 'title' } } }); // Back from the studio or the lab lands on the chooser again
     });
     scene.el.append(b);
   });

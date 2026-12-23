@@ -85,7 +85,19 @@ export function puzzleView(app, scene, props) {
 
   const active = () => app.S.phase === 'play' && !app.S.busy && app.inputReady;
   const idle = createIdle();
-  scene.scope.on(scene.el, 'pointerdown', () => idle.touch(), { capture: true, passive: true });
+  let touched = false;
+  scene.scope.on(scene.el, 'pointerdown', () => { idle.touch(); touched = true; }, { capture: true, passive: true });
+  // the first time a new kind of material is on the table, a quiet cue after six still seconds: a ring on the piece to
+  // move first. It changes nothing; she can ignore it.
+  const firstOfKind = !props.replay && !resumed && !PUZZLES.some((p) => p.kind === puzzle.kind && save.solved[p.id]);
+  if (firstOfKind) {
+    scene.scope.later(() => {
+      if (touched || app.S.phase !== 'play' || document.hidden) return;
+      const step = planFrom(puzzle, run.st)[0];
+      if (step) view.glow?.(step);
+      view.catWiggle?.();
+    }, 6000);
+  }
   scene.scope.every(() => {
     if (app.S.phase === 'play' && !document.hidden && idle.due()) {
       hintTile.api.wiggle();
@@ -125,6 +137,8 @@ export function puzzleView(app, scene, props) {
     const h1 = askHint(puzzle, run.st, run.rung);
     app.say({ who: 'narrator', text: h1.line });
     view.highlight?.(h1.highlight);
+    // Limone looks (or hops) toward what the ring marks
+    if (run.rung === 1) view.catWiggle?.();
     if (h1.glow) view.glow?.(h1.glow);
     if (h1.perform) {
       const plan = planFrom(puzzle, run.st);
