@@ -100,3 +100,28 @@ test('quitting in front of a choice asks it again; quitting before the ending sh
   save.chapter = 'done';
   assert.deepEqual(continueTarget(save), { to: 'lane' });
 });
+
+test('the stray coin can always be given back: the ending offers it while the jar is heavy', async () => {
+  const save = freshSave();
+  save.choices.fiddler = 'gave';
+  save.choices.coin = 'jar';
+  const lines = plateFor('end', save);
+  const mend = lines.find((l) => l.mend === 'coin');
+  assert.equal(mend.id, 'end.c1');
+  assert.equal(mend.button, 'c4.m.btn');
+  save.choices.coinMended = true;
+  assert.ok(!plateFor('end', save).some((l) => l.mend === 'coin'));
+  // and the shared mend says Audrey's line, then Bella's, once
+  const { mendCoin } = await import('../src/games/lemon-lane/ui/mend.js');
+  const heard = [];
+  const save2 = freshSave();
+  save2.choices.coin = 'jar';
+  const app = { save: save2, commit() {}, say: (id) => heard.push(id), sfx: { coinTink() {} } };
+  const later = [];
+  const scope = { later: (fn) => later.push(fn) };
+  mendCoin(app, scope, () => heard.push('done'));
+  later.forEach((fn) => fn());
+  mendCoin(app, scope);
+  assert.deepEqual(heard, ['c4.m2', 'c4.m3', 'done']);
+  assert.equal(save2.choices.coinMended, true);
+});

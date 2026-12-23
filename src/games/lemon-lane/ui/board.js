@@ -167,6 +167,20 @@ export function boardView(shell, props) {
         strokeCells[r.id] = sg;
       }
       g.innerHTML = inner;
+      // counting by fives: tapping a bundle of five strokes fills the row's glasses up to the end of that bundle (p14, one glass a stroke)
+      if (mine && !sum && d.unit === 1 && !d.half && d.mode === 'build' && !tally.allCovered(puzzle, st)) {
+        const sg = strokeCells[r.id];
+        for (let b = 0; b * 5 < count; b += 1) {
+          const x0 = sg.pos[b * 5] - 14;
+          const x1 = sg.pos[Math.min(count - 1, b * 5 + 4)] + 20;
+          const hit = ns('rect', { x: x0, y: y - 30, width: x1 - x0, height: 60, rx: 14, fill: 'transparent', 'pointer-events': 'all', 'data-name': `bundle:${r.id}:${b}`, class: 'bundle' }, g);
+          hit.addEventListener('pointerdown', (e) => {
+            if (!shell.active() || drag.selected) return;
+            e.stopPropagation();
+            fillTo(r.id, Math.min(count, (b + 1) * 5));
+          });
+        }
+      }
       if (d.mode === 'build') {
         const lab = ns('rect', { x: sx + 36, y: y - rowH / 2 + 4, width: 112, height: rowH - 8, fill: 'transparent', 'pointer-events': 'all', role: 'button', tabindex: 0, 'aria-label': `Choose ${r.label} as the answer`, 'data-name': `label:${r.id}` }, g);
         bindPress(lab, () => { if (shell.active()) rowTap(r.id); });
@@ -221,6 +235,14 @@ export function boardView(shell, props) {
     if (n !== shell.state()) {
       app.sfx.coinBack();
       shell.setState(n);
+    }
+  }
+
+  function fillTo(rowId, n) {
+    let guard = 0;
+    while ((shell.state().rows[rowId] || []).length < n && guard < 30) {
+      guard += 1;
+      if (!addTo(rowId, 'w')) break;
     }
   }
 
