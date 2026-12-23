@@ -97,7 +97,7 @@ test('every person in every state draws, with no outside address and no bad numb
 
 test('props, icons and tiles draw cleanly', () => {
   for (const v of [1, 2, 5, 10]) { noBad(PR.coin(v), `coin ${v}`); noDuplicateAttributes(PR.coin(v), `coin ${v}`); }
-  for (const s of [PR.lemon(1), PR.scaleBase(300), PR.scaleBase(170), PR.scaleBeam({ glow: true }), PR.pan({ glaze: true, hollows: 3 }), PR.purse({ till: true }), PR.cabinet(), PR.tag(7), PR.jugGlass({ cups: 6 }), PR.crate(5), PR.bowl(0.5), PR.spoon(), PR.ewer(1), PR.waterCup(), PR.tastingCup(true), PR.tumbler(), PR.chip('lemon', 3), PR.card('x', [])]) {
+  for (const s of [PR.lemon(1), PR.scaleBase(300), PR.scaleBase(170), PR.scaleBeam({ glow: true }), PR.pan({ glaze: true, hollows: 3 }), PR.purse({ till: true }), PR.cabinet(), PR.tag(7), PR.jugGlass({ cups: 6 }), PR.crate(5), PR.bowl(0.5), PR.spoon(), PR.ewer(1), PR.waterCup(), PR.tastingCup(true), PR.tumbler(), PR.chip('lemon', 3), PR.card('x', []), PR.packedCrate()]) {
     noBad(s, 'prop');
     noDuplicateAttributes(s, 'prop');
   }

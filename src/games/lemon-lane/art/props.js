@@ -2,6 +2,8 @@
 import { P, COIN, mix, tone } from './palette.js';
 import { blob, dab, poly, slab, stroke, rand } from './brush.js';
 import { path, line, circle, blobTone, slabTone, g } from './shapes.js';
+import { tileGroup } from './tile.js';
+import { storyTile } from '../tiles.js';
 
 /** A coin of value v, drawn at radius COIN[v].r around (0, 0). Numeral is live text so the font applies. */
 export function coin(v, { shade = true } = {}) {
@@ -258,4 +260,28 @@ export function card(title, rows) {
 export function jar(heavy = true) {
   const spots = heavy ? [[-24, -22, 2], [10, -16, 1], [28, -34, 5], [-6, -40, 2], [-30, -58, 1], [14, -56, 2], [-16, -74, 5], [20, -78, 1]] : [[-24, -22, 2], [10, -16, 1]];
   return `<g class="jar"><ellipse cx="4" cy="4" rx="58" ry="9" fill="${P.shadow}" opacity="0.32" style="mix-blend-mode:multiply"/>${path('M-46 -108H46V-6Q46 0 40 0H-40Q-46 0 -46 -6Z', '#DFF4F6', { opacity: 0.85 })}${path('M-46 -108H46V-6Q46 0 40 0H-40Q-46 0 -46 -6Z', 'none', { stroke: '#7FA8C8', 'stroke-width': 4 })}${path(slab(-52, -124, 104, 18, 41, 6), '#B8884A')}${spots.map(([x, y, v]) => `<g transform="translate(${x} ${y}) scale(.5)">${coin(v, { shade: false })}</g>`).join('')}${path('M-36 -100L-32 -20', 'none', { stroke: '#FFFFFF', 'stroke-width': 5, opacity: 0.6, 'stroke-linecap': 'round' })}</g>`;
+}
+
+/**
+ * The old lane put away: a wooden box with a stack of painted tiles standing in it and the striped awning folded on top,
+ * and its lid leaning on the side. Origin at the bottom centre; 230 wide. Nothing is crossed out; it is kept safe.
+ */
+export function packedCrate() {
+  let s = `<ellipse cx="6" cy="5" rx="140" ry="13" fill="${P.shadow}" opacity="0.34" style="mix-blend-mode:multiply"/>`;
+  // the tiles, standing in the box like plates in a rack, each a little different
+  const tiles = [[-62, -146, -9, 7], [-22, -154, -2, 12], [20, -152, 5, 15], [58, -142, 11, 20]];
+  tiles.forEach(([x, y, rot, n], i) => {
+    s += `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="-37" y="-33" width="78" height="78" rx="3" fill="${P.shadow}" opacity="0.28"/><g transform="translate(-39 -39)">${tileGroup(storyTile(n), 78, { seed: 9 + i })}</g></g>`;
+  });
+  // the box
+  s += path(slab(-104, -94, 208, 94, 51, 5), '#8E6A3A') + path(slab(-104, -96, 208, 94, 52, 5), '#B8884A');
+  for (let i = 0; i < 3; i += 1) s += path(slab(-98, -88 + i * 28, 196, 22, 60 + i, 3), '#D9A862') + line('M-96 ' + (-66 + i * 28) + 'H96', '#8E6A3A', 2, { opacity: 0.7 });
+  s += path(slab(-108, -100, 216, 14, 55, 3), '#E8BE78') + path('M-90 -100V0M90 -100V0', 'none') + line('M-84 -96V-2M84 -96V-2', '#8E6A3A', 4, { opacity: 0.55 });
+  // the awning folded on the top edge: cobalt and white bands, a rope round it
+  s += path(slab(-92, -128, 184, 34, 70, 6), P.cobaltDeep, { transform: 'translate(2 3)' }) + path(slab(-92, -128, 184, 34, 71, 6), P.tile);
+  for (let i = 0; i < 6; i += 1) s += path(`M${-92 + i * 31 + 8} -127h16v32h-16z`, P.cobalt);
+  s += line('M-46 -131V-92M48 -131V-92', '#C99A55', 5) + line('M-48 -112H52', '#C99A55', 3, { opacity: 0.7 });
+  // the lid leaning on the right side
+  s += `<g transform="translate(128 -6) rotate(8)">${path(slab(-12, -128, 24, 128, 80, 4), '#8E6A3A', { transform: 'translate(2 2)' })}${path(slab(-12, -128, 24, 128, 81, 4), '#C99A55')}${line('M-4 -120V-8', '#8E6A3A', 2, { opacity: 0.6 })}</g>`;
+  return `<g class="packed-crate">${s}</g>`;
 }
