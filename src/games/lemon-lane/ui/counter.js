@@ -11,6 +11,8 @@ import { bindPress } from '../../../press.js';
 import { L } from '../story.js';
 import { cabinetFan } from './fan.js';
 import { nearestIndex } from './kit.js';
+import { scaleShadow } from './shadows.js';
+import { chapterOf } from '../puzzles.js';
 
 const PURSE_COLS = 5;
 const SLOT = 76;
@@ -48,6 +50,7 @@ export function counterView(shell, props) {
   // ---- the scale ---------------------------------------------------------------------------
   const px = G.pivot[0];
   const py = G.pivot[1];
+  scaleShadow(front, chapterOf(puzzle.id).n, { px, py, K, beam: BEAM_LEN, ground: py + (G.pillar - 4) * K });
   const baseG = ns('g', { transform: `translate(${px} ${py}) scale(${K})` });
   baseG.innerHTML = PR.scaleBase(G.pillar);
   const beamG = ns('g', { class: 'beam' });

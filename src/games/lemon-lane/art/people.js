@@ -2,7 +2,7 @@
 // own height, shoulders, head, hair mass, clothes and way of standing. Faces are turned a little, arms bend at the
 // elbow, hands have fingers and a thumb. person(id, state) returns an SVG group string; the view moves, scales and
 // animates the group.
-import { CAST, SKIN } from '../../../cast.js';
+import { CAST, SKIN as CAST_SKIN } from '../../../cast.js';
 import { P, mix, tone } from './palette.js';
 import { blob } from './brush.js';
 import { path, line, circle } from './shapes.js';
@@ -10,7 +10,9 @@ import { path, line, circle } from './shapes.js';
 const INK = P.ink;
 const HEAD = { x: 100, y: 66, rx: 46, ry: 48 };
 const SHADE = P.cast;
-const SKIN_SHADE = P.skinShade;
+// this game's skin is the cast's skin warmed with peach and ochre, its shade leaning violet, like gouache in strong sun
+const SKIN = mix(CAST_SKIN, '#E8A06A', 0.3);
+const SKIN_SHADE = mix(P.skinShade, '#B85F6E', 0.28);
 
 // ---- who is who ---------------------------------------------------------------------------
 // hs: height scale (kids 0.95 to 1.06, grown-ups 1.1 to 1.13), headS: head size, sh: half shoulder width,
@@ -35,12 +37,12 @@ export const PERSON_IDS = Object.keys(PEOPLE);
 // brows: up (raised), one (one raised), sad (inner ends up: worry, never anger), mid.
 
 const FACES = {
-  idle: { eyes: 'open', brows: 'mid', mouth: 'smile' },
+  idle: { eyes: 'open', brows: 'mid', mouth: 'soft' },
   glad: { eyes: 'open', brows: 'up', mouth: 'open', tilt: -3 },
-  thinking: { eyes: 'up', brows: 'one', mouth: 'wry', tilt: -5 },
-  counting: { eyes: 'down', brows: 'mid', mouth: 'small' },
+  thinking: { eyes: 'up', brows: 'focus', mouth: 'focus', tilt: -5 },
+  counting: { eyes: 'down', brows: 'focus', mouth: 'small' },
   handing: { eyes: 'open', brows: 'up', mouth: 'smile' },
-  pouring: { eyes: 'down', brows: 'mid', mouth: 'small', tilt: 2 },
+  pouring: { eyes: 'down', brows: 'focus', mouth: 'small', tilt: 2 },
   squeeze: { eyes: 'squeeze', brows: 'sad', mouth: 'grit' },
   relief: { eyes: 'happy', brows: 'up', mouth: 'smile' },
   run: { eyes: 'open', brows: 'up', mouth: 'open' },
@@ -51,7 +53,7 @@ const FACES = {
   shrug: { eyes: 'open', brows: 'up', mouth: 'wry' },
   thirsty: { eyes: 'droop', brows: 'sad', mouth: 'sigh', tilt: 5 },
   drinking: { eyes: 'happy', brows: 'up', mouth: 'smile' },
-  waiting: { eyes: 'open', brows: 'mid', mouth: 'smile' },
+  waiting: { eyes: 'open', brows: 'mid', mouth: 'soft' },
   playing: { eyes: 'happy', brows: 'up', mouth: 'smile', tilt: -3 },
   // taste faces
   sour: { eyes: 'squeeze', brows: 'sad', mouth: 'pucker', cheeks: 'drawn' },
@@ -91,7 +93,11 @@ export const STATES = Object.keys(FACES);
 function oneEye(x, kind, def, ink, gaze, side) {
   const lash = def.lash ? line(`M${x + side * 9} -1L${x + side * 13} -4M${x + side * 8} -5L${x + side * 11} -9`, ink, 1.8) : '';
   switch (kind) {
-    case 'happy': return line(`M${x - 9} 3Q${x} -9 ${x + 9} 3`, ink, 3.6) + lash;
+    case 'happy': {
+      // smiling eyes: open and a little narrowed, the lower lid pushed up by the cheek, never a bare dash
+      const ball = `M${x - 9.5} 2a9.5 5.6 0 1 0 19 0a9.5 5.6 0 1 0 -19 0`;
+      return path(ball, '#FFFFFF') + circle(x, 2.4, 4.6, def.iris || '#4A3224') + circle(x, 2.4, 2.5, ink) + circle(x - 1.6, 1, 1.3, '#FFFFFF') + path(ball, 'none', { stroke: SKIN_SHADE, 'stroke-width': 1.1 }) + line(`M${x - 11} 1Q${x} -9 ${x + 11} 1`, ink, 3.4) + line(`M${x - 8} 8Q${x} 11 ${x + 8} 8`, SKIN_SHADE, 2) + lash;
+    }
     case 'squeeze': return line(`M${x - 8} -3L${x + 7} 2M${x - 8} 7L${x + 7} 2`, ink, 3);
     case 'heavy': return path(`M${x - 9} 0Q${x} 11 ${x + 9} 0L${x + 9} -3Q${x} -4 ${x - 9} -3Z`, ink) + line(`M${x - 10} -3Q${x} -6 ${x + 10} -3`, ink, 3);
     case 'half': return path(`M${x - 8} 2Q${x} 12 ${x + 8} 2Z`, ink) + line(`M${x - 9} 1L${x + 9} 1`, ink, 3);
@@ -125,6 +131,8 @@ function brows(kind, tx, col) {
     case 'one': return b(`M${68 + tx} 50Q${80 + tx} 46 ${92 + tx} 49`) + b(`M${108 + tx} 40Q${120 + tx} 34 ${132 + tx} 42`);
     // the inner ends lift: worry and thirst, never the scowl
     case 'sad': return b(`M${67 + tx} 55Q${79 + tx} 49 ${92 + tx} 43`) + b(`M${108 + tx} 43Q${121 + tx} 49 ${133 + tx} 55`);
+    // a little frown of attention: the inner ends dip, the outer ends stay high
+    case 'focus': return b(`M${68 + tx} 48Q${80 + tx} 44 ${92 + tx} 49`) + b(`M${108 + tx} 49Q${120 + tx} 44 ${132 + tx} 48`);
     default: return b(`M${68 + tx} 50Q${80 + tx} 45 ${92 + tx} 48`) + b(`M${108 + tx} 48Q${120 + tx} 45 ${132 + tx} 50`);
   }
 }
@@ -137,6 +145,8 @@ function mouth(kind, ink, tx) {
     case 'o': return at('<ellipse cx="0" cy="3" rx="6.5" ry="8.5" fill="#7A2E3A"/>');
     case 'pucker': return at('<ellipse cx="0" cy="2" rx="4.5" ry="5.5" fill="#7A2E3A"/>' + line('M-9 -2Q-5 -6 -2 -2M9 -2Q5 -6 2 -2', ink, 2));
     case 'flat': return at(line('M-10 3Q0 1 10 3', ink, 3.4));
+    case 'soft': return at(line('M-10 0Q0 8 10 0', ink, 3.4) + line('M-11.5 -2Q-12.5 -1 -12 1', ink, 2) + line('M11.5 -2Q12.5 -1 12 1', ink, 2));
+    case 'focus': return at(line('M-7 2Q0 4 7 1', ink, 3.4));
     case 'small': return at(line('M-8 1Q0 7 8 1', ink, 3.4));
     case 'sigh': return at(line('M-8 4Q0 1 8 4', ink, 3));
     case 'wry': return at(line('M-9 4Q0 6 10 -2', ink, 3.4) + line('M11 -3Q13 -4 14 -6', ink, 2.2));
@@ -196,7 +206,8 @@ function hand(kind, side, big) {
   let s = '';
   switch (kind) {
     case 'open':
-      s += four.map((a, i) => tint(fan(a * 1.7, 13 - Math.abs(a) * 1.6 + (i === 1 || i === 2 ? 2 : 0)), 5)).join('') + tint(thumb(11, 0.95), 5.2);
+      // an open hand: fingers together with a little fan, the thumb out to the side
+      s += four.map((a, i) => tint(fan(a * 1.0, 12 - Math.abs(a) * 1.4 + (i === 1 || i === 2 ? 2 : 0)), 5.6)).join('') + tint(thumb(10, 0.9), 5.6);
       break;
     case 'point':
       s += tint('M12 -2l20 -1', 5.2) + [0.4, 1.2, 2].map((a) => tint(`M11 ${(a * 3).toFixed(1)}l7 ${(a * 1.3).toFixed(1)}`, 4.8)).join('') + tint(thumb(8, 0.5), 5);
@@ -253,7 +264,9 @@ function arm(def, side, target, pose) {
   const sl = def.sleeve || 'cap';
   const T = tone(col, { lit: 0.2, shade: 0.3 });
   const off = { transform: 'translate(1.6 2.4)' };
-  let s = line(seg(E, H), SKIN_SHADE, 17, off) + line(seg(S, E), SKIN_SHADE, 20, off) + line(seg(E, H), SKIN, 16) + line(seg(S, E), SKIN, 19);
+  // the forearm is slimmer than the upper arm and narrows to the wrist
+  const W1 = along(E, H, 0.55);
+  let s = line(seg(E, H), SKIN_SHADE, 13, off) + line(seg(S, E), SKIN_SHADE, 20, off) + line(seg(E, W1), SKIN_SHADE, 16, off) + line(seg(E, H), SKIN, 12) + line(seg(E, W1), SKIN, 15) + line(seg(S, E), SKIN, 19);
   if (sl === 'long') {
     const to = along(E, H, 0.78);
     s += line(seg(S, to), T.shade, 22, off) + line(seg(S, to), col, 21) + line(seg(S, to), T.lit, 6, { opacity: 0.5, transform: 'translate(-4 -1)' });

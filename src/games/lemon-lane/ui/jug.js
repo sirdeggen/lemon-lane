@@ -10,6 +10,8 @@ import { createDrag } from './drag.js';
 import { bindPress } from '../../../press.js';
 import { tween, ease } from '../../../kit/motion.js';
 import { L } from '../story.js';
+import { boxShadow } from './shadows.js';
+import { chapterOf } from '../puzzles.js';
 import { CAST } from '../../../cast.js';
 
 // Layouts in art units. Jug x is the centre; base y is where the glass stands on the counter.
@@ -100,6 +102,7 @@ export function jugView(shell, props) {
   });
 
   // jugs, targets, trays and tasting cups
+  lay.jugs.forEach((jp) => boxShadow(front, chapterOf(puzzle.id).n, { x: jp.x, base: jp.base, w: 150, h: 250 }));
   const jugs = lay.jugs.map((jp, i) => {
     const g = ns('g', { transform: `translate(${jp.x} ${jp.base})`, role: 'img', 'aria-label': 'Jug' });
     const hit = ns('rect', { x: -JUGHALF, y: -270, width: JUGHALF * 2, height: 280, fill: 'transparent', 'pointer-events': 'all', 'data-name': `jug:${i}` }, g);

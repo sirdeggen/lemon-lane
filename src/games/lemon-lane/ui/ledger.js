@@ -10,6 +10,7 @@ import { svgEl } from './stage.js';
 import { createDrag } from './drag.js';
 import { tile, nearestIndex } from './kit.js';
 import { bindPress } from '../../../press.js';
+import { scaleShadow } from './shadows.js';
 import { CAST, SKIN } from '../../../cast.js';
 import { L } from '../story.js';
 
@@ -70,6 +71,7 @@ export function ledgerView(shell, props) {
 <circle cx="${lampX}" cy="${lampY}" r="120" fill="url(#lampHalo)" style="mix-blend-mode:screen"/>
 <path d="M${lampX} -10V${lampY - 40}" stroke="#2B2468" stroke-width="4"/>
 <path d="M${lampX - 24} ${lampY - 28}L${lampX + 24} ${lampY - 28}L${lampX + 34} ${lampY + 8}L${lampX - 34} ${lampY + 8}Z" fill="${P.lemonDeep}"/><path d="M${lampX - 28} ${lampY + 6}H${lampX + 28}V${lampY + 34}Q${lampX} ${lampY + 44} ${lampX - 28} ${lampY + 34}Z" fill="#FFE9A0" stroke="${P.lemonDeep}" stroke-width="4"/><path d="M${lampX - 12} ${lampY + 10}Q${lampX} ${lampY + 30} ${lampX + 12} ${lampY + 10}" stroke="#FF9B3E" stroke-width="5" fill="none"/>`;
+  scaleShadow(front, 5, { px, py, K, beam: BEAM, ground: py + (G.pillar - 4) * K });
   const baseG = ns('g', { transform: `translate(${px} ${py}) scale(${K})` });
   baseG.innerHTML = PR.scaleBase(G.pillar);
   const beamG = ns('g', {});

@@ -11,7 +11,7 @@ import { SIZES, L } from './scenes.js';
 
 /** Where the figures' feet stand in each plate, per orientation. */
 export const PLATE_GROUND = {
-  c1: { l: 772, p: 960 }, c2: { l: 770, p: 960 }, c3: { l: 770, p: 960 }, c4: { l: 770, p: 960 }, c5: { l: 770, p: 960 }, c5b: { l: 770, p: 960 }, end: { l: 790, p: 975 },
+  c1: { l: 722, p: 960 }, c2: { l: 720, p: 960 }, c3: { l: 720, p: 960 }, c4: { l: 720, p: 960 }, c5: { l: 720, p: 960 }, c5b: { l: 720, p: 960 }, end: { l: 736, p: 975 },
 };
 
 const dims = (o) => ({ ...SIZES[o] });
