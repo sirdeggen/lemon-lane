@@ -55,3 +55,11 @@ test('on the roof (p16, p17) the book, the weather, the frame, the pantry and th
     }
   }
 });
+
+test('the longest resting choice ("Stay and look") has room in its tile on every tablet, in portrait too', () => {
+  for (const v of IPAD_VIEWS.filter((x) => x.w >= 700 && x.h > x.w)) {
+    const r = sceneLayout('rest', v.w, v.h, v);
+    // an icon, a gap and 13 letters at 20 px need about 190 px inside the border
+    for (const k of ['b1', 'b2', 'b3']) assert.ok(r[k].w >= 228, `${v.w}x${v.h} ${k} is ${r[k].w} wide`);
+  }
+});
