@@ -281,9 +281,7 @@ export function createApp(root, api) {
     if (S.busy || S.screen === 'none') return;
     vp = measure();
     const keep = S.props;
-    const run = S.run;
     build(S.screen, { ...keep, resume: true });
-    S.run = run;
     S.readyAt = now() + 300;
   };
 
