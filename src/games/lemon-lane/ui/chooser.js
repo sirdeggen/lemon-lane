@@ -18,15 +18,22 @@ export function chooserView(app, scene, props) {
   const ph = Math.min(420, land ? h - 220 : Math.floor((h - 260) / 2));
   const panels = [
     { id: 'studio', name: 'Tile Studio', art: `<svg viewBox="0 0 200 170" width="100%" height="100%">${[0, 1, 2, 3].map((i) => `<g transform="translate(${20 + (i % 2) * 82} ${12 + Math.floor(i / 2) * 78}) scale(1.15)">${tileSvg(storyTile(1 + i * 5), 64).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>`).join('')}</svg>` },
-    { id: 'lab', name: 'Stand Lab', art: `<svg viewBox="0 0 200 170" width="100%" height="100%"><g transform="translate(100 52) scale(.5)">${PR.scaleBeam()}</g><g transform="translate(100 52) scale(.5)">${PR.scaleBase(150)}</g><g transform="translate(14 96) scale(.48)">${PR.pan()}</g><g transform="translate(186 96) scale(.48)">${PR.pan({ glaze: true })}</g></svg>` },
+    { id: 'lab', name: 'Stand Lab', art: `<svg viewBox="-45 8 290 170" width="100%" height="100%" preserveAspectRatio="xMidYMid meet"><g transform="translate(100 52) scale(.46)">${PR.scaleBase(150)}</g><g transform="translate(100 52) scale(.46)">${PR.scaleBeam()}</g><g transform="translate(18 100) scale(.44)">${PR.pan()}</g><g transform="translate(182 100) scale(.44)">${PR.pan({ glaze: true })}</g></svg>` },
   ];
   const gap = 28;
   const total = land ? 2 * pw + gap : pw;
   const x0 = (w - total) / 2;
   const y0 = land ? Math.max(lay.home.y + lay.home.h + 24, (h - ph) / 2) : lay.home.y + lay.home.h + 30;
+  // the two doors of free play hang as painted shop signs from one cobalt rail, on cords
+  const railY = lay.home.y + lay.home.h + 14;
+  const rail = el('div', 'shoprail');
+  place(rail, { x: Math.round(x0 - 30), y: railY, w: Math.round(total + 60), h: 16 });
+  scene.el.append(rail);
   panels.forEach((p, i) => {
-    const b = el('button', 'choice', { type: 'button', 'data-name': `btn:${p.id}`, 'aria-label': p.name });
-    place(b, { x: land ? x0 + i * (pw + gap) : x0, y: land ? y0 : y0 + i * (ph + 20), w: pw, h: ph });
+    const b = el('button', 'choice shopsign', { type: 'button', 'data-name': `btn:${p.id}`, 'aria-label': p.name });
+    const by = land ? y0 : y0 + i * (ph + 20);
+    place(b, { x: land ? x0 + i * (pw + gap) : x0, y: by, w: pw, h: ph });
+    b.style.setProperty('--cord', land || i === 0 ? `${Math.max(12, by - railY - 12)}px` : '0px');
     b.innerHTML = `${p.art}<span>${p.name}</span>`;
     bindPress(b, () => {
       if (!app.inputReady) return;

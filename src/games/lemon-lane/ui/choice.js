@@ -1,6 +1,11 @@
 // The story's choices: a thirsty fiddler with no coin, a stray silver coin, a fair price. Two or three painted
 // tiles of equal weight. Tap to choose, tap again to decide, so nothing is chosen by accident. Every choice can be mended.
-import { createStage } from './stage.js';
+import { createStage, svgEl } from './stage.js';
+import { placeCat } from './figures.js';
+import { tileQuad, quadMatrix } from './lane.js';
+import { derived } from '../save.js';
+import { storyTile } from '../tiles.js';
+import { tileGroup } from '../art/tile.js';
 import { placePerson } from './figures.js';
 import { tile, signBoard, el, place } from './kit.js';
 import { topBar } from './bar.js';
@@ -64,6 +69,13 @@ export function choiceView(app, scene, props) {
   const stage = createStage(scene.el, { ch: chNo, w, h, kind: 'ground' });
   scene.el.prepend(el('div', 'sky-fallback'));
   const land = app.o === 'l';
+  // the pavement she has laid so far runs across the foreground, and Limone sleeps in the sun on it
+  const laid = svgEl('g', { 'pointer-events': 'none', class: 'pavement' }, stage.back);
+  for (const n of derived(app.save).tiles) {
+    const g = svgEl('g', { transform: quadMatrix(tileQuad(app.o, n)) }, laid);
+    g.innerHTML = tileGroup(storyTile(n), 64, { seed: n });
+  }
+  placeCat(stage.back, 'sleep', { x: land ? 610 : 430, y: land ? 690 : 800, k: 0.7 });
   const audreyG = placePerson(stage.back, 'audrey', 'idle', { x: land ? 200 : 150, y: land ? 740 : 820, k: land ? 1.32 : 1.25, bust: false, light: LIGHTS[chNo - 1] });
   const guests = beat.cast.map(([id, state]) => placePerson(stage.back, id, state, { x: land ? 1000 : 750, y: land ? 740 : 820, k: land ? 1.32 : 1.25, bust: false, light: LIGHTS[chNo - 1] }));
   const sg = signBoard(scene.el, lay, { onRepeat: () => app.repeat(), w, h });
