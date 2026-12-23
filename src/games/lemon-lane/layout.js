@@ -119,7 +119,7 @@ export function sceneLayout(kind, w, h, ins = {}) {
     case 'confirm': {
       const o = bar(f, { lane: false, ribbon: false });
       const n = kind === 'rest' ? 3 : 2;
-      const bw = Math.min(220, Math.floor((f.w - (n - 1) * GAP) / n));
+      const bw = Math.min(kind === 'confirm' ? 270 : 220, Math.floor((f.w - (n - 1) * GAP) / n));
       const wide = f.narrow || f.portrait;
       const total = n * bw + (n - 1) * GAP;
       const y = f.b - MAIN;

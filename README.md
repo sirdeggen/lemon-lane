@@ -20,7 +20,7 @@ Fonts: Pacifico (the name only) and Andika, both under the SIL Open Font License
 
 ```bash
 npm install
-npm run dev          # ?lemon=c3, p11, rest, lane, studio, lab, end, grownups, fiddler, coin, price, confirm jump to a scene (dev only)
+npm run dev          # ?lemon=c3, p11, rest, rest-c1 to rest-c5, lane, studio, lab, end, grownups, fiddler, coin, price, confirm jump to a scene (dev only)
 npm test             # node:test: puzzles and solvability, engines, save and migration, layout, art, sound, flow
 npm run build        # vite build, then stamps the service worker
 npm run icons        # regenerates the app icons from scripts/make-icons.mjs
