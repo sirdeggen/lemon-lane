@@ -5,6 +5,7 @@ import { P } from '../art/palette.js';
 import { frame } from '../art/frame.js';
 import { placePerson, placeCat } from './figures.js';
 import { svgEl } from './stage.js';
+import * as PR from '../art/props.js';
 import { createDrag } from './drag.js';
 import { bindPress } from '../../../press.js';
 import { L } from '../story.js';
@@ -15,9 +16,24 @@ const COVER = '#7FD6F2';
 
 // Landscape and portrait boxes: the slate, and where the basket stands.
 const LAY = {
-  l: { slate: [50, 120, 830, 520], audrey: [1010, 770], basket: [980, 640], stool: [920, 650] },
-  p: { slate: [30, 400, 840, 440], audrey: [150, 412], basket: [450, 884], stool: [326, 862] },
+  l: { slate: [44, 142, 790, 450], audrey: [1070, 790], basket: [800, 650], cat: [470, 700] },
+  p: { slate: [30, 440, 840, 410], audrey: [150, 440], basket: [450, 896], cat: [650, 900] },
 };
+
+/** A wooden chalkboard frame: four mitred boards with a lit upper edge and a dark lower one, `t` wide, inside the box. */
+function woodFrame(x, y, w, h, t) {
+  const wood = '#9A6233';
+  const lit = '#C28A55';
+  const dark = '#6A3F1E';
+  const tb = (yy, up) => `<path d="M${x} ${yy}H${x + w}${up ? `L${x + w - t} ${yy + t}H${x + t}Z` : `L${x + w - t} ${yy - t}H${x + t}Z`}" fill="${up ? wood : dark}"/>`;
+  let s = tb(y, true) + tb(y + h, false);
+  s += `<path d="M${x} ${y}V${y + h}L${x + t} ${y + h - t}V${y + t}Z" fill="${lit}"/><path d="M${x + w} ${y}V${y + h}L${x + w - t} ${y + h - t}V${y + t}Z" fill="#7E4B27"/>`;
+  s += `<path d="M${x + 2} ${y + 3}H${x + w - 2}" stroke="#D9A672" stroke-width="3" opacity=".7"/>`;
+  // grain
+  for (let i = 0; i < 16; i += 1) s += `<path d="M${x + 14 + i * ((w - 28) / 16)} ${y + 5 + (i % 3) * 4}h${28 + (i % 4) * 10}" stroke="${dark}" stroke-width="1.6" opacity=".28"/>`;
+  s += `<rect x="${x + t}" y="${y + t}" width="${w - 2 * t}" height="${h - 2 * t}" fill="none" stroke="#1B2F36" stroke-width="5" opacity=".55"/>`;
+  return s;
+}
 
 const glass = (half, extra = false) => {
   const fill = half ? `<path d="M-14 -4H14L12 18Q0 22 -12 18Z" fill="${P.lemon}"/>` : `<path d="M-15 -22H15L12 18Q0 22 -12 18Z" fill="${P.lemon}"/>`;
@@ -60,24 +76,38 @@ export function boardView(shell, props) {
   const ns = (name, attrs = {}, parent = front) => svgEl(name, attrs, parent);
 
   const [sx, sy, sw, sh] = A.slate;
-  const audrey = placePerson(back, 'audrey', 'idle', land ? { x: A.audrey[0], y: A.audrey[1], k: 1.2, bust: false } : { x: A.audrey[0], y: A.audrey[1], k: 1.15, bust: true });
-  const limone = placeCat(front, 'watch', { x: land ? 880 : 20, y: land ? 630 : 440, k: 0.5 });
+  const audrey = placePerson(back, 'audrey', 'idle', land ? { x: A.audrey[0], y: A.audrey[1], k: 1.22, bust: false } : { x: A.audrey[0], y: A.audrey[1], k: 1.15, bust: true });
+  // a crate of lemons on the cobbles beside the board fills the foreground
+  if (land) ns('g', { transform: 'translate(150 700)', 'pointer-events': 'none' }).innerHTML = PR.crate(6);
+  const limone = placeCat(front, 'watch', { x: A.cat[0], y: A.cat[1], k: 0.5 });
 
   // the slate and its frame
   const slate = ns('g', { role: 'img', 'aria-label': 'Chalk board' });
-  slate.innerHTML = `<rect x="${sx + 8}" y="${sy + 10}" width="${sw}" height="${sh}" fill="${P.shadow}" opacity="0.36" style="mix-blend-mode:multiply"/><rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" fill="${SLATE}"/><rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" fill="#3C6070" opacity="0.18"/>${frame(sx, sy, sw, sh, 28)}`;
+  // wiped-clean smudges on the slate, then the wooden frame, the chalk ledge with a stub of chalk and a felt eraser
+  const smudge = [[0.18, 0.3, 120, 26], [0.55, 0.62, 160, 22], [0.82, 0.38, 100, 24], [0.4, 0.86, 180, 20], [0.7, 0.9, 110, 18]].map(([fx, fy, rx, ry], i) => `<ellipse cx="${sx + sw * fx}" cy="${sy + sh * fy}" rx="${rx}" ry="${ry}" transform="rotate(${-8 + i * 6} ${sx + sw * fx} ${sy + sh * fy})" fill="#FFFFFF" opacity="${0.05 + (i % 2) * 0.03}"/>`).join('');
+  const ledgeY = sy + sh;
+  slate.innerHTML = `<rect x="${sx + 10}" y="${sy + 12}" width="${sw}" height="${sh + 24}" fill="${P.shadow}" opacity="0.36" style="mix-blend-mode:multiply"/><rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" fill="${SLATE}"/><rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" fill="#3C6070" opacity="0.2"/>${smudge}${woodFrame(sx, sy, sw, sh, 26)}
+<path d="M${sx - 12} ${ledgeY + 2}H${sx + sw + 12}V${ledgeY + 26}H${sx - 12}Z" fill="#8A5428"/><path d="M${sx - 12} ${ledgeY + 2}H${sx + sw + 12}V${ledgeY + 9}H${sx - 12}Z" fill="#C28A55"/>
+<rect x="${sx + sw - 150}" y="${ledgeY - 9}" width="34" height="11" rx="4" fill="${CHALK}"/><rect x="${sx + sw - 104}" y="${ledgeY - 7}" width="20" height="9" rx="4" fill="#F2D7DD"/>
+<rect x="${sx + 70}" y="${ledgeY - 15}" width="64" height="17" rx="4" fill="#5C6D86"/><rect x="${sx + 70}" y="${ledgeY - 15}" width="64" height="6" rx="3" fill="#7F90AA"/><rect x="${sx + 70}" y="${ledgeY - 5}" width="64" height="7" fill="#3D2A18"/>`;
   const content = ns('g', { class: 'slate-content' });
   const rowsG = ns('g', { class: 'rows' });
 
   const rowDefs = sum ? [...d.sumOf.map((id) => d.rows.find((r) => r.id === id)), { id: d.target, label: d.target, count: tally.strokes(puzzle, d.target), build: true }] : d.rows.map((r) => ({ ...r, build: true }));
-  const rowH = sum ? Math.min(104, (sh - 150) / 3) : Math.min(90, (sh - 140) / rowDefs.length);
-  const top = sy + 112;
+  const rowH = sum ? Math.min(104, (sh - 140) / 3) : Math.min(90, (sh - 130) / rowDefs.length);
+  const top = sy + 104;
+  // a left gutter keeps every row's name clear of its strokes, and the strokes clear of the glasses
+  const strokeX = sx + 176;
   const laneX = sx + 330;
-  const laneW = sw - 330 - 52;
+  const laneW = sw - 330 - 44;
+  const STEP = 62;
   const rowY = (i) => top + i * rowH + rowH / 2;
   // the key
   const key = ns('g', { transform: `translate(${sx + 44} ${sy + 64})`, 'pointer-events': 'none' });
   key.innerHTML = `<g transform="translate(14 -10) scale(.9)">${tokenFace(false)}</g><text x="52" y="-2" font-family="Andika, sans-serif" font-weight="700" font-size="28" fill="${CHALK}">${d.unit === 1 ? '= 1 glass' : '= 2 glasses'}</text>${d.half ? `<g transform="translate(290 -10) scale(.9)">${tokenFace(true)}</g><text x="328" y="-2" font-family="Andika, sans-serif" font-weight="700" font-size="28" fill="${CHALK}">= 1 glass</text>` : ''}`;
+
+  // a small painted title, top right, in chalk
+  ns('text', { x: sx + sw - 44, y: sy + 70, 'text-anchor': 'end', 'font-family': 'Andika, sans-serif', 'font-weight': 700, 'font-size': 24, fill: CHALK, opacity: 0.55, 'pointer-events': 'none' }).textContent = 'Glasses sold';
 
   const drag = createDrag({
     svg: front, art, sfx: app.sfx,
@@ -92,8 +122,8 @@ export function boardView(shell, props) {
   const strokeCells = {};
 
   // the basket on its stool: whole glasses, and half glasses in p15
-  const stool = ns('g', { transform: `translate(${A.stool[0]} ${A.stool[1]})` });
   const bw = d.half ? 250 : 170;
+  const stool = ns('g', { transform: `translate(${Math.round(A.basket[0] - (land ? 60 : 124) - (bw / 2 - 40))} ${A.basket[1] + 10})` });
   stool.innerHTML = `<g transform="translate(${land ? 60 : 124} 0)"><ellipse cx="${bw / 2 - 40}" cy="108" rx="${bw / 2 + 36}" ry="14" fill="${P.shadow}" opacity="0.32" style="mix-blend-mode:multiply"/><path d="M${-40} 30Q${bw / 2 - 40} 10 ${bw - 40} 30L${bw - 56} 104Q${bw / 2 - 40} 114 ${-24} 104Z" fill="#C99A55"/><path d="M${-40} 30Q${bw / 2 - 40} 10 ${bw - 40} 30L${bw - 56} 104Q${bw / 2 - 40} 114 ${-24} 104Z" fill="none" stroke="#8E6A3A" stroke-width="4"/>${[0, 1, 2, 3].map((i) => `<path d="M${-34 + i * 3} ${46 + i * 16}Q${bw / 2 - 40} ${36 + i * 16} ${bw - 46 - i * 3} ${46 + i * 16}" stroke="#8E6A3A" stroke-width="3.4" fill="none"/>`).join('')}<path d="M${-40} 30Q${bw / 2 - 40} -4 ${bw - 40} 30" stroke="#8E6A3A" stroke-width="7" fill="none" stroke-linecap="round"/></g>`;
   const sources = ns('g', { class: 'sources' });
 
@@ -120,18 +150,20 @@ export function boardView(shell, props) {
       const g = ns('g', { class: 'row', 'data-row': r.id }, rowsG);
       const count = tally.strokes(puzzle, r.id);
       const covered = mine ? tally.covered(puzzle, st, r.id) : count;
-      let inner = `<text x="${sx + 48}" y="${y + 10}" font-family="Andika, sans-serif" font-weight="700" font-size="${r.label.length > 4 ? 25 : 30}" fill="${st.answer === r.id ? P.lemon : CHALK}">${r.label}</text>`;
+      let inner = `<text x="${sx + 50}" y="${y + 10}" font-family="Andika, sans-serif" font-weight="700" font-size="${r.label.length > 4 ? 24 : 30}" fill="${st.answer === r.id ? P.lemon : CHALK}">${r.label}</text>`;
       inner += `<path d="M${sx + 40} ${y + rowH / 2 - 2}H${sx + sw - 44}" stroke="${CHALK}" stroke-width="1.5" stroke-dasharray="3 7" opacity="0.35"/>`;
       if (sum && r.id === d.target) {
         // the two days joined in one long tally, with a plus between
         const a = tally.strokes(puzzle, d.sumOf[0]);
         const b = tally.strokes(puzzle, d.sumOf[1]);
-        const first = strokesOf(a, sx + 150, y, Math.min(a, covered));
-        const second = strokesOf(b, sx + 150 + first.width + 34, y, Math.max(0, covered - a));
-        inner += first.svg + `<text x="${sx + 150 + first.width + 6}" y="${y + 10}" font-family="Andika, sans-serif" font-weight="700" font-size="30" fill="${CHALK}">+</text>` + second.svg;
+        const first = strokesOf(a, strokeX, y, Math.min(a, covered));
+        const second = strokesOf(b, strokeX + first.width + 34, y, Math.max(0, covered - a));
+        inner += first.svg + `<text x="${strokeX + first.width + 6}" y="${y + 10}" font-family="Andika, sans-serif" font-weight="700" font-size="30" fill="${CHALK}">+</text>` + second.svg;
       } else {
-        const sg = strokesOf(count, sx + 150, y, covered);
+        const sg = strokesOf(count, strokeX, y, covered);
         inner += sg.svg;
+        // the number the strokes make, in chalk beside them
+        inner += `<text x="${(sg.pos[sg.pos.length - 1] ?? strokeX) + 30}" y="${y + 9}" font-family="Andika, sans-serif" font-weight="700" font-size="26" fill="${CHALK}" opacity=".7">${count}</text>`;
         strokeCells[r.id] = sg;
       }
       g.innerHTML = inner;
@@ -146,15 +178,15 @@ export function boardView(shell, props) {
       if (!mine) {
         const finished = r.id === 'tue' ? ['w', 'w', 'h'] : ['w'];
         finished.forEach((k, j) => {
-          const t = ns('g', { transform: `translate(${laneX + 32 + j * 68} ${y})` }, g);
+          const t = ns('g', { transform: `translate(${laneX + 32 + j * STEP} ${y})` }, g);
           t.innerHTML = tokenFace(k === 'h');
         });
         return;
       }
-      for (let j = 0; j < Math.ceil(laneW / 68); j += 1) ns('circle', { cx: laneX + 32 + j * 68, cy: y, r: 6, fill: CHALK, opacity: j < tokens.length ? 0 : 0.28 }, g);
+      for (let j = 0; j < Math.ceil(laneW / STEP); j += 1) ns('circle', { cx: laneX + 32 + j * STEP, cy: y, r: 6, fill: CHALK, opacity: j < tokens.length ? 0 : 0.28 }, g);
       const extras = tally.extra(puzzle, st, r.id);
       tokens.forEach((k, j) => {
-        const t = ns('g', { transform: `translate(${laneX + 32 + j * 68} ${y})`, role: 'button', tabindex: 0, 'aria-label': `Take this ${k === 'h' ? 'half ' : ''}glass off ${r.label}`, 'data-name': `token:${r.id}:${j}` }, g);
+        const t = ns('g', { transform: `translate(${laneX + 32 + j * STEP} ${y})`, role: 'button', tabindex: 0, 'aria-label': `Take this ${k === 'h' ? 'half ' : ''}glass off ${r.label}`, 'data-name': `token:${r.id}:${j}` }, g);
         const hit = Math.max(art.px(64), 76);
         t.innerHTML = `<rect x="${-hit / 2}" y="${-hit / 2}" width="${hit}" height="${hit}" fill="transparent" pointer-events="all"/>${tokenFace(k === 'h', extras[j])}`;
         bindPress(t, () => takeBack(r.id, j));
