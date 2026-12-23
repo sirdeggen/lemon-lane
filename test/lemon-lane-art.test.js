@@ -194,3 +194,13 @@ test('on a tall screen the pavement leaves the corners to the pot and the barrow
   assert.match(laneMid(1, 'p', 'lane:'), /<g/);
   assert.ok(laneMid(1, 'p', 'lane:').length > laneMid(1, 'l', 'lane:').length * 0.5);
 });
+
+test('the supper plate hangs its lanterns in swags down a tall sky, each with its own small halo', async () => {
+  const { plateLayer } = await import('../src/games/lemon-lane/art/plates.js');
+  const { lantern } = await import('../src/games/lemon-lane/art/env.js');
+  const strings = (svg) => (svg.match(/stroke="#5A4A2E" stroke-width="2.4"/g) || []).length;
+  assert.equal(strings(plateLayer('end', 'mid', 'p')), 4);
+  assert.equal(strings(plateLayer('end', 'mid', 'l')), 3);
+  assert.notEqual(lantern(0, 0, 1, '#F28C4B', true, 0.62), lantern(0, 0, 1, '#F28C4B', true));
+  assert.equal(lantern(0, 0, 1, '#F28C4B', false, 0.62), lantern(0, 0, 1, '#F28C4B', false));
+});

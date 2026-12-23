@@ -243,14 +243,14 @@ export function lemonTree(x, y, k, seed, L) {
 }
 
 /** A paper lantern at (x, y): glowing body, ribs, tassel. */
-export function lantern(x, y, k, color = P.terracottaLight, lit = false) {
+export function lantern(x, y, k, color = P.terracottaLight, lit = false, halo = 1) {
   let s = line(`M${x} ${y - 30 * k}V${y - 16 * k}`, '#5A4A2E', 2);
   s += path(blob(x + 2, y + 2, 17 * k, 21 * k, 5), mix(color, P.shadow, 0.3));
   s += path(blob(x, y, 17 * k, 21 * k, 6), lit ? mix(color, P.lemonLight, 0.55) : color);
   s += line(`M${x - 17 * k} ${y}Q${x} ${y + 8 * k} ${x + 17 * k} ${y}M${x - 12 * k} ${y - 14 * k}Q${x} ${y - 8 * k} ${x + 12 * k} ${y - 14 * k}M${x - 12 * k} ${y + 14 * k}Q${x} ${y + 20 * k} ${x + 12 * k} ${y + 14 * k}`, mix(color, P.shadow, 0.4), 1.6);
   s += path(slab(x - 7 * k, y - 24 * k, 14 * k, 6 * k, 3, 1), P.cobaltDeep) + path(slab(x - 6 * k, y + 20 * k, 12 * k, 4 * k, 4, 1), P.cobaltDeep) + line(`M${x} ${y + 24 * k}v${8 * k}`, color, 2.6);
   // a lit lantern throws a halo: a wide orange wash, a pale yellow ring and a hot white core
-  if (lit) s += rgrad(x, y, 150 * k, '#FFA640', 0.34) + rgrad(x, y, 96 * k, P.lemonLight, 0.7) + rgrad(x, y, 34 * k, '#FFFDE8', 0.95);
+  if (lit) s += rgrad(x, y, 150 * k * halo, '#FFA640', 0.34) + rgrad(x, y, 96 * k * halo, P.lemonLight, 0.7) + rgrad(x, y, 34 * k, '#FFFDE8', 0.95);
   return s;
 }
 

@@ -278,17 +278,19 @@ function end(o) {
   };
   const mid = () => {
     let s = cobbles(-20, gy - 20, W + 40, H - gy + 40, 34, Lt, { rows: 6, base: mix(P.stone, '#5C6FB8', 0.4) });
-    // three strings of lit lanterns across the whole picture
-    for (let i = 0; i < 3; i += 1) {
-      const y0 = (land ? 60 : 100) + i * (land ? 70 : 80);
-      const sag = 40 + i * 6;
-      s += line(`M0 ${y0}Q${W / 2} ${y0 + sag * 2} ${W} ${y0 + 20}`, '#5A4A2E', 2.4);
-      const n = 13 - i;
+    // strings of lit lanterns across the whole picture; on a tall screen they hang in four wide swags down the sky, each
+    // lantern with a small halo, so that every one is seen as a lantern and not as one yellow cloud
+    const strings = land ? [[60, 0], [130, 1], [200, 2]] : [[96, 0], [226, 1], [356, 2], [486, 3]];
+    for (const [y0, i] of strings) {
+      const sag = land ? 40 + i * 6 : 64;
+      const slope = land ? 20 : (i % 2 ? -30 : 30);
+      s += line(`M0 ${y0}Q${W / 2} ${y0 + sag * 2} ${W} ${y0 + slope}`, '#5A4A2E', 2.4);
+      const n = land ? 13 - i : 8;
       for (let k = 1; k < n; k += 1) {
         const t = k / n;
         const x = W * t;
-        const y = (1 - t) * (1 - t) * y0 + 2 * t * (1 - t) * (y0 + sag * 2) + t * t * (y0 + 20);
-        s += lantern(x, y + 22, 0.8, [P.terracottaLight, P.lemon, P.bougLight, '#F28C4B'][(k + i) % 4], true);
+        const y = (1 - t) * (1 - t) * y0 + 2 * t * (1 - t) * (y0 + sag * 2) + t * t * (y0 + slope);
+        s += lantern(x, y + 22, land ? 0.8 : 1.0, [P.terracottaLight, P.lemon, P.bougLight, '#F28C4B'][(k + i) % 4], true, land ? 1 : 0.62);
       }
     }
     s += rect(0, 0, W, H, '#1E4FA8', { opacity: 0.1, style: 'mix-blend-mode:multiply' });
