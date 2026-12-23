@@ -6,6 +6,7 @@ import { path, line, circle, rect, cast, scatter } from './shapes.js';
 import { sky, sun, cloud, sea, village, boat, gull, awning, bougainvillea, lemonTree, lantern, star, wall, rgrad, cobbles } from './env.js';
 import { svgDoc } from './filters.js';
 import { SIZES, L } from './scenes.js';
+import { crate } from './props.js';
 
 /** Where things stand, in art units, per orientation. Feet positions for people; tiles in a projected quad. */
 export const LANE = {
@@ -32,7 +33,7 @@ export const LANE = {
     horizon: 260, ground: 330,
     stand: { x: 20, w: 400, counter: 780 },
     fountain: [470, 560], bench: [700, 640], tree: [450, 700], door: [70, 300],
-    tiles: { far: [[190, 610], [720, 610]], near: [[40, 950], [860, 950]] },
+    tiles: { far: [[210, 610], [680, 610]], near: [[130, 930], [690, 930]] },
     ring: [[360, 590], [410, 614], [530, 614], [580, 590], [470, 636], [470, 548]],
     people: {
       audrey: [190, 790, 0.78, 'bust'], mia: [640, 650, 0.62, 'bust'], olivia: [740, 650, 0.62, 'bust'], luke: [370, 650, 0.62, 'full'], tristan: [590, 650, 0.62, 'full'],
@@ -129,9 +130,31 @@ export function laneMid(ch, o, sig) {
       }
     });
   }
+  if (o === 'p') s += laneForeground(Lt);
   s += rect(0, 0, W, H, Lt.wash, { opacity: Lt.washAlpha * 0.5, style: 'mix-blend-mode:screen' });
   if (ch === 5) s += rect(0, 0, W, H, '#1E4FA8', { opacity: 0.14, style: 'mix-blend-mode:multiply' });
   return svgDoc(W, H, s, { seed: 31 + ch });
+}
+
+/**
+ * The near end of a tall lane, beside the pavement: the awning's striped shadow across the cobbles, a pot of
+ * bougainvillea at the left and Rosa's lemon barrow at the right. They stand where the pavement never reaches.
+ */
+function laneForeground(Lt) {
+  let s = '';
+  // the awning's cast stripes, leaning the way this hour's light says
+  const lean = Lt.dx * 160;
+  for (let i = 0; i < 6; i += 1) {
+    const x0 = 20 + i * 132;
+    s += path(`M${x0} 780h58l${lean + 30} 200h-58z`, P.cast, { opacity: 0.1 + Lt.shadowAlpha * 0.08, style: 'mix-blend-mode:multiply' });
+  }
+  // the pot
+  s += `<ellipse cx="70" cy="944" rx="66" ry="12" fill="${P.shadow}" opacity="0.3" style="mix-blend-mode:multiply"/>`;
+  s += bougainvillea(-4, 758, 160, 140, 17, { density: 1.4 });
+  s += path('M24 890L112 890L102 950L34 950Z', P.terracottaDeep, { transform: 'translate(3 3)' }) + path('M24 888L112 888L102 948L34 948Z', P.terracotta) + path('M20 880h96v14h-96z', P.terracottaLight);
+  // the barrow: a wooden tray on two shafts and one wheel, a heap of lemons
+  s += `<g transform="translate(800 946) scale(.9)"><ellipse cx="0" cy="8" rx="150" ry="14" fill="${P.shadow}" opacity="0.3" style="mix-blend-mode:multiply"/>${crate(8)}<g transform="translate(-14 -2)">${path('M-110 -20L-190 -62M110 -20L190 -62', 'none', { stroke: '#6B4A2E', 'stroke-width': 9, 'stroke-linecap': 'round' })}</g>${circle(0, -22, 34, '#6B4A2E')}${circle(0, -22, 24, '#C99A55')}${circle(0, -22, 7, '#6B4A2E')}</g>`;
+  return s;
 }
 
 /** Nothing here changes while she plays: foreground cobbles in front of the pavement and a coil of rope. */

@@ -11,7 +11,7 @@ import * as PR from '../src/games/lemon-lane/art/props.js';
 import { icon, ICON_NAMES, hubIcon } from '../src/games/lemon-lane/art/icons.js';
 import { tileGroup } from '../src/games/lemon-lane/art/tile.js';
 import { buildLayer, SIZES } from '../src/games/lemon-lane/art/world.js';
-import { sigOf } from '../src/games/lemon-lane/art/lane.js';
+import { sigOf, laneMid } from '../src/games/lemon-lane/art/lane.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const noBad = (s, what) => {
@@ -176,4 +176,21 @@ test('the children are drawn as children: round faces, no eyelash wings, and Aud
   assert.match(a, /class="head" transform="translate\([-0-9.]+ 9\)/);
   assert.match(g, /class="head" transform="translate\([-0-9.]+ 9\)/);
   assert.match(person('rosa', 'idle'), /class="head" transform="translate\([-0-9.]+ 0\)/);
+});
+
+test('on a tall screen the pavement leaves the corners to the pot and the barrow, and every tile is a convex quad inside the picture', async () => {
+  const { tileQuad } = await import('../src/games/lemon-lane/ui/lane.js');
+  for (const o of ['l', 'p']) {
+    const { W, H } = SIZES[o];
+    for (let n = 1; n <= 18; n += 1) {
+      const q = tileQuad(o, n);
+      for (const [x, y] of Object.values(q)) {
+        assert.ok(x >= 0 && x <= W && y >= 0 && y <= H, `${o} tile ${n} is inside the picture`);
+        if (o === 'p') assert.ok(x >= 128 && x <= 700, `portrait tile ${n} keeps clear of the pot (left) and the barrow (right)`);
+      }
+      assert.ok(q.tr[0] > q.tl[0] && q.br[0] > q.bl[0] && q.bl[1] > q.tl[1], `${o} tile ${n} has an upright shape`);
+    }
+  }
+  assert.match(laneMid(1, 'p', 'lane:'), /<g/);
+  assert.ok(laneMid(1, 'p', 'lane:').length > laneMid(1, 'l', 'lane:').length * 0.5);
 });
