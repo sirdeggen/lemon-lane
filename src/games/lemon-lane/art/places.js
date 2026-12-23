@@ -233,9 +233,9 @@ function ch4Mid(o, kind = 'counter') {
 
 // ---- Chapter 5: the night ------------------------------------------------------------------------------
 
-function nightSky(o, Lt, hz) {
+function nightSky(o, Lt, hz, clouds = true) {
   const { W, G } = dims(o);
-  let s = sky(W, hz + 30, Lt, 'dryA');
+  let s = sky(W, hz + 30, Lt, 'dryA', { clouds });
   const r = rand(77);
   for (let i = 0; i < 40; i += 1) s += star(r() * W, r() * (hz - 40), 1.6 + r() * 2.8, r() > 0.7 ? '#FFFFFF' : '#FFF3B0');
   const mx = o === 'l' ? 840 : 600;
@@ -245,11 +245,11 @@ function nightSky(o, Lt, hz) {
   return { s, mx, my };
 }
 
-function ch5Far(o) {
+function ch5Far(o, kind) {
   const { W, H, G } = dims(o);
   const Lt = L(5);
   const hz = o === 'l' ? 380 : 360;
-  const { s: sk, mx } = nightSky(o, Lt, hz);
+  const { s: sk, mx } = nightSky(o, Lt, hz, kind !== 'roof'); // on the roof the clouds are the clues, so the painted sky holds none
   let s = sk;
   // the far village with lit windows
   s += hills(W, hz - 60, '#1B2F7A', 4, 20);

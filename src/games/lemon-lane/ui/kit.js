@@ -114,6 +114,11 @@ export function signBoard(parent, rects, { onRepeat, w, h }) {
     board,
     speaker,
     set(text, who = null) {
+      // a later line brings back a board that stepped away
+      for (const n of [board, speaker]) {
+        n.style.opacity = '';
+        n.style.pointerEvents = '';
+      }
       txt.textContent = text || '';
       // a long line shrinks to fit the board (never below 18 px) instead of being cut
       let size = base;

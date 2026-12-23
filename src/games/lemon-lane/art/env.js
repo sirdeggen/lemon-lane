@@ -19,7 +19,7 @@ export function rgrad(cx, cy, r, color, a0 = 0.7, extra = '') {
 }
 
 /** A sky: gradient plus a few dry-brush bands of the lighter colour. `filterId` is a dry filter present in the layer. */
-export function sky(W, H, L, filterId, { bandsNear = null } = {}) {
+export function sky(W, H, L, filterId, { bandsNear = null, clouds = true } = {}) {
   const [a, b, c] = L.sky;
   let s = vgrad(0, 0, W, H, [[0, a], [0.55, b], [1, c]]);
   // two or three deliberate clouds instead of pale bands: soft heaps with a violet belly, placed in the upper sky
@@ -27,7 +27,7 @@ export function sky(W, H, L, filterId, { bandsNear = null } = {}) {
   const night = L.id === 'night';
   const tint = night ? '#7C92D6' : mix(b, '#FFFFFF', 0.62);
   const belly = night ? '#3B4E98' : mix(c, '#B7A4E6', 0.45);
-  for (let i = 0; i < 3; i += 1) {
+  for (let i = 0; i < (clouds ? 3 : 0); i += 1) {
     const w = W * (0.2 + r() * 0.16);
     s += cloud(r() * (W - w), H * (0.06 + i * 0.17) + r() * 20, w, w * 0.2, 5 + i * 3, { tint, belly, alpha: night ? 0.5 : 0.88 });
   }

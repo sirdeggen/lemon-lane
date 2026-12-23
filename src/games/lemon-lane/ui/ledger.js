@@ -69,7 +69,7 @@ export function ledgerView(shell, props) {
   lampG.innerHTML = `<defs><radialGradient id="lampPool" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFC25A" stop-opacity=".95"/><stop offset=".45" stop-color="#FF9B3E" stop-opacity=".42"/><stop offset="1" stop-color="#FF8A2E" stop-opacity="0"/></radialGradient><radialGradient id="lampHalo" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFF0B0" stop-opacity=".95"/><stop offset=".4" stop-color="#FFC25A" stop-opacity=".5"/><stop offset="1" stop-color="#FFB040" stop-opacity="0"/></radialGradient></defs>
 <ellipse cx="${px + 20}" cy="${py + 150 * K}" rx="${land ? 470 : 330}" ry="${land ? 250 : 200}" fill="url(#lampPool)" style="mix-blend-mode:screen" opacity=".62"/>
 <circle cx="${lampX}" cy="${lampY}" r="120" fill="url(#lampHalo)" style="mix-blend-mode:screen"/>
-<path d="M${lampX} -10V${lampY - 40}" stroke="#2B2468" stroke-width="4"/>
+<path d="M${lampX} ${Math.round(art.toArt(0, shell.lay.barBottom + 6)[1])}V${lampY - 40}" stroke="#2B2468" stroke-width="4"/>
 <path d="M${lampX - 24} ${lampY - 28}L${lampX + 24} ${lampY - 28}L${lampX + 34} ${lampY + 8}L${lampX - 34} ${lampY + 8}Z" fill="${P.lemonDeep}"/><path d="M${lampX - 28} ${lampY + 6}H${lampX + 28}V${lampY + 34}Q${lampX} ${lampY + 44} ${lampX - 28} ${lampY + 34}Z" fill="#FFE9A0" stroke="${P.lemonDeep}" stroke-width="4"/><path d="M${lampX - 12} ${lampY + 10}Q${lampX} ${lampY + 30} ${lampX + 12} ${lampY + 10}" stroke="#FF9B3E" stroke-width="5" fill="none"/>`;
   scaleShadow(front, 5, { px, py, K, beam: BEAM, ground: py + (G.pillar - 4) * K });
   const baseG = ns('g', { transform: `translate(${px} ${py}) scale(${K})` });

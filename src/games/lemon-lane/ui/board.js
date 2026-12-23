@@ -171,12 +171,12 @@ export function boardView(shell, props) {
       if (mine && !sum && d.unit === 1 && !d.half && d.mode === 'build' && !tally.allCovered(puzzle, st)) {
         const sg = strokeCells[r.id];
         for (let b = 0; b * 5 < count; b += 1) {
-          const x0 = sg.pos[b * 5] - 14;
-          const x1 = sg.pos[Math.min(count - 1, b * 5 + 4)] + 20;
-          const hit = ns('rect', { x: x0, y: y - 30, width: x1 - x0, height: 60, rx: 14, fill: 'transparent', 'pointer-events': 'all', 'data-name': `bundle:${r.id}:${b}`, class: 'bundle' }, g);
-          hit.addEventListener('pointerdown', (e) => {
+          const a = sg.pos[b * 5] - 18;
+          const z = sg.pos[Math.min(count - 1, b * 5 + 4)] + 24;
+          const wide = Math.max(z - a, art.px(70));
+          const hit = ns('rect', { x: a, y: y - rowH / 2 + 3, width: wide, height: rowH - 6, rx: 14, fill: 'transparent', 'pointer-events': 'all', role: 'button', tabindex: 0, 'aria-label': `Fill the glasses up to ${Math.min(count, (b + 1) * 5)}`, 'data-name': `bundle:${r.id}:${b}`, class: 'bundle' }, g);
+          bindPress(hit, () => {
             if (!shell.active() || drag.selected) return;
-            e.stopPropagation();
             fillTo(r.id, Math.min(count, (b + 1) * 5));
           });
         }

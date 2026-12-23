@@ -17,7 +17,7 @@ import { L } from '../story.js';
 
 const LAY = {
   l: { cloud: [520, 250], vane: [880, 290], book: [30, 500], frame: [440, 646], tokens: [440, 505], pantry: [668, 540], shelf: [668, 664], rosa: [1092, 600] },
-  p: { cloud: [400, 250], vane: [640, 290], book: [24, 540], frame: [470, 660], tokens: [470, 560], pantry: [90, 850], shelf: [490, 850], rosa: [790, 610] },
+  p: { cloud: [400, 250], vane: [640, 290], book: [24, 540], frame: [470, 684], tokens: [470, 556], pantry: [90, 852], shelf: [490, 852], rosa: [790, 610] },
 };
 const NIGHT = '#B8C6F0';
 
@@ -113,7 +113,7 @@ export function roofView(shell, props) {
     // one little jug picture for every jug (a jug is three glasses), the glasses in numerals before them
     g.innerHTML = `${weatherIcon(w).replace('width="58" height="58"', 'width="38" height="38"')}<text x="46" y="27" font-family="Andika, sans-serif" font-weight="700" font-size="21" fill="${P.cobaltDeep}">${glasses}</text>${Array.from({ length: jugs }, (_, j) => `<g transform="translate(${74 + j * 28} 6) scale(.5)">${icon('jugtoken', 48)}</g>`).join('')}`;
   });
-  ns('text', { x: bw * 0.75 - 2, y: bh - 24, 'text-anchor': 'middle', 'font-family': 'Andika, sans-serif', 'font-weight': 700, 'font-size': 18, fill: P.cobalt }, bookG).textContent = 'one jug = 3 glasses';
+  ns('text', { x: bw * 0.75 - 2, y: bh - 24, 'text-anchor': 'middle', 'font-family': 'Andika, sans-serif', 'font-weight': 700, 'font-size': 18, fill: P.cobalt }, bookG).textContent = '1 jug = 3 glasses';
 
   // "Tomorrow": the frame with a slot for the weather, and the three weather tokens; the pantry and the stand shelf for jugs
   const drag = createDrag({

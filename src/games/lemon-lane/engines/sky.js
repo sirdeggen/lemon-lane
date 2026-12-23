@@ -60,7 +60,7 @@ export function consequence(puzzle, st) {
   };
 }
 
-/** Press Ready: if it fits, the scene is done and the next evening comes; if not, count a try and keep the scene. */
+/** Press Ready: if it fits, the scene is done and the next evening comes; if not, count a try, keep the scene and clear her choice. */
 export function press(puzzle, st) {
   if (st.scene >= puzzle.data.scenes.length) return st;
   const s = copy(st);
@@ -71,7 +71,10 @@ export function press(puzzle, st) {
     s.jugs = 0;
     s.log.push(['ok']);
   } else {
+    // the evening returns clean: the morning showed what came, and she chooses again from the sky
     s.tries += 1;
+    s.weather = null;
+    s.jugs = 0;
     s.log.push(['no']);
   }
   return s;

@@ -15,7 +15,7 @@ const CAST_AT = {
   c1: [['rosa', 'wave', 880, 650, 0], ['audrey', 'idle', 330, 250, 0], ['mia', 'wave', 1080, 780, 6]],
   c2: [['audrey', 'counting', 360, 250, 0], ['mia', 'sip', 760, 520, 0], ['olivia', 'wave', 1000, 720, 0]],
   c3: [['audrey', 'idle', 420, 280, 0], ['luke', 'handing', 820, 560, 0], ['bella', 'wave', 1040, 740, 0]],
-  c4: [['audrey', 'idle', 260, 220, 0], ['bella', 'wave', 520, 400, 1], ['daddy', 'hold', 860, 600, 0], ['tristan', 'shrug', 1070, 770, 0]],
+  c4: [['audrey', 'idle', 240, 200, 0], ['bella', 'wave', 490, 390, 1], ['daddy', 'hold', 810, 570, 0], ['tristan', 'shrug', 1010, 730, 0]],
   c5: [['rosa', 'kind-stern', 820, 600, 1], ['audrey', 'idle', 380, 270, 0], ['mommy', 'sip', 1060, 760, 3]],
   c5b: [['rosa', 'kind-stern', 820, 600, 0], ['audrey', 'thinking', 380, 270, 0]],
   end: [['rosa', 'laugh', 840, 600, 0], ['audrey', 'glad', 420, 300, 0], ['mia', 'glad', 190, 130, 0], ['tomas', 'playing', 1050, 770, 0]],

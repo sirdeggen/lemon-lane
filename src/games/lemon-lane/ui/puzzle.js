@@ -89,7 +89,7 @@ export function puzzleView(app, scene, props) {
   scene.scope.on(scene.el, 'pointerdown', () => { idle.touch(); touched = true; }, { capture: true, passive: true });
   // the first time a new kind of material is on the table, a quiet cue after six still seconds: a ring on the piece to
   // move first. It changes nothing; she can ignore it.
-  const firstOfKind = !props.replay && !resumed && !PUZZLES.some((p) => p.kind === puzzle.kind && save.solved[p.id]);
+  const firstOfKind = puzzle.kind !== 'ledger' && !props.replay && !resumed && !PUZZLES.some((p) => p.kind === puzzle.kind && save.solved[p.id]);
   if (firstOfKind) {
     scene.scope.later(() => {
       if (touched || app.S.phase !== 'play' || document.hidden) return;

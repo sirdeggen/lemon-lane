@@ -1162,7 +1162,7 @@ These are the places where building the game showed a flaw or a better way. Ever
 - **The Tile Studio** paints on cells of at least 88 px in four ways and two ways at 1024 wide, and about 56 px when the whole 8 by 8 is hers (the board is one painting surface, not 64 buttons). The Grown-ups tile is 132 by 64 so that its word fits at 18 px.
 - **Chapter 5 asks about the fair price at its start** through the plate sequence (`c5`, the price choice, `c5b`) instead of a tap on the stand's sign later.
 - **Plates** use a farther, smaller counter so that people stand on the cobbles in front of it.
-- **Commit trailer.** The task text asked for "Claude Opus 5.6", while the session's attribution reminder, which the earlier design commits also follow, names "Claude Sonnet 5.5"; the build commits use the reminder's line.
+- **Commit trailer.** The task text asked for "Claude Opus 5.6", while the session's attribution reminder, which the earlier design commits also follow, names "Claude Sonnet 5.5". The commits of round 3 up to "p14: tapping a bundle of five strokes" carry the task's line; every commit after them, and the first two rounds, carry the reminder's. History was not rewritten.
 
 ## Round 2 changes (what the build now does)
 
@@ -1185,5 +1185,7 @@ These are the places where building the game showed a flaw or a better way. Ever
 - **Counting by fives (p14).** Tapping a bundle of five chalk strokes fills that row's glasses up to the end of the bundle; the strokes the glasses cover are still circled in cobalt chalk, so the board shows what was taken.
 - **Hints and help.** The hint ring is cobalt with a white glow and Limone looks; after six still seconds on the first of each new kind of material a quiet ring marks the first piece to move. The sky clue stays circled in chalk after a morning that did not match.
 - **Light.** A hot yellow sun inside a thin orange ring, deliberate clouds in the sky, hard cast shadows under the scale and the jugs, a warm lamp over the night counter, a warm pool on the night plates and a lit lantern on the roof.
-- **Known limits.** The tokens and jugs chosen for a missed evening stay set (so she can change just the part that was wrong). Portrait puzzle stages keep the counter at full size.
+- **Missed evening.** The evening returns clean (no weather, no jugs) with its clue circled in chalk, so she reads the sky again rather than mending one part by luck.
+- **Portrait counters.** The people behind the counter are about a fifth bigger in portrait (`fig` 1.5), so faces, not a wide empty counter, carry the picture.
+- **Lane and rest.** On the lane and at rest the neighbors stand round the pavement, never on it (`LANE.*.lane` and `LANE.*.rest.slots`); the sign board of a rest scene returns for every later line.
 

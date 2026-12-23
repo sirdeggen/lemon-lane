@@ -265,6 +265,8 @@ test('sky: the weather table and the consequences are kind', () => {
   assert.ok(c.short && !c.fits && !c.guessRight);
   const s2 = sky.press(p, s);
   assert.equal(s2.scene, 0, 'a mismatch keeps the evening');
+  assert.equal(s2.tries, 1);
+  assert.ok(s2.weather === null && s2.jugs === 0, 'and the evening returns clean');
   assert.equal(sky.jugsFor(p, 'sun'), 3);
   assert.equal(sky.jugsFor(p, 'cloud'), 2);
   assert.equal(sky.jugsFor(p, 'rain'), 1);

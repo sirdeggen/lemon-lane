@@ -52,12 +52,16 @@ export function laneView(app, scene, props) {
   const lay = app.layout(rest ? 'rest' : 'lane');
   const land = app.o === 'l';
   const A = LANE[app.o];
+  // where the neighbors stand: in two calm rows around the pavement at rest, round it on the lane, never on top of it
   const restAt = {};
-  if (rest) {
-    const focus = REST_FOCUS[props.chapter] || [];
+  {
+    const focus = rest ? REST_FOCUS[props.chapter] || [] : [];
+    const seated = !rest && d.bench ? ['mia', 'olivia'] : [];
     const everyone = [...d.cast, ...(save.chapter === 'done' ? ['rosa'] : [])];
-    [...focus, ...everyone.filter((id) => !focus.includes(id))].filter((id, i, a) => a.indexOf(id) === i && id !== 'audrey').slice(0, 5).forEach((id, i) => {
-      restAt[id] = A.rest.slots[i % A.rest.slots.length];
+    const order = [...focus, ...everyone.filter((id) => !focus.includes(id))].filter((id, i, a) => a.indexOf(id) === i && id !== 'audrey' && !seated.includes(id));
+    const slots = rest ? A.rest.slots : A.lane;
+    order.slice(0, rest ? 5 : slots.length).forEach((id, i) => {
+      restAt[id] = slots[i];
     });
   }
   const skyEl = el('div', 'sky-fallback');
@@ -101,7 +105,7 @@ export function laneView(app, scene, props) {
     const figs = {};
     cast.forEach((id) => {
       // resting scene: Audrey large in front of her stand, and the neighbors in two calm rows, the ones who just built something first
-      const spec = (rest && (id === 'audrey' ? A.rest.audrey : restAt[id] && [...restAt[id], 'full'])) || A.people[id];
+      const spec = (rest && id === 'audrey' ? A.rest.audrey : restAt[id] && [...restAt[id], 'full']) || A.people[id];
       if (!spec) return;
       const [x, y, k, mode] = spec;
       const bust = mode === 'bust';
@@ -121,7 +125,7 @@ export function laneView(app, scene, props) {
       figs[id] = f;
     });
     if ((d.tomasPlays || d.tomasWaits) && (!rest || restAt.tomas)) {
-      const spec = rest && restAt.tomas ? [...restAt.tomas, 'full'] : A.people.tomas;
+      const spec = restAt.tomas ? [...restAt.tomas, 'full'] : A.people.tomas;
       const f = placePerson(people, 'tomas', d.tomasPlays ? 'playing' : 'waiting', { x: spec[0], y: spec[1], k: spec[2], bust: false, light: LIGHTS[chNo - 1] });
       f.g.setAttribute('role', 'button');
       f.g.setAttribute('tabindex', '0');
@@ -285,15 +289,26 @@ export function laneView(app, scene, props) {
       app.say('end.6', { silent: true });
     }
     if (app.pauseDue()) scene.scope.later(() => app.say('rest.pause'), 8000);
-    // on a wide screen the sign board steps away once its two lines are said, so the pavement shows in full
-    if (!lay.sign.w || (w > h && w >= 600)) {
-      scene.scope.later(() => {
-        for (const n of [sign.board, sign.speaker]) {
-          n.style.transition = 'opacity 1.2s ease';
-          n.style.opacity = '0';
-          n.style.pointerEvents = 'none';
-        }
-      }, ch === 'c5' && props.done ? 5000 : 9500);
+    // on a wide screen the sign board steps away a while after its line is said, so the whole pavement shows; any later
+    // line (a name, the pause, a mend) brings it back, and it steps away again after that
+    if (w > h && w >= 600) {
+      let fadeTimer = 0;
+      const arm = (ms) => {
+        scene.scope.clear(fadeTimer);
+        fadeTimer = scene.scope.later(() => {
+          for (const n of [sign.board, sign.speaker]) {
+            n.style.transition = 'opacity 1.2s ease';
+            n.style.opacity = '0';
+            n.style.pointerEvents = 'none';
+          }
+        }, ms);
+      };
+      const baseSet = sign.set;
+      sign.set = (...a) => {
+        baseSet(...a);
+        arm(7000);
+      };
+      arm(ch === 'c5' && props.done ? 5000 : 9500);
     }
   }
 

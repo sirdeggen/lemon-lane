@@ -11,7 +11,7 @@ export const SIZES = { l: { W: 1200, H: 900 }, p: { W: 900, H: 1200 } };
 /** The counter geometry shared by every counter scene (coin, jug, ledger). */
 export const GEOM = {
   l: { horizon: 360, quay: 470, back: 585, front: 700, faceBottom: 830, audreyX: 175, guestX: 1015, pivot: [560, 282], purse: [772, 566], fig: 1.56, pillar: 300, scaleK: 1 },
-  p: { horizon: 330, quay: 412, back: 470, front: 880, faceBottom: 985, audreyX: 195, guestX: 705, pivot: [450, 540], purse: [262, 792], fig: 1.28, pillar: 170, scaleK: 0.86 },
+  p: { horizon: 330, quay: 412, back: 470, front: 880, faceBottom: 985, audreyX: 195, guestX: 705, pivot: [450, 540], purse: [262, 792], fig: 1.5, pillar: 170, scaleK: 0.86 },
 };
 
 export const L = (ch) => LIGHTS[Math.max(0, Math.min(4, ch - 1))];
