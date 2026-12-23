@@ -79,7 +79,7 @@ export function puzzleView(app, scene, props) {
   const hintTile = tile(scene.el, { name: 'btn:hint', icon: 'hint', label: 'Hint', rect: lay.hint, onPress: () => hint() });
   const prim = PRIMARY[puzzle.kind];
   let primary = null;
-  if (prim) primary = tile(scene.el, { name: 'btn:primary', icon: prim.icon, label: prim.label, rect: lay.primary, primary: true, wide: true, onPress: () => active() && view.primary?.() });
+  if (prim) primary = tile(scene.el, { name: 'btn:primary', icon: prim.icon, label: lay.primary.w < 190 && prim.label === 'Hand it over' ? 'Hand over' : prim.label, rect: lay.primary, primary: true, wide: true, onPress: () => active() && view.primary?.() });
   const next = tile(scene.el, { name: 'btn:next', icon: 'next', label: 'Next', rect: lay.primary, primary: true, wide: true, onPress: () => goNext() });
   next.style.display = 'none';
 

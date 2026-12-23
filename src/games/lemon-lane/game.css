@@ -148,6 +148,15 @@
 .ll .tile.dim {
   opacity: 0.72;
 }
+/* a Ready, Pour or Hand it over which is not yet ready: a quiet cream tile with its word at full strength, never a washed-out one */
+.ll .tile.primary.dim {
+  opacity: 1;
+  background: #ece6d2;
+  color: var(--cobalt-deep);
+}
+.ll .tile.primary.dim .lab {
+  color: var(--cobalt-deep);
+}
 .ll .tile.on {
   background: var(--cobalt);
   color: var(--tile);

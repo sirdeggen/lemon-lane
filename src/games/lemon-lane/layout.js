@@ -66,7 +66,7 @@ function sign(f, left, right, bottom, height = 96) {
 
 function puzzleLayout(f) {
   const o = bar(f);
-  const primW = f.narrow ? 150 : 208;
+  const primW = f.narrow ? 176 : 208;
   const primary = rect(f.r - primW, f.b - MAIN, primW, MAIN);
   // hint sits left of the action, on the same row, so it never covers the counter's purse
   let hint;

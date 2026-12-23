@@ -20,7 +20,7 @@ const LAY = {
   },
   p: {
     one: { jugs: [{ x: 450, base: 700 }], crate: [120, 800], bowl: [240, 806], ewer: [770, 796], tray: [450], cup: [{ x: 700, y: 706 }], card: [325, 225], glasses: [260, 860] },
-    two: { jugs: [{ x: 265, base: 648 }, { x: 635, base: 648 }], crate: [170, 862], bowl: [300, 866], ewer: [720, 856], tray: [265, 635], cup: [{ x: 70, y: 664 }, { x: 830, y: 664 }], card: [325, 225], glasses: [330, 880] },
+    two: { jugs: [{ x: 265, base: 648 }, { x: 635, base: 648 }], crate: [170, 862], bowl: [300, 866], ewer: [720, 856], tray: [265, 635], cup: [{ x: 104, y: 664 }, { x: 796, y: 664 }], card: [325, 225], glasses: [330, 880] },
   },
 };
 const JUGHALF = 100;
