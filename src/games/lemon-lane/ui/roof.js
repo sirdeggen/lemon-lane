@@ -15,8 +15,8 @@ import { icon } from '../art/icons.js';
 import { L } from '../story.js';
 
 const LAY = {
-  l: { cloud: [520, 250], vane: [880, 290], book: [30, 500], frame: [440, 610], tokens: [440, 505], pantry: [690, 530], shelf: [690, 660], rosa: [1135, 600] },
-  p: { cloud: [400, 250], vane: [640, 290], book: [24, 540], frame: [470, 620], tokens: [470, 560], pantry: [90, 830], shelf: [490, 830], rosa: [800, 610] },
+  l: { cloud: [520, 250], vane: [880, 290], book: [30, 500], frame: [440, 646], tokens: [440, 505], pantry: [668, 540], shelf: [668, 664], rosa: [1092, 600] },
+  p: { cloud: [400, 250], vane: [640, 290], book: [24, 540], frame: [470, 660], tokens: [470, 560], pantry: [90, 850], shelf: [490, 850], rosa: [790, 610] },
 };
 const NIGHT = '#B8C6F0';
 
@@ -25,6 +25,12 @@ function cloudArt(kind) {
   if (kind === 'stratus') return `<g>${[0, 1, 2].map((i) => path(slab(-170 + i * 18, -24 + i * 26, 340 - i * 30, 26, 11 + i, 13), ['#8D98B8', '#A2ACCA', '#7C88AA'][i])).join('')}${path(slab(-150, -34, 280, 14, 17, 7), '#B9C2DC', { opacity: 0.8 })}</g>`;
   return `<g>${path(blob(0, 20, 130, 54, 3), '#44507E')}${path(blob(-30, -34, 70, 66, 4), '#56649A')}${path(blob(26, -56, 60, 56, 5), '#6A79AE')}${path(blob(-6, -96, 40, 34, 6), '#8392C4')}${path(blob(70, -20, 70, 40, 7), '#4C5A8E')}${path(blob(-12, -110, 62, 18, 8), '#A5B2DA', { opacity: 0.85 })}${path('M-8 40L14 40L2 70L22 70L-14 118L-4 80L-20 80Z', P.lemon)}</g>`;
 }
+
+/** A painted wooden label plate: tile white inside a cobalt edge, the word in cobalt. `x` is its left edge, `y` its middle. */
+const plank = (text, x, y, size = 21) => {
+  const w = Math.round(text.length * size * 0.56 + 30);
+  return `<g pointer-events="none" transform="translate(${x} ${y})"><rect x="3" y="-14" width="${w}" height="40" rx="7" fill="${P.shadow}" opacity=".3"/><rect y="-18" width="${w}" height="40" rx="7" fill="${P.tile}" stroke="${P.cobalt}" stroke-width="3.5"/><rect x="4" y="-14" width="${w - 8}" height="6" rx="3" fill="${P.lemon}" opacity=".85"/><text x="${w / 2}" y="9" text-anchor="middle" font-family="Andika, sans-serif" font-weight="700" font-size="${size}" fill="${P.cobaltDeep}">${text}</text></g>`;
+};
 
 const weatherIcon = (w) => icon(w === 'sun' ? 'sun' : w === 'cloud' ? 'cloud' : 'rain', 58);
 
@@ -40,7 +46,7 @@ export function roofView(shell, props) {
   const ns = (name, attrs = {}, parent = front) => svgEl(name, attrs, parent);
   run.sceneIdx = Math.min(run.st.scene, d.scenes.length - 1);
 
-  const rosa = placePerson(back, 'rosa', 'kind-stern', { x: A.rosa[0], y: A.rosa[1], k: land ? 1.05 : 0.95, bust: true });
+  const rosa = placePerson(back, 'rosa', 'kind-stern', { x: A.rosa[0], y: A.rosa[1], k: 0.95, bust: true });
   const limone = placeCat(front, 'watch', { x: land ? 380 : 20, y: land ? 440 : 520, k: 0.5 });
 
   // sky window: cloud, vane and the two shores
@@ -57,7 +63,7 @@ export function roofView(shell, props) {
     const toSea = sc.vane === 'sea';
     vaneG.innerHTML = `<rect x="-60" y="-90" width="120" height="${land ? 260 : 240}" fill="transparent" pointer-events="all"/><path d="M-4 30V${land ? 230 : 220}" stroke="#2B2468" stroke-width="10" stroke-linecap="round"/><path d="M-26 40H26M0 14V66" stroke="#2B2468" stroke-width="5" stroke-linecap="round"/><g transform="scale(${toSea ? -1 : 1} 1)"><path d="M-48 -6L44 -6L44 -20L76 0L44 20L44 6L-48 6L-62 -10L-62 10Z" fill="${P.lemon}" stroke="#2B2468" stroke-width="3.4" stroke-linejoin="round" transform="translate(0 0)"/></g><circle r="8" fill="#2B2468"/>`;
     // the shores: a wave on the left, a house on the right, named
-    const shore = (x, y, label, art_) => `<g transform="translate(${x} ${y})" pointer-events="none">${art_}<rect x="-40" y="34" width="80" height="34" rx="6" fill="${P.tile}" stroke="${P.cobalt}" stroke-width="3"/><text y="59" text-anchor="middle" font-family="Andika, sans-serif" font-weight="700" font-size="22" fill="${P.cobaltDeep}">${label}</text></g>`;
+    const shore = (x, y, label, art_) => `<g transform="translate(${x} ${y})" pointer-events="none">${art_}${plank(label, -(label.length * 21 * 0.56 + 30) / 2, 52)}</g>`;
     skyG.querySelectorAll('.shore').forEach((n) => n.remove());
     const sea = ns('g', { class: 'shore' }, skyG);
     sea.innerHTML = shore(land ? 110 : 90, land ? 270 : 330, 'sea', `<path d="M-30 0Q-15 -16 0 0Q15 16 30 0" stroke="#E8EEFF" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-30 14Q-15 -2 0 14Q15 30 30 14" stroke="#9BC4F0" stroke-width="5" fill="none" stroke-linecap="round"/>`);
@@ -87,15 +93,16 @@ export function roofView(shell, props) {
   const pg = [['cumulus', 'Cumulus'], ['stratus', 'Stratus'], ['cumulonimbus', 'Storm']];
   pg.forEach(([k, name], i) => {
     const g = ns('g', { transform: `translate(${bw * 0.25} ${52 + i * 56})`, role: 'button', tabindex: 0, 'aria-label': name, 'data-name': `page:${k}` }, pages);
-    g.innerHTML = `<rect x="-100" y="-26" width="200" height="54" fill="transparent" pointer-events="all"/><g transform="translate(-52 6) scale(.26)">${cloudArt(k)}</g><text x="-14" y="10" font-family="Andika, sans-serif" font-weight="700" font-size="22" fill="${P.cobaltDeep}">${name}</text>`;
+    g.innerHTML = `<rect x="-100" y="-26" width="200" height="54" fill="transparent" pointer-events="all"/><g transform="translate(-66 6) scale(.19)">${cloudArt(k)}</g><text x="-18" y="10" font-family="Andika, sans-serif" font-weight="700" font-size="22" fill="${P.cobaltDeep}">${name}</text>`;
     bindPress(g, () => fact(k));
   });
   [['sun', 9], ['cloud', 6], ['rain', 3]].forEach(([w, glasses], i) => {
     const jugs = glasses / d.jugCups;
-    const g = ns('g', { transform: `translate(${bw * 0.5 + 18} ${44 + i * 58})`, 'pointer-events': 'none' }, bookG);
-    g.innerHTML = `${weatherIcon(w).replace('class="ico"', 'class="ico"').replace('width="58" height="58"', 'width="40" height="40"')}${Array.from({ length: jugs }, (_, j) => `<g transform="translate(${52 + j * 36} 4) scale(.64)">${PR.tumbler().replace(/<ellipse[^>]*>/, '')}</g>`).join('')}<text x="${52 + jugs * 36 + 6}" y="30" font-family="Andika, sans-serif" font-weight="700" font-size="20" fill="${P.cobaltDeep}">${glasses}</text>`;
+    const g = ns('g', { transform: `translate(${bw * 0.5 + 16} ${40 + i * 58})`, 'pointer-events': 'none' }, bookG);
+    // one little jug picture for every jug (a jug is three glasses), the glasses in numerals before them
+    g.innerHTML = `${weatherIcon(w).replace('width="58" height="58"', 'width="38" height="38"')}<text x="46" y="27" font-family="Andika, sans-serif" font-weight="700" font-size="21" fill="${P.cobaltDeep}">${glasses}</text>${Array.from({ length: jugs }, (_, j) => `<g transform="translate(${74 + j * 28} 6) scale(.5)">${icon('jugtoken', 48)}</g>`).join('')}`;
   });
-  ns('text', { x: bw * 0.75 + 8, y: bh - 26, 'text-anchor': 'middle', 'font-family': 'Andika, sans-serif', 'font-weight': 700, 'font-size': 17, fill: P.cobalt }, bookG).textContent = 'a jug = 3 glasses';
+  ns('text', { x: bw * 0.75 - 2, y: bh - 24, 'text-anchor': 'middle', 'font-family': 'Andika, sans-serif', 'font-weight': 700, 'font-size': 18, fill: P.cobalt }, bookG).textContent = 'one jug = 3 glasses';
 
   // "Tomorrow": the frame with a slot for the weather, and the three weather tokens; the pantry and the stand shelf for jugs
   const drag = createDrag({
@@ -109,15 +116,16 @@ export function roofView(shell, props) {
     onTap: () => shell.active(),
   });
   const slotG = ns('g', { transform: `translate(${A.frame[0]} ${A.frame[1]})`, 'data-name': 'frame' });
-  slotG.innerHTML = `<text x="105" y="-12" text-anchor="middle" font-family="Andika, sans-serif" font-weight="700" font-size="26" fill="${P.tile}">Tomorrow</text>${frame(0, 0, 210, 118, 12)}<rect x="12" y="12" width="186" height="94" fill="#EEF1F7"/>`;
+  slotG.innerHTML = `${frame(0, 0, 210, 118, 12)}<rect x="12" y="12" width="186" height="94" fill="#EEF1F7"/><rect x="12" y="12" width="186" height="94" fill="${P.lemon}" opacity=".18"/>${plank('Tomorrow', 40, -22, 24)}`;
   const slot = ns('rect', { x: 12, y: 12, width: 186, height: 94, fill: 'transparent', 'pointer-events': 'all', 'data-target': 'slot' }, slotG);
   drag.target(slot, { id: 'slot', accepts: (p) => p.id.startsWith('wx:') });
   const slotFace = ns('g', { transform: 'translate(105 60)', 'pointer-events': 'none' }, slotG);
   const tokenRow = ns('g', {});
+  ns('g', { 'pointer-events': 'none' }).innerHTML = plank('The weather', A.tokens[0] + 6, A.tokens[1] - 30, 20);
   const shelfG = ns('g', { transform: `translate(${A.shelf[0]} ${A.shelf[1]})` });
   const pantryG = ns('g', { transform: `translate(${A.pantry[0]} ${A.pantry[1]})` });
-  const shelfLabel = (txt, x, y) => `<text x="${x}" y="${y}" font-family="Andika, sans-serif" font-weight="700" font-size="22" fill="${P.tile}">${txt}</text>`;
-  const shelfHit = ns('rect', { x: 0, y: 0, width: 4 * 96, height: 96, fill: 'transparent', 'pointer-events': 'all', 'data-target': 'shelf' }, shelfG);
+  const shelfLabel = (txt, x, y) => plank(txt, x, y - 26);
+  const shelfHit = ns('rect', { x: 0, y: 0, width: 4 * 82, height: 96, fill: 'transparent', 'pointer-events': 'all', 'data-target': 'shelf' }, shelfG);
   drag.target(shelfHit, { id: 'shelf', accepts: (p) => p.id.startsWith('jug:') });
 
   const jugToken = () => `<g><circle cx="2" cy="3" r="38" fill="${P.shadow}" opacity="0.3" style="mix-blend-mode:multiply"/><circle r="38" fill="${P.tile}" stroke="${P.cobalt}" stroke-width="4"/><g transform="translate(-22 -26) scale(.9)">${icon('jugtoken', 48)}</g><g transform="translate(-10 22) scale(.34)">${PR.tumbler().replace(/<ellipse[^>]*>/, '')}</g><g transform="translate(2 22) scale(.34)">${PR.tumbler().replace(/<ellipse[^>]*>/, '')}</g><g transform="translate(14 22) scale(.34)">${PR.tumbler().replace(/<ellipse[^>]*>/, '')}</g></g>`;
@@ -138,7 +146,7 @@ export function roofView(shell, props) {
     // the pantry: jug tokens to take; the shelf: the jugs in the stand
     pantryG.innerHTML = shelfLabel('Pantry', 0, -12);
     for (let i = 0; i < 4; i += 1) {
-      const x = A.pantry[0] + 44 + i * 96;
+      const x = A.pantry[0] + 44 + i * 82;
       const y = A.pantry[1] + 44;
       const g = ns('g', { transform: `translate(${x} ${y})`, 'aria-label': 'A jug with three glasses', 'data-name': `jug:${i}` }, tokenRow);
       const hit = Math.max(art.px(72), 82);
@@ -151,7 +159,7 @@ export function roofView(shell, props) {
     }
     shelfG.querySelectorAll('.slotjug').forEach((n) => n.remove());
     for (let i = 0; i < 4; i += 1) {
-      const x = 44 + i * 96;
+      const x = 44 + i * 82;
       const g = ns('g', { transform: `translate(${x} 48)`, class: 'slotjug' }, shelfG);
       if (i < st.jugs) {
         g.setAttribute('role', 'button');
@@ -166,7 +174,7 @@ export function roofView(shell, props) {
     shelfG.querySelectorAll('.shelflabel').forEach((n) => n.remove());
     const lab = ns('g', { class: 'shelflabel', 'pointer-events': 'none' }, shelfG);
     lab.innerHTML = shelfLabel('The stand', 0, -12);
-    slotFace.innerHTML = st.weather ? `<g transform="translate(-35 -35)">${weatherIcon(st.weather).replace('width="58" height="58"', 'width="70" height="70"')}</g>` : `<text text-anchor="middle" y="10" font-family="Andika, sans-serif" font-size="22" fill="${P.cobaltLight}" font-weight="700">drop here</text>`;
+    slotFace.innerHTML = st.weather ? `<g transform="translate(-35 -35)">${weatherIcon(st.weather).replace('width="58" height="58"', 'width="70" height="70"')}</g>` : `<circle r="30" fill="none" stroke="${P.cobalt}" stroke-width="3.5" stroke-dasharray="7 7" opacity=".7"/><path d="M0 -12V12M-10 2L0 12L10 2" fill="none" stroke="${P.cobalt}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>`;
   }
 
   function chooseWeather(w) {
