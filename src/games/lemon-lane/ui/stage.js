@@ -1,6 +1,6 @@
 // The picture stage: three rasterized layers with two inline SVG overlays between and above them, all in one
 // cover-scaled box in art units (1200 x 900 landscape, 900 x 1200 portrait).
-import { SIZES } from '../art/world.js';
+import { stageFit, COMPACT_TOP, orientationOf } from './fit.js';
 import { getLayer, rasterScale } from '../art/layers.js';
 import { el } from './kit.js';
 
@@ -51,36 +51,34 @@ export function paperGrain() {
   return grainUrl;
 }
 
-/** Where a phone's picture starts: just under the Home / Sound row. */
-export const COMPACT_TOP = 120;
-
-export const orientationOf = (w, h) => (h > w ? 'p' : 'l');
+export { COMPACT_TOP, orientationOf };
 
 /**
  * Build the stage for chapter `ch` in a w by h viewport. `layers` says which to paint ('far', 'mid', 'near').
  * `art` converts between art units and client pixels.
  */
 export function createStage(parent, { ch = 1, w, h, layers = ['far', 'mid', 'near'], kind = 'counter' }) {
-  const o = orientationOf(w, h);
-  const { W, H } = SIZES[o];
-  // On a phone the picture is composed whole: it is fitted to the width (never cropped to a centre strip), sits
-  // under the top buttons, and its edges are painted out above and below with the colours of its own sky and ground.
-  const compact = w < 500 && o === 'p';
-  const s = compact ? w / W : Math.max(w / W, h / H);
-  const ox = (w - W * s) / 2;
-  const oy = compact ? COMPACT_TOP : (h - H * s) / 2;
+  const { o, W, H, s, ox, oy, fill } = stageFit(w, h);
   const root = el('div', 'stage');
   root.style.width = `${W * s}px`;
   root.style.height = `${H * s}px`;
   root.style.left = `${ox}px`;
   root.style.top = `${oy}px`;
+  // the whole picture is kept: what it does not reach is painted out above and below it (the colours of its own sky
+  // and a tiled wall) or at its two sides (the tiled wall)
   let fills = [];
-  if (compact) {
+  if (fill === 'y') {
     fills = [el('div', 'fill fill-top'), el('div', 'fill fill-bot')];
     fills[0].style.height = `${oy + 2}px`;
     fills[1].style.top = `${oy + H * s - 2}px`;
     parent.append(...fills);
+  } else if (fill === 'x') {
+    fills = [el('div', 'fill fill-l'), el('div', 'fill fill-r')];
+    fills[0].style.width = `${ox + 2}px`;
+    fills[1].style.left = `${ox + W * s - 2}px`;
+    parent.append(...fills);
   }
+  const compact = fill === 'y';
   const slots = {};
   const mk = (name) => {
     const holder = el('div', `layer ${name}`);

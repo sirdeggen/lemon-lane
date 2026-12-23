@@ -592,6 +592,9 @@
 .ll .fill { position: absolute; left: 0; right: 0; pointer-events: none; background: var(--cobalt); }
 .ll .fill-top { top: 0; }
 .ll .fill-bot { bottom: 0; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='66' height='66'%3E%3Crect width='66' height='66' fill='%23F8F5EC'/%3E%3Crect x='1.5' y='1.5' width='63' height='63' fill='none' stroke='%231E4FA8' stroke-width='3'/%3E%3Cpath d='M33 10L56 33L33 56L10 33Z' fill='%235C86D6'/%3E%3Cpath d='M33 17L49 33L33 49L17 33Z' fill='%23F8F5EC'/%3E%3Ccircle cx='33' cy='33' r='7' fill='%231E4FA8'/%3E%3Ccircle cx='33' cy='33' r='3' fill='%23F6D336'/%3E%3C/svg%3E"); background-size: 66px 66px; box-shadow: inset 0 14px 14px -8px rgba(20, 50, 122, 0.55); }
+.ll .fill-l, .ll .fill-r { top: 0; bottom: 0; left: auto; right: auto; background-color: var(--cobalt); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='66' height='66'%3E%3Crect width='66' height='66' fill='%23F8F5EC'/%3E%3Crect x='1.5' y='1.5' width='63' height='63' fill='none' stroke='%231E4FA8' stroke-width='3'/%3E%3Cpath d='M33 10L56 33L33 56L10 33Z' fill='%235C86D6'/%3E%3Cpath d='M33 17L49 33L33 49L17 33Z' fill='%23F8F5EC'/%3E%3Ccircle cx='33' cy='33' r='7' fill='%231E4FA8'/%3E%3Ccircle cx='33' cy='33' r='3' fill='%23F6D336'/%3E%3C/svg%3E"); background-size: 66px 66px; }
+.ll .fill-l { left: 0; box-shadow: inset -16px 0 14px -8px rgba(20, 50, 122, 0.55); }
+.ll .fill-r { right: 0; box-shadow: inset 16px 0 14px -8px rgba(20, 50, 122, 0.55); }
 .ll .fill-bot::after { content: ''; position: absolute; inset: 0; background: var(--wash, transparent); mix-blend-mode: multiply; opacity: 0.55; }
 
 /* The Tile Studio's wooden tray. */
