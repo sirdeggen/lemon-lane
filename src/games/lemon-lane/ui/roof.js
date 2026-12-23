@@ -4,7 +4,7 @@ import * as sky from '../engines/sky.js';
 import { P } from '../art/palette.js';
 import * as PR from '../art/props.js';
 import { frame } from '../art/frame.js';
-import { cloud, lantern as lanternArt } from '../art/env.js';
+import { cloud, lantern as lanternArt, rgrad } from '../art/env.js';
 import { warmPool } from './shadows.js';
 import { blob, slab } from '../art/brush.js';
 import { path, line, circle } from '../art/shapes.js';
@@ -16,10 +16,29 @@ import { icon } from '../art/icons.js';
 import { L } from '../story.js';
 
 const LAY = {
-  l: { cloud: [520, 250], vane: [880, 290], book: [30, 500], frame: [440, 646], tokens: [440, 505], pantry: [668, 540], shelf: [668, 664], rosa: [1092, 600] },
-  p: { cloud: [400, 250], vane: [640, 290], book: [24, 540], frame: [470, 684], tokens: [470, 556], pantry: [90, 852], shelf: [490, 852], rosa: [790, 610] },
+  l: { cloud: [520, 250], vane: [880, 290], book: [30, 520], frame: [452, 652], tokens: [452, 520], pantry: [736, 520], shelf: [736, 676], rosa: [1124, 610], step: 76, table: [10, 462, 1040, 316] },
+  p: { cloud: [400, 250], vane: [640, 290], book: [24, 556], frame: [470, 690], tokens: [470, 566], pantry: [90, 874], shelf: [490, 874], rosa: [790, 578], step: 82, table: [8, 510, 884, 456] },
 };
 const NIGHT = '#B8C6F0';
+
+/**
+ * The boxes of what stands on Rosa's roof table, in art units, per orientation: the book, the weather tokens with their
+ * label, the "Tomorrow" frame with its label, the pantry of jugs and the shelf of the stand. They must not touch one
+ * another and must lie on the table (a test holds this).
+ */
+export function roofBoxes(o) {
+  const A = LAY[o];
+  const spread = o === 'l' ? 95 : 86;
+  const box = (x0, y0, x1, y1) => ({ x0, y0, x1, y1 });
+  return {
+    table: box(A.table[0], A.table[1], A.table[0] + A.table[2], A.table[1] + A.table[3]),
+    book: box(A.book[0], A.book[1], A.book[0] + (o === 'l' ? 380 : 420), A.book[1] + 244),
+    weather: box(A.tokens[0], A.tokens[1] - 30 - 18, A.tokens[0] + 44 + 2 * spread + 46, A.tokens[1] + 36 + 46),
+    tomorrow: box(A.frame[0], A.frame[1] - 40, A.frame[0] + 210, A.frame[1] + 118),
+    pantry: box(A.pantry[0], A.pantry[1] - 38, A.pantry[0] + 44 + 3 * A.step + 41, A.pantry[1] + 44 + 41),
+    shelf: box(A.shelf[0], A.shelf[1] - 38, A.shelf[0] + 44 + 3 * A.step + 41, A.shelf[1] + 48 + 41),
+  };
+}
 
 function cloudArt(kind) {
   if (kind === 'cumulus') return `<g>${cloud(-130, 0, 260, 90, 7, { tint: '#E8EEFF', belly: '#8CA0D8', alpha: 1 })}${cloud(-70, -40, 170, 70, 9, { tint: '#F4F6FF', belly: '#9BB0E4', alpha: 1 })}</g>`;
@@ -48,7 +67,7 @@ export function roofView(shell, props) {
   run.sceneIdx = Math.min(run.st.scene, d.scenes.length - 1);
 
   const rosa = placePerson(back, 'rosa', 'kind-stern', { x: A.rosa[0], y: A.rosa[1], k: 0.95, bust: true });
-  const limone = placeCat(front, 'watch', { x: land ? 380 : 20, y: land ? 440 : 520, k: 0.5 });
+  const limone = placeCat(front, 'watch', { x: land ? 300 : 60, y: land ? 462 : 490, k: 0.5 });
 
   // a paper lantern on the railing lights the book and Rosa with warm light
   {
@@ -57,6 +76,21 @@ export function roofView(shell, props) {
     const lg = ns('g', { 'pointer-events': 'none', class: 'roof-lantern' });
     // an iron bracket on the railing post, the lantern hanging from its arm
     lg.innerHTML = `<path d="M${lx + 62} ${ly + 110}V${ly - 74}H${lx}V${ly - 40}" stroke="#2B2468" stroke-width="6" fill="none" stroke-linejoin="round"/>${lanternArt(lx, ly, 1, '#F28C4B', true)}`;
+  }
+
+  // Rosa's roof table: a long plank top under the book, the weather tokens, the frame and the jugs, so that they stand on
+  // something and not on the roof tiles; a lamp-warm edge and the soft shadow of everything on it
+  {
+    const [tx, ty, tw, th] = A.table;
+    const wood = '#B98A4C';
+    const tg = ns('g', { 'pointer-events': 'none', class: 'roof-table' });
+    let t = path(slab(tx + 8, ty + 12, tw, th, 91, 12), P.shadow, { opacity: 0.38, style: 'mix-blend-mode:multiply' }) + path(slab(tx, ty, tw, th, 92, 12), '#7A5428') + path(slab(tx, ty - 4, tw, th - 8, 93, 12), wood);
+    for (let i = 1; i < 5; i += 1) t += line(`M${tx + 14} ${ty - 4 + (th * i) / 5}H${tx + tw - 14}`, '#8E6A3A', 2.4, { opacity: 0.5 });
+    t += path(slab(tx + 6, ty - 2, tw - 12, 12, 94, 5), '#E8BE78', { opacity: 0.85 }) + path(slab(tx + 6, ty + th - 20, tw - 12, 14, 95, 5), P.cobaltDeep, { opacity: 0.55 });
+    t += rgrad(land ? 330 : 400, ty + th * 0.35, land ? 420 : 460, '#FFC866', 0.3);
+    tg.innerHTML = t;
+    // Limone sits on the table, in front of its top edge
+    front.append(limone.g);
   }
 
   // sky window: cloud, vane and the two shores
@@ -72,7 +106,7 @@ export function roofView(shell, props) {
     cloudG.innerHTML = hit + cloudArt(sc.cloud);
     // the vane: a post, a cross, and an arrow that points into the wind; the sea is on the left, the lane on the right
     const toSea = sc.vane === 'sea';
-    vaneG.innerHTML = `<rect x="-60" y="-90" width="120" height="${land ? 260 : 240}" fill="transparent" pointer-events="all"/><path d="M-4 30V${land ? 230 : 220}" stroke="#2B2468" stroke-width="10" stroke-linecap="round"/><path d="M-26 40H26M0 14V66" stroke="#2B2468" stroke-width="5" stroke-linecap="round"/><g transform="scale(${toSea ? -1 : 1} 1)"><path d="M-48 -6L44 -6L44 -20L76 0L44 20L44 6L-48 6L-62 -10L-62 10Z" fill="${P.lemon}" stroke="#2B2468" stroke-width="3.4" stroke-linejoin="round" transform="translate(0 0)"/></g><circle r="8" fill="#2B2468"/>`;
+    vaneG.innerHTML = `<rect x="-60" y="-90" width="120" height="${land ? 220 : 240}" fill="transparent" pointer-events="all"/><path d="M-4 30V${land ? 186 : 214}" stroke="#2B2468" stroke-width="10" stroke-linecap="round"/><path d="M-26 40H26M0 14V66" stroke="#2B2468" stroke-width="5" stroke-linecap="round"/><g transform="scale(${toSea ? -1 : 1} 1)"><path d="M-48 -6L44 -6L44 -20L76 0L44 20L44 6L-48 6L-62 -10L-62 10Z" fill="${P.lemon}" stroke="#2B2468" stroke-width="3.4" stroke-linejoin="round" transform="translate(0 0)"/></g><circle r="8" fill="#2B2468"/>`;
     // the shores: a wave on the left, a house on the right, named
     const shore = (x, y, label, art_) => `<g transform="translate(${x} ${y})" pointer-events="none">${art_}${plank(label, -(label.length * 21 * 0.56 + 30) / 2, 52)}</g>`;
     skyG.querySelectorAll('.shore').forEach((n) => n.remove());
@@ -136,7 +170,7 @@ export function roofView(shell, props) {
   const shelfG = ns('g', { transform: `translate(${A.shelf[0]} ${A.shelf[1]})` });
   const pantryG = ns('g', { transform: `translate(${A.pantry[0]} ${A.pantry[1]})` });
   const shelfLabel = (txt, x, y) => plank(txt, x, y - 26);
-  const shelfHit = ns('rect', { x: 0, y: 0, width: 4 * 82, height: 96, fill: 'transparent', 'pointer-events': 'all', 'data-target': 'shelf' }, shelfG);
+  const shelfHit = ns('rect', { x: 0, y: 0, width: 4 * A.step, height: 96, fill: 'transparent', 'pointer-events': 'all', 'data-target': 'shelf' }, shelfG);
   drag.target(shelfHit, { id: 'shelf', accepts: (p) => p.id.startsWith('jug:') });
 
   const jugToken = () => `<g><circle cx="2" cy="3" r="38" fill="${P.shadow}" opacity="0.3" style="mix-blend-mode:multiply"/><circle r="38" fill="${P.tile}" stroke="${P.cobalt}" stroke-width="4"/><g transform="translate(-22 -26) scale(.9)">${icon('jugtoken', 48)}</g><g transform="translate(-10 22) scale(.34)">${PR.tumbler().replace(/<ellipse[^>]*>/, '')}</g><g transform="translate(2 22) scale(.34)">${PR.tumbler().replace(/<ellipse[^>]*>/, '')}</g><g transform="translate(14 22) scale(.34)">${PR.tumbler().replace(/<ellipse[^>]*>/, '')}</g></g>`;
@@ -147,7 +181,7 @@ export function roofView(shell, props) {
     drag.target(shelfHit, { id: 'shelf', accepts: (p) => p.id.startsWith('jug:') });
     tokenRow.replaceChildren();
     ['sun', 'cloud', 'rain'].forEach((w, i) => {
-      const x = A.tokens[0] + 44 + i * 86;
+      const x = A.tokens[0] + 44 + i * (land ? 95 : 86);
       const y = A.tokens[1] + 36;
       const g = ns('g', { transform: `translate(${x} ${y})`, 'aria-label': `${w} for tomorrow`, 'data-name': `token:${w}` }, tokenRow);
       const hit = Math.max(art.px(72), 82);
@@ -157,7 +191,7 @@ export function roofView(shell, props) {
     // the pantry: jug tokens to take; the shelf: the jugs in the stand
     pantryG.innerHTML = shelfLabel('Pantry', 0, -12);
     for (let i = 0; i < 4; i += 1) {
-      const x = A.pantry[0] + 44 + i * 82;
+      const x = A.pantry[0] + 44 + i * A.step;
       const y = A.pantry[1] + 44;
       const g = ns('g', { transform: `translate(${x} ${y})`, 'aria-label': 'A jug with three glasses', 'data-name': `jug:${i}` }, tokenRow);
       const hit = Math.max(art.px(72), 82);
@@ -170,7 +204,7 @@ export function roofView(shell, props) {
     }
     shelfG.querySelectorAll('.slotjug').forEach((n) => n.remove());
     for (let i = 0; i < 4; i += 1) {
-      const x = 44 + i * 82;
+      const x = 44 + i * A.step;
       const g = ns('g', { transform: `translate(${x} 48)`, class: 'slotjug' }, shelfG);
       if (i < st.jugs) {
         g.setAttribute('role', 'button');

@@ -35,3 +35,23 @@ for (const view of IPAD_VIEWS) {
     });
   }
 }
+
+test('on the roof (p16, p17) the book, the weather, the frame, the pantry and the shelf stand apart, on the table', async () => {
+  const { roofBoxes } = await import('../src/games/lemon-lane/ui/roof.js');
+  for (const o of ['l', 'p']) {
+    const b = roofBoxes(o);
+    const names = Object.keys(b).filter((k) => k !== 'table');
+    for (const n of names) {
+      const r = b[n];
+      assert.ok(r.x0 >= b.table.x0 && r.x1 <= b.table.x1 && r.y0 >= b.table.y0 && r.y1 <= b.table.y1, `${o} ${n} lies on the table`);
+    }
+    for (let i = 0; i < names.length; i += 1) {
+      for (let j = i + 1; j < names.length; j += 1) {
+        const a = b[names[i]];
+        const c = b[names[j]];
+        const apart = a.x1 + 2 <= c.x0 || c.x1 + 2 <= a.x0 || a.y1 + 2 <= c.y0 || c.y1 + 2 <= a.y0;
+        assert.ok(apart, `${o}: ${names[i]} and ${names[j]} overlap`);
+      }
+    }
+  }
+});
