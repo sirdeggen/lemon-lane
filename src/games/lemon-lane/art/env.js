@@ -22,10 +22,14 @@ export function rgrad(cx, cy, r, color, a0 = 0.7, extra = '') {
 export function sky(W, H, L, filterId, { bandsNear = null } = {}) {
   const [a, b, c] = L.sky;
   let s = vgrad(0, 0, W, H, [[0, a], [0.55, b], [1, c]]);
+  // two or three deliberate clouds instead of pale bands: soft heaps with a violet belly, placed in the upper sky
   const r = rand(11);
-  for (let i = 0; i < 9; i += 1) {
-    const w = W * (0.25 + r() * 0.5);
-    s += path(slab(r() * (W - w), H * (0.04 + i * 0.1) + r() * 24, w, 10 + r() * 20, 40 + i, 6), mix(b, '#FFFFFF', 0.4), { filter: `url(#${filterId})`, opacity: 0.4 + r() * 0.25 });
+  const night = L.id === 'night';
+  const tint = night ? '#7C92D6' : mix(b, '#FFFFFF', 0.62);
+  const belly = night ? '#3B4E98' : mix(c, '#B7A4E6', 0.45);
+  for (let i = 0; i < 3; i += 1) {
+    const w = W * (0.2 + r() * 0.16);
+    s += cloud(r() * (W - w), H * (0.06 + i * 0.17) + r() * 20, w, w * 0.2, 5 + i * 3, { tint, belly, alpha: night ? 0.5 : 0.88 });
   }
   if (bandsNear) s += rect(-20, bandsNear.y, W + 40, bandsNear.h, L.sunColor, { filter: `url(#${filterId})`, opacity: 0.5 });
   return s;
@@ -245,7 +249,8 @@ export function lantern(x, y, k, color = P.terracottaLight, lit = false) {
   s += path(blob(x, y, 17 * k, 21 * k, 6), lit ? mix(color, P.lemonLight, 0.55) : color);
   s += line(`M${x - 17 * k} ${y}Q${x} ${y + 8 * k} ${x + 17 * k} ${y}M${x - 12 * k} ${y - 14 * k}Q${x} ${y - 8 * k} ${x + 12 * k} ${y - 14 * k}M${x - 12 * k} ${y + 14 * k}Q${x} ${y + 20 * k} ${x + 12 * k} ${y + 14 * k}`, mix(color, P.shadow, 0.4), 1.6);
   s += path(slab(x - 7 * k, y - 24 * k, 14 * k, 6 * k, 3, 1), P.cobaltDeep) + path(slab(x - 6 * k, y + 20 * k, 12 * k, 4 * k, 4, 1), P.cobaltDeep) + line(`M${x} ${y + 24 * k}v${8 * k}`, color, 2.6);
-  if (lit) s += rgrad(x, y, 90 * k, P.lemonLight, 0.55);
+  // a lit lantern throws a halo: a wide orange wash, a pale yellow ring and a hot white core
+  if (lit) s += rgrad(x, y, 150 * k, '#FFA640', 0.34) + rgrad(x, y, 96 * k, P.lemonLight, 0.7) + rgrad(x, y, 34 * k, '#FFFDE8', 0.95);
   return s;
 }
 

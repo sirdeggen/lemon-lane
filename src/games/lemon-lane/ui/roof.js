@@ -4,7 +4,8 @@ import * as sky from '../engines/sky.js';
 import { P } from '../art/palette.js';
 import * as PR from '../art/props.js';
 import { frame } from '../art/frame.js';
-import { cloud } from '../art/env.js';
+import { cloud, lantern as lanternArt } from '../art/env.js';
+import { warmPool } from './shadows.js';
 import { blob, slab } from '../art/brush.js';
 import { path, line, circle } from '../art/shapes.js';
 import { placePerson, placeCat } from './figures.js';
@@ -48,6 +49,15 @@ export function roofView(shell, props) {
 
   const rosa = placePerson(back, 'rosa', 'kind-stern', { x: A.rosa[0], y: A.rosa[1], k: 0.95, bust: true });
   const limone = placeCat(front, 'watch', { x: land ? 380 : 20, y: land ? 440 : 520, k: 0.5 });
+
+  // a paper lantern on the railing lights the book and Rosa with warm light
+  {
+    const [lx, ly] = land ? [250, 395] : [500, 470];
+    warmPool(front, { cx: land ? 280 : 450, cy: land ? 620 : 690, rx: land ? 380 : 400, ry: 200, alpha: 0.9 });
+    const lg = ns('g', { 'pointer-events': 'none', class: 'roof-lantern' });
+    // an iron bracket on the railing post, the lantern hanging from its arm
+    lg.innerHTML = `<path d="M${lx + 62} ${ly + 110}V${ly - 74}H${lx}V${ly - 40}" stroke="#2B2468" stroke-width="6" fill="none" stroke-linejoin="round"/>${lanternArt(lx, ly, 1, '#F28C4B', true)}`;
+  }
 
   // sky window: cloud, vane and the two shores
   const skyG = ns('g', { class: 'evening' });

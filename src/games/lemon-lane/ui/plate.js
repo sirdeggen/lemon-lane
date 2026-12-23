@@ -8,6 +8,7 @@ import { L, voiceOf } from '../story.js';
 import * as PR from '../art/props.js';
 import { LIGHTS } from '../art/palette.js';
 import { PLATE_GROUND } from '../art/plates.js';
+import { warmPool } from './shadows.js';
 
 // Who stands where, as [id, state, xLandscape, xPortrait, from-line-index]. Feet are on the ground line.
 const CAST_AT = {
@@ -31,6 +32,8 @@ export function plateView(app, scene, props) {
   const land = app.o === 'l';
   const k = land ? 1.42 : 1.3;
   const figs = (CAST_AT[chapter] || []).map(([id, state, xl, xp, from]) => ({ id, from, api: placePerson(stage.back, id, state, { x: land ? xl : xp, y: PLATE_GROUND[chapter][app.o], k, bust: false, light: LIGHTS[chNo - 1] }), base: state }));
+  // the night plates are lit from a lamp: a warm pool on the faces and the cobbles
+  if (chNo === 5) warmPool(stage.front, { cx: land ? 640 : 450, cy: land ? 470 : 760, rx: land ? 560 : 520, ry: land ? 300 : 360, alpha: 0.95 });
   // at the Lantern Supper everybody holds a glass
   const withGlass = (f) => {
     if (chapter !== 'end' || f.id === 'tomas') return;
