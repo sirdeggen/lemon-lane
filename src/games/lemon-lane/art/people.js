@@ -85,6 +85,11 @@ const POSES = {
 };
 const POSE_FOR = { idle: 'rest', glad: 'glad', thinking: 'thinking', counting: 'counting', handing: 'handing', pouring: 'pouring', squeeze: 'squeeze', relief: 'relief', wave: 'wave', laugh: 'glad', 'kind-stern': 'hips', shrug: 'shrug', thirsty: 'thirsty', drinking: 'hold', waiting: 'hold', playing: 'playing', run: 'run', sip: 'hold', sour: 'rest', sweet: 'rest', weak: 'rest', strong: 'rest', good: 'glad' };
 
+// Audrey is glad to be at her stand: her resting face has gently lifted brows and a full smile, and the working faces
+// (counting, pouring, thinking) keep the lifted brows and a smile, so she never looks cross, on any screen.
+const GLAD = { idle: { eyes: 'open', brows: 'glad', mouth: 'smile' }, waiting: { eyes: 'open', brows: 'glad', mouth: 'smile' }, counting: { eyes: 'down', brows: 'glad', mouth: 'small' }, pouring: { eyes: 'down', brows: 'glad', mouth: 'small', tilt: 2 }, thinking: { eyes: 'up', brows: 'glad', mouth: 'small', tilt: -5 } };
+const faceFor = (id, state) => (id === 'audrey' && GLAD[state]) || FACES[state] || FACES.idle;
+
 export const STATES = Object.keys(FACES);
 
 // ---- the face ----------------------------------------------------------------------------
@@ -128,6 +133,8 @@ function brows(kind, tx, col) {
   const b = (d) => line(d, col, 4);
   switch (kind) {
     case 'up': return b(`M${68 + tx} 46Q${80 + tx} 38 ${92 + tx} 44`) + b(`M${108 + tx} 44Q${120 + tx} 38 ${132 + tx} 46`);
+    // gently raised, the outer ends lifted: a face that is glad to be here
+    case 'glad': return b(`M${68 + tx} 47Q${80 + tx} 39 ${92 + tx} 43`) + b(`M${108 + tx} 43Q${120 + tx} 39 ${132 + tx} 47`);
     case 'one': return b(`M${68 + tx} 50Q${80 + tx} 46 ${92 + tx} 49`) + b(`M${108 + tx} 40Q${120 + tx} 34 ${132 + tx} 42`);
     // the inner ends lift: worry and thirst, never the scowl
     case 'sad': return b(`M${67 + tx} 55Q${79 + tx} 49 ${92 + tx} 43`) + b(`M${108 + tx} 43Q${121 + tx} 49 ${133 + tx} 55`);
@@ -411,7 +418,7 @@ export function person(id, state = 'idle', opts = {}) {
   if (cache.has(key)) return cache.get(key);
   const def = PEOPLE[id];
   if (!def) return '';
-  const spec = FACES[state] || FACES.idle;
+  const spec = faceFor(id, state);
   const pose = POSES[POSE_FOR[state] || 'rest'];
   const lift = pose.lift || 0;
   const tx = Math.round((def.turn || 0) * 9);
