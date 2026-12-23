@@ -276,7 +276,7 @@ function jugLab(app, scene, holder, lay) {
     run.puzzle = puzzle;
     run.st = mix.init(puzzle);
     if (jug) run.st = { jugs: [{ L: jug.L, S: jug.S, W: jug.W }], log: [] };
-    view = jugView(shell, {});
+    view = jugView(shell, { cardDy: app.o === 'l' ? 60 : 0 });
     paintBox();
     nodes.forEach((n) => n.classList?.remove('sel'));
     const i = Object.keys(TASTERS).indexOf(id);
@@ -295,13 +295,20 @@ function jugLab(app, scene, holder, lay) {
     if (!j.L && !j.S && !j.W) return;
     const list = save.free.recipes;
     const rec = { taster: who, L: j.L, S: j.S, W: j.W };
-    if (list.length >= LIMITS.recipes) list.shift();
+    if (list.length >= LIMITS.recipes) {
+      // the box is full: nothing is thrown away behind her back; she chooses what to put away (tap a recipe), as in the studio
+      hello.textContent = 'The box is full. Tap a recipe to put it away.';
+      hello.style.opacity = '1';
+      replacing = rec;
+      return;
+    }
     list.push(rec);
     app.commit();
     app.sfx.page();
     paintBox();
   } });
   saveBtn.querySelector('.lab') && (saveBtn.querySelector('.lab').style.fontSize = '20px');
+  let replacing = null;
   const box = el('div', 'recipebox', { role: 'list', 'aria-label': 'Recipe box' });
   const boxRows = app.w < 800 ? 2 : 1;
   box.style.cssText = `position:absolute;left:${lay.paint.x}px;top:${lay.paint.y + lay.paint.h - 72 - 8 - boxRows * 80}px;width:${lay.paint.w}px;height:${boxRows * 80}px;display:flex;flex-wrap:wrap;align-content:flex-end;gap:8px;overflow:hidden;pointer-events:none`;
@@ -310,9 +317,22 @@ function jugLab(app, scene, holder, lay) {
     box.replaceChildren();
     save.free.recipes.forEach((r, i) => {
       const b = el('button', 'thumb', { type: 'button', 'aria-label': `Recipe: ${r.L} lemons, ${r.S} sugar, ${r.W} cups, for ${CAST[r.taster].name}`, 'data-name': `recipe:${i}`, role: 'listitem' });
-      b.style.cssText = `flex:none;width:72px;height:72px;position:relative;background:${P.tile};box-shadow:3px 4px 0 rgba(58,58,140,.42);border:3px solid ${P.cobalt};border-radius:6px;font:700 15px Andika;color:${P.cobaltDeep}`;
-      b.innerHTML = `<div style="line-height:1.05">${r.L}L ${r.S}S ${r.W}W</div>`;
-      bindPress(b, () => { app.sfx.page(); load(r.taster, r); });
+      b.style.cssText = `flex:none;width:72px;height:72px;position:relative;background:${P.tile};box-shadow:3px 4px 0 rgba(58,58,140,.42);border:3px solid ${P.cobalt};border-radius:6px;padding:0`;
+      // a picture of the recipe: a lemon, a spoon and a cup, each with its number
+      const num = (x, n) => `<text x="${x}" y="62" text-anchor="middle" font-family="Andika, sans-serif" font-weight="700" font-size="19" fill="${P.cobaltDeep}">${n}</text>`;
+      b.innerHTML = `<svg viewBox="0 0 66 66" width="60" height="60" aria-hidden="true"><g transform="translate(12 24) scale(.36)">${PR.lemon(0.9, { leaf: false })}</g><g transform="translate(33 26) scale(.36)">${PR.spoon()}</g><g transform="translate(54 20) scale(.3)">${PR.waterCup()}</g>${num(12, r.L)}${num(33, r.S)}${num(54, r.W)}</svg>`;
+      bindPress(b, () => {
+        app.sfx.page();
+        if (replacing) {
+          save.free.recipes[i] = replacing;
+          replacing = null;
+          hello.style.opacity = '0';
+          app.commit();
+          paintBox();
+          return;
+        }
+        load(r.taster, r);
+      });
       b.style.pointerEvents = 'auto';
       box.append(b);
     });

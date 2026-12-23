@@ -61,7 +61,7 @@ export function studioView(app, scene, props) {
   sign.speaker.style.display = 'none';
   // the line is shown in a small ribbon above the board instead (the bottom is full of tools)
   const note = el('div', 'label');
-  note.style.cssText = `left:${Math.round(lay.paint.x)}px;top:${Math.round(lay.paint.y - 2)}px;width:${Math.round(lay.paint.w)}px;text-align:center;font-size:20px;opacity:0;transition:opacity .3s`;
+  note.style.cssText = `left:${Math.round(lay.paint.x)}px;top:${Math.round(lay.paint.y - 12)}px;width:${Math.round(lay.paint.w)}px;box-sizing:border-box;text-align:center;font-size:18px;padding:3px 8px;z-index:6;opacity:0;transition:opacity .3s`;
   scene.el.append(note);
   const say = (id) => {
     const line = L(id);
@@ -240,7 +240,7 @@ export function studioView(app, scene, props) {
   // ---- the box of tiles, save and lay ----------------------------------------------------------------------------------
   const strip = el('div', 'tilebox', { role: 'list', 'aria-label': 'Your tile box' });
   place(strip, lay.strip);
-  strip.style.cssText += `;display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px;overflow:hidden;padding:4px 8px;background:rgba(248,245,236,.94);border:3px solid ${P.cobalt};border-radius:8px;box-shadow:4px 5px 0 rgba(58,58,140,.42)`;
+  strip.style.cssText += `;position:absolute;z-index:4;display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px;overflow:hidden;padding:4px 8px;background:rgba(248,245,236,.94);border:3px solid ${P.cobalt};border-radius:8px;box-shadow:4px 5px 0 rgba(58,58,140,.42)`;
   scene.el.append(strip);
   function drawStrip() {
     strip.replaceChildren();

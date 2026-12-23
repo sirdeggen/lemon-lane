@@ -62,6 +62,11 @@ export function jugView(shell, props) {
     cardG.innerHTML = PR.card(`${CAST[j.taster]?.name || ''}'s taste`, []) + pics(j);
     if (!two) cardG.setAttribute('transform', `translate(${lay.card[0] - 20} ${lay.card[1]}) scale(1.12)`);
   }
+  // in the Stand Lab the Scale and Jug tabs hang over the top of the picture, so the card steps down out of their way
+  if (props.cardDy && !two) {
+    const m = /translate\(([-\d.]+) ([-\d.]+)\) scale\(([-\d.]+)\)/.exec(cardG.getAttribute('transform'));
+    if (m) cardG.setAttribute('transform', `translate(${m[1]} ${Number(m[2]) + props.cardDy}) scale(${m[3]})`);
+  }
   if (two) cardG.setAttribute('aria-label', 'Taste cards: Daddy likes it sharp, Mia likes it sweet');
   const cardG2 = two ? ns('g', { transform: `translate(${app.o === 'l' ? 640 : 330} ${app.o === 'l' ? 168 : 40 + 225 + 190})`, role: 'img', 'aria-label': 'Mia taste card' }) : null;
   if (two) {

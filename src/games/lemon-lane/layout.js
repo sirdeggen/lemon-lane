@@ -20,6 +20,7 @@ const M = 10; // margin from the safe edge
 const GAP = 12;
 export const TILE = 72;
 export const MAIN = 84;
+const GL = 84; // a glaze tile is a little taller than the rest: its word needs room inside the frame
 const GW = 168; // the Grown-ups tile: wide enough for its word and its icon
 const rect = (x, y, w, h) => ({ x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) });
 
@@ -165,7 +166,7 @@ export function sceneLayout(kind, w, h, ins = {}) {
       const o = bar(f, { lane: false, ribbon: false });
       o.back = rect(f.l + TILE + GAP, f.t, TILE, TILE);
       const top = f.t + TILE + GAP;
-      const bw = f.narrow ? Math.floor((f.w - GAP) / 2) : 190;
+      const bw = f.narrow ? Math.floor((f.w - GAP) / 2) : 236;
       const save = rect(f.l + f.w / 2 - bw - GAP / 2, f.b - MAIN, bw, MAIN);
       const laying = rect(f.l + f.w / 2 + GAP / 2, f.b - MAIN, bw, MAIN);
       const stripH = f.portrait && f.w < 900 ? 164 : 80;
@@ -176,18 +177,18 @@ export function sceneLayout(kind, w, h, ins = {}) {
       const gap = 8;
       if (f.portrait && f.narrow) {
         const x0 = f.l + (f.w - 4 * TILE - 3 * gap) / 2;
-        for (let i = 0; i < 7; i += 1) o[`glaze${i}`] = rect(x0 + (i % 4) * (TILE + gap), top + Math.floor(i / 4) * (TILE + gap), TILE, TILE);
-        for (let i = 0; i < 7; i += 1) o[`tool${i}`] = rect(x0 + (i % 4) * (TILE + gap), top + 2 * (TILE + gap) + Math.floor(i / 4) * (TILE + gap), TILE, TILE);
-        const bt = top + 4 * (TILE + gap) + 4;
+        for (let i = 0; i < 7; i += 1) o[`glaze${i}`] = rect(x0 + (i % 4) * (TILE + gap), top + Math.floor(i / 4) * (GL + gap), TILE, GL);
+        for (let i = 0; i < 7; i += 1) o[`tool${i}`] = rect(x0 + (i % 4) * (TILE + gap), top + 2 * (GL + gap) + Math.floor(i / 4) * (TILE + gap), TILE, TILE);
+        const bt = top + 2 * (GL + gap) + 2 * (TILE + gap) + 4;
         o.paint = rect(f.l, bt, f.w, Math.max(80, strip.y - GAP - bt));
       } else if (f.portrait) {
         const rowW = 7 * TILE + 6 * gap;
         const x0 = f.l + (f.w - rowW) / 2;
-        for (let i = 0; i < 7; i += 1) o[`glaze${i}`] = rect(x0 + i * (TILE + gap), top, TILE, TILE);
-        for (let i = 0; i < 7; i += 1) o[`tool${i}`] = rect(x0 + i * (TILE + gap), top + TILE + gap, TILE, TILE);
-        o.paint = rect(f.l, top + 2 * (TILE + gap) + 4, f.w, strip.y - GAP - (top + 2 * (TILE + gap) + 4));
+        for (let i = 0; i < 7; i += 1) o[`glaze${i}`] = rect(x0 + i * (TILE + gap), top, TILE, GL);
+        for (let i = 0; i < 7; i += 1) o[`tool${i}`] = rect(x0 + i * (TILE + gap), top + GL + gap, TILE, TILE);
+        o.paint = rect(f.l, top + GL + TILE + 2 * gap + 4, f.w, strip.y - GAP - (top + GL + TILE + 2 * gap + 4));
       } else {
-        for (let i = 0; i < 7; i += 1) o[`glaze${i}`] = rect(f.l + (i % 2) * (TILE + gap), top + Math.floor(i / 2) * (TILE + gap), TILE, TILE);
+        for (let i = 0; i < 7; i += 1) o[`glaze${i}`] = rect(f.l + (i % 2) * (TILE + gap), top + Math.floor(i / 2) * (GL + gap), TILE, GL);
         for (let i = 0; i < 7; i += 1) o[`tool${i}`] = rect(f.r - 2 * TILE - gap + (i % 2) * (TILE + gap), top + Math.floor(i / 2) * (TILE + gap), TILE, TILE);
         const px = f.l + 2 * TILE + gap + 14;
         o.paint = rect(px, top, f.r - 2 * TILE - gap - 14 - px, strip.y - GAP - top);
