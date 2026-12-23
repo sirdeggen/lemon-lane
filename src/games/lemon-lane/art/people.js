@@ -19,14 +19,14 @@ const SKIN_SHADE = mix(P.skinShade, '#B85F6E', 0.28);
 // wa / hp: half waist and hip, turn: which way the face is turned (-1 left, 1 right), lean: weight shift in degrees.
 
 const PEOPLE = {
-  audrey: { hair: CAST.audrey.hair, style: 'ponytail', top: P.lemon, bottom: { kind: 'dress' }, apron: 'stripes', bow: P.cobalt, hs: 1, headS: 1.05, sh: 34, wa: 28, hp: 38, turn: -0.3, lean: -2, shoe: P.cobalt, iris: '#4C7FB8', kid: true, sleeve: 'cap' },
+  audrey: { hair: CAST.audrey.hair, style: 'ponytail', top: P.lemon, bottom: { kind: 'dress' }, apron: 'stripes', bow: P.cobalt, hs: 1, headS: 1.05, sh: 34, wa: 28, hp: 38, turn: -0.3, lean: -2, shoe: P.cobalt, iris: '#4C7FB8', kid: true, leggings: P.tile, sleeve: 'cap' },
   rosa: { hair: '#D5D5DC', style: 'bun', top: P.terracotta, bottom: { kind: 'skirt', col: '#2B3F86', hem: 326 }, apron: 'tile', flower: '#FF7A6B', glasses: true, hs: 1.04, headS: 0.9, sh: 41, wa: 36, hp: 50, turn: 0.25, lean: 2, shoe: '#5A3A28', iris: '#6A4A2E', lash: true, sleeve: 'long' },
-  mia: { hair: CAST.mia.hair, style: 'bob', top: '#12B5C4', bottom: { kind: 'dress' }, hat: 'straw', hs: 1.02, headS: 1, sh: 34, wa: 27, hp: 37, turn: 0.55, lean: 3, shoe: P.terracotta, iris: '#3A2A22', kid: true, sleeve: 'cap' },
-  luke: { hair: CAST.luke.hair, style: 'swept', top: '#F8F5EC', shirt: 'navy', bottom: { kind: 'shorts', col: '#C9B27C' }, hs: 1.05, headS: 0.96, sh: 38, wa: 33, hp: 38, turn: -0.5, lean: -3, shoe: '#F8F5EC', iris: '#5A3A28', kid: true, sleeve: 'cap' },
-  olivia: { hair: CAST.olivia.hair, style: 'bun', top: '#F2705A', bottom: { kind: 'dress' }, hat: 'sun', hs: 0.95, headS: 1.04, sh: 32, wa: 27, hp: 38, turn: 0.2, lean: 1, shoe: '#F8F5EC', iris: '#3F8F7F', kid: true, sleeve: 'cap' },
-  hugh: { hair: CAST.hugh.hair, style: 'short', top: '#F8F5EC', collar: P.cobaltDeep, sailor: true, bottom: { kind: 'shorts', col: '#1F3A6E' }, hat: 'bucket', hs: 0.97, headS: 1, sh: 36, wa: 32, hp: 36, turn: -0.35, lean: 3, shoe: '#6B4A2E', iris: '#5A3A28', kid: true, sleeve: 'cap' },
-  bella: { hair: CAST.bella.hair, style: 'pigtails', top: '#F07AAA', bottom: { kind: 'dress' }, basket: true, hs: 1.02, headS: 1.02, sh: 33, wa: 27, hp: 40, turn: 0.4, lean: -2, shoe: '#F8F5EC', iris: '#5A3A28', kid: true, sleeve: 'cap' },
-  tristan: { hair: CAST.tristan.hair, style: 'short', top: '#E9B44C', bottom: { kind: 'shorts', col: '#7A6A55' }, hat: 'cap', hs: 1.06, headS: 0.95, sh: 39, wa: 35, hp: 38, turn: -0.2, lean: 2, shoe: '#2F5A8A', iris: '#4C7FB8', sleeve: 'cap' },
+  mia: { hair: CAST.mia.hair, style: 'bob', top: '#12B5C4', bottom: { kind: 'dress' }, hat: 'straw', hs: 1.02, headS: 1, sh: 34, wa: 27, hp: 37, turn: 0.55, lean: 3, shoe: P.terracotta, iris: '#3A2A22', kid: true, leggings: P.tile, sleeve: 'cap' },
+  luke: { hair: CAST.luke.hair, style: 'swept', top: '#F8F5EC', shirt: 'navy', bottom: { kind: 'trousers', col: '#C9B27C' }, hs: 1.05, headS: 0.96, sh: 38, wa: 33, hp: 38, turn: -0.5, lean: -3, shoe: '#F8F5EC', iris: '#5A3A28', kid: true, sleeve: 'cap' },
+  olivia: { hair: CAST.olivia.hair, style: 'bun', top: '#F2705A', bottom: { kind: 'dress' }, hat: 'sun', hs: 0.95, headS: 1.04, sh: 32, wa: 27, hp: 38, turn: 0.2, lean: 1, shoe: '#F8F5EC', iris: '#3F8F7F', kid: true, leggings: P.tile, sleeve: 'cap' },
+  hugh: { hair: CAST.hugh.hair, style: 'short', top: '#F8F5EC', collar: P.cobaltDeep, sailor: true, bottom: { kind: 'trousers', col: '#1F3A6E' }, hat: 'bucket', hs: 0.97, headS: 1, sh: 36, wa: 32, hp: 36, turn: -0.35, lean: 3, shoe: '#6B4A2E', iris: '#5A3A28', kid: true, sleeve: 'cap' },
+  bella: { hair: CAST.bella.hair, style: 'pigtails', top: '#F07AAA', bottom: { kind: 'dress' }, basket: true, hs: 1.02, headS: 1.02, sh: 33, wa: 27, hp: 40, turn: 0.4, lean: -2, shoe: '#F8F5EC', iris: '#5A3A28', kid: true, leggings: P.tile, sleeve: 'cap' },
+  tristan: { hair: CAST.tristan.hair, style: 'short', top: '#E9B44C', bottom: { kind: 'trousers', col: '#7A6A55' }, hat: 'cap', hs: 1.06, headS: 0.95, sh: 39, wa: 35, hp: 38, turn: -0.2, lean: 2, shoe: '#2F5A8A', iris: '#4C7FB8', sleeve: 'cap' },
   daddy: { hair: CAST.daddy.hair, style: 'short', top: '#F8F5EC', rolled: true, bottom: { kind: 'trousers', col: '#9FB0CF' }, hat: 'straw', hs: 1.13, headS: 0.88, sh: 48, wa: 42, hp: 44, turn: 0.35, lean: -2, shoe: '#6B4A2E', iris: '#4C7FB8', sleeve: 'rolled' },
   mommy: { hair: CAST.mommy.hair, style: 'long', top: P.cobalt, bottom: { kind: 'skirt', col: P.cobalt, hem: 322 }, hat: 'linen', hs: 1.1, headS: 0.9, sh: 38, wa: 29, hp: 42, turn: -0.4, lean: 3, shoe: '#C99A55', iris: '#6A4A2E', lash: true, sleeve: 'cap' },
   tomas: { hair: '#EFEFEA', style: 'short', top: '#6E4A2E', vest: '#2F5A2A', bottom: { kind: 'trousers', col: '#3A3A5C' }, hat: 'flat', moustache: true, fiddle: true, hs: 1.11, headS: 0.9, sh: 46, wa: 40, hp: 42, turn: 0.45, lean: -3, shoe: '#2A2420', iris: '#5A3A28', sleeve: 'long' },
@@ -342,6 +342,10 @@ function legs(def, lean) {
   let s = '';
   if (b.kind === 'trousers') {
     s += path(leg(lx, !freeR), T.base) + path(leg(rx, freeR), T.shade) + path(`M${lx - 12} 262h8v80h-4z`, T.lit, { opacity: 0.4 });
+  } else if (def.leggings) {
+    // a child in a dress wears leggings under it: covered legs, the near one lit and the far one in shade
+    const lg = tone(def.leggings, { lit: 0.1, shade: 0.22 });
+    s += path(leg(lx, !freeR), lg.base) + path(leg(rx, freeR), lg.shade) + path(`M${lx - 12} 262h6v80h-3z`, lg.lit, { opacity: 0.5 });
   } else {
     s += path(leg(lx, !freeR), SKIN) + path(leg(rx, freeR), SKIN_SHADE);
     if (b.kind === 'shorts') s += path(`M${lx - 14} 246h${rx - lx + 28}v34h-${rx - lx + 28}z`, T.base) + path(`M${lx - 14} 270h${rx - lx + 28}v10h-${rx - lx + 28}z`, T.shade) + path(`M${lx - 14} 246h${rx - lx + 28}v6h-${rx - lx + 28}z`, T.lit, { opacity: 0.4 });

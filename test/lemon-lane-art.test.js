@@ -204,3 +204,12 @@ test('the supper plate hangs its lanterns in swags down a tall sky, each with it
   assert.notEqual(lantern(0, 0, 1, '#F28C4B', true, 0.62), lantern(0, 0, 1, '#F28C4B', true));
   assert.equal(lantern(0, 0, 1, '#F28C4B', false, 0.62), lantern(0, 0, 1, '#F28C4B', false));
 });
+
+test('every child is fully covered: leggings under a dress, trousers otherwise, never bare thighs', () => {
+  for (const id of PERSON_IDS) {
+    const def = PEOPLE[id];
+    assert.notEqual(def.bottom.kind, 'shorts', `${id} wears no shorts`);
+    if (def.kid && def.bottom.kind === 'dress') assert.ok(def.leggings, `${id} wears leggings under the dress`);
+  }
+  assert.ok(person('audrey', 'idle').includes(P.tile), 'the leggings are drawn');
+});
