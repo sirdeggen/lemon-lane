@@ -15,6 +15,7 @@ import { CAST } from '../../../cast.js';
 import { nextChapter } from '../flow.js';
 import { signMarkup } from './title.js';
 import { bindPress } from '../../../press.js';
+import { mendCoin } from './mend.js';
 
 const NAMES = { rosa: 'Rosa', tomas: 'Tomas', ...Object.fromEntries(Object.entries(CAST).map(([k, v]) => [k, v.name])) };
 
@@ -185,7 +186,13 @@ export function laneView(app, scene, props) {
   }
   const art = (stage) => stage.art;
 
+  function giveBack() {
+    giveTile?.remove();
+    giveTile = null;
+    mendCoin(app, scene.scope);
+  }
   function tapPerson(id, f) {
+    if (id === 'bella' && derived(save).heavyJar) return giveBack();
     app.sfx.purr();
     app.say({ who: 'narrator', text: NAMES[id] || id });
     const prev = f.state;
@@ -207,6 +214,9 @@ export function laneView(app, scene, props) {
   }
 
   pic = paint(light);
+  // while Bella's silver coin is still in the jar, giving it back is one tap away on every lane and rest screen
+  let giveTile = null;
+  if (d.heavyJar) giveTile = tile(scene.el, { name: 'btn:giveback', icon: 'ok', label: 'Give it back', rect: { x: lay.voice.x + lay.voice.w - 212, y: lay.voice.y + lay.voice.h + 12, w: 212, h: 72 }, wide: true, aria: 'Give Bella her silver coin back', onPress: () => { if (app.inputReady) { app.sfx.tap(); giveBack(); } } });
 
   // ---- bar, time, back / rest choices ---------------------------------------------------------------------------
   topBar(app, scene, lay, { lane: false });

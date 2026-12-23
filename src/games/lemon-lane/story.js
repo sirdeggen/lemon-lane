@@ -86,6 +86,7 @@ const DATA = {
  "end.t1": {"who":"rosa","text":"Someone here is still thirsty, Audrey."},
  "end.t.btn": {"who":"narrator","text":"Pour a glass"},
  "end.t2": {"who":"tomas","text":"Thank you. Now I can play."},
+ "end.c1": {"who":"rosa","text":"Bella's silver coin is still in our jar."},
  "end.3": {"who":"rosa","text":"This stand needs two names now."},
  "end.4": {"who":"narrator","text":"Rosa paints: Rosa and Audrey."},
  "end.5": {"who":"rosa","text":"Count twice. Say true. You did both."},

@@ -19,6 +19,7 @@ export function plateFor(chapterId, save) {
     case 'end': {
       const lines = [{ id: 'end.1' }, { id: 'end.2' }];
       if (!c.fiddlerPoured) lines.push({ id: 'end.t1', button: 'end.t.btn', mend: 'fiddler' });
+      if (c.coin === 'jar' && !c.coinMended) lines.push({ id: 'end.c1', button: 'c4.m.btn', mend: 'coin' });
       lines.push({ id: 'end.3' }, { id: 'end.4' }, { id: 'end.5' }, { id: 'end.6' });
       return lines;
     }
