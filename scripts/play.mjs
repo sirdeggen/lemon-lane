@@ -99,6 +99,29 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
   await waitScreen(page, 'title');
   const t = await targets(page);
   assert(t['btn:continue'] && t['btn:new'], 'Continue and New game on the title');
+
+  // ---- free play: the chooser, the Stand Lab (both tabs) and the Tile Studio all open with their pieces, and Back returns ---
+  const piece = (name) => page.waitForFunction((n) => !!window.__sparkleTest.targets()[n], name, { timeout: 15000 });
+  await press('btn:free');
+  await waitScreen(page, 'chooser');
+  await press('btn:lab');
+  await waitScreen(page, 'lab');
+  await piece('tab:jug');
+  await press('tab:jug');
+  await piece('ing:lemon');
+  await press('tab:scale');
+  await piece('cabinet');
+  await shot('lab');
+  await press('btn:back');
+  await waitScreen(page, 'chooser');
+  await press('btn:studio');
+  await waitScreen(page, 'studio');
+  await piece('board');
+  await shot('studio');
+  await press('btn:back');
+  await waitScreen(page, 'chooser');
+  await press('btn:back');
+  await waitScreen(page, 'title');
   await press('btn:new');
   await waitScreen(page, 'confirm');
   await shot('confirm');

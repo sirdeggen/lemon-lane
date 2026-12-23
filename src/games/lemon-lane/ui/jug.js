@@ -102,7 +102,7 @@ export function jugView(shell, props) {
   });
 
   // jugs, targets, trays and tasting cups
-  lay.jugs.forEach((jp) => boxShadow(front, chapterOf(puzzle.id).n, { x: jp.x, base: jp.base, w: 150, h: 250 }));
+  lay.jugs.forEach((jp) => boxShadow(front, chapterOf(puzzle.id)?.n || 2, { x: jp.x, base: jp.base, w: 150, h: 250 }));
   const jugs = lay.jugs.map((jp, i) => {
     const g = ns('g', { transform: `translate(${jp.x} ${jp.base})`, role: 'img', 'aria-label': 'Jug' });
     const hit = ns('rect', { x: -JUGHALF, y: -270, width: JUGHALF * 2, height: 280, fill: 'transparent', 'pointer-events': 'all', 'data-name': `jug:${i}` }, g);

@@ -276,7 +276,7 @@ function jugLab(app, scene, holder, lay) {
     run.puzzle = puzzle;
     run.st = mix.init(puzzle);
     if (jug) run.st = { jugs: [{ L: jug.L, S: jug.S, W: jug.W }], log: [] };
-    view = jugView(shell, { cardDy: app.o === 'l' ? 60 : 0 });
+    view = jugView(shell, { cardDy: app.o === 'l' ? 38 : 0 });
     paintBox();
     nodes.forEach((n) => n.classList?.remove('sel'));
     const i = Object.keys(TASTERS).indexOf(id);
