@@ -21,7 +21,7 @@ const GAP = 12;
 export const TILE = 72;
 export const MAIN = 84;
 const GL = 84; // a glaze tile is a little taller than the rest: its word needs room inside the frame
-const GW = 168; // the Grown-ups tile: wide enough for its word and its icon
+const GW = 192; // the Grown-ups tile: wide enough for its word and its icon
 const rect = (x, y, w, h) => ({ x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) });
 
 function frame(w, h, ins = {}) {
