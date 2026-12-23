@@ -43,6 +43,7 @@ export function plateView(app, scene, props) {
   let mendBtn = null;
   let notNow = null;
   let locked = false;
+  let skipTile = null;
 
   const show = (idx) => {
     const item = lines[idx];
@@ -58,6 +59,8 @@ export function plateView(app, scene, props) {
       }
     });
     app.say(line);
+    // a plate which waits for a mend has no Skip: the two buttons are its way on
+    if (skipTile) skipTile.style.visibility = item.button ? 'hidden' : '';
     if (item.button) {
       mendBtn?.remove();
       // above the sign, never over its words; "Not now" has the same weight and keeps the choice open
@@ -136,7 +139,7 @@ export function plateView(app, scene, props) {
     e.preventDefault();
     advance();
   });
-  tile(scene.el, { name: 'plate:skip', icon: 'skip', label: 'Skip', rect: lay.skip, aria: 'Skip the story', onPress: () => {
+  skipTile = tile(scene.el, { name: 'plate:skip', icon: 'skip', label: 'Skip', rect: lay.skip, aria: 'Skip the story', onPress: () => {
     if (!app.inputReady || locked) return;
     app.sfx.tap();
     app.silence();
