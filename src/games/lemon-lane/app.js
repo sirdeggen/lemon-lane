@@ -438,9 +438,13 @@ function devJump(app, name) {
     save.chapter = chOf(name);
     for (const c of CHAPTERS) if (CHAPTERS.indexOf(c) <= CHAPTERS.findIndex((x) => x.id === save.chapter)) save.seenPlates.push(c.id);
     app.go('puzzle', { id: name }, { wipe: false });
-  } else if (name === 'rest') {
-    for (const p of PUZZLES.slice(0, 3)) save.solved[p.id] = 1;
-    app.go('rest', { chapter: 'c1' }, { wipe: false });
+  } else if (name === 'rest' || /^rest-c[1-5]$/.test(name)) {
+    const ch = name === 'rest' ? 'c1' : name.slice(5);
+    const idx = CHAPTERS.findIndex((c) => c.id === ch);
+    for (const c of CHAPTERS.slice(0, idx + 1)) for (const id of c.puzzles) save.solved[id] = 1;
+    save.chapter = ch;
+    save.choices.fiddler = save.choices.fiddler || 'gave';
+    app.go('rest', { chapter: ch, done: ch === 'c5' }, { wipe: false });
   } else if (name === 'lane') {
     for (const p of PUZZLES.slice(0, 11)) save.solved[p.id] = 1;
     save.chapter = 'c3';

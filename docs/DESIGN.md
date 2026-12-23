@@ -143,7 +143,7 @@ Every line below is final. Each is at most 12 words and is shown on the sign boa
     "c1.5": { "who": "rosa",     "text": "Remember my rule. Count twice. Say true." },
     "c1.6": { "who": "audrey",   "text": "I will." },
     "c1.7": { "who": "narrator", "text": "Mia comes down the lane. She is the first." },
-    "c1.rest.1": { "who": "narrator", "text": "Mia helps you hang the striped awning." },
+    "c1.rest.1": { "who": "narrator", "text": "Luke helps you hang the striped awning." },
     "c1.rest.2": { "who": "narrator", "text": "Now there is shade on Lemon Lane." },
 
     "c2.1": { "who": "narrator", "text": "By noon the lane is white with sun." },
@@ -227,7 +227,7 @@ Every line below is final. Each is at most 12 words and is shown on the sign boa
     "rest.stay":  { "who": "narrator", "text": "Stay and look" },
     "rest.next":  { "who": "narrator", "text": "Next chapter" },
     "rest.free":  { "who": "narrator", "text": "Free play" },
-    "rest.again": { "who": "narrator", "text": "Play a chapter again" },
+    "rest.again": { "who": "narrator", "text": "Play again" },
     "rest.pause": { "who": "narrator", "text": "Limone is yawning. This is a good time to rest your eyes." },
 
     "early.coin":   { "who": "narrator", "text": "The scale is not level yet. Look at the beam." },

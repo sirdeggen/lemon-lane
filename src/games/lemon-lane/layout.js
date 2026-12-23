@@ -88,17 +88,18 @@ export function sceneLayout(kind, w, h, ins = {}) {
   switch (kind) {
     case 'title': {
       const o = bar(f, { lane: false, ribbon: false });
-      const ww = f.portrait || f.narrow ? Math.min(260, Math.floor((f.w - GAP) / 2) - 4) : Math.min(210, Math.floor((f.w - 4 * GAP - GW * 2) / 4));
+      const ww = f.portrait || f.narrow ? Math.min(260, Math.floor((f.w - GAP) / 2) - 4) : Math.min(224, Math.floor((f.w - GW - 4 * GAP) / 4));
       if (f.portrait || f.narrow) {
         const y2 = f.b - MAIN;
         const y1 = y2 - GAP - MAIN;
         const total = 2 * ww + GAP;
         const x = f.l + (f.w - total) / 2;
         Object.assign(o, { b1: rect(x, y1, ww, MAIN), b2: rect(x + ww + GAP, y1, ww, MAIN), b3: rect(x, y2, ww, MAIN), b4: rect(x + ww + GAP, y2, ww, MAIN) });
-        o.grownups = rect(f.l, y1 - GAP - 64, GW, 64);
+        // the small Grown-ups tile sits in the top row beside Home (on a tall tablet), so nothing crowds the buttons
+        o.grownups = f.narrow ? rect(f.l, y1 - 44 - GAP - 64 - 4, GW, 64) : rect(f.l + TILE + GAP, f.t + (TILE - 64) / 2, GW, 64);
       } else {
         const total = 4 * ww + 3 * GAP;
-        const x = f.l + GW + GAP + (f.w - GW - GAP - total) / 2;
+        const x = f.r - total;
         const y = f.b - MAIN;
         Object.assign(o, { b1: rect(x, y, ww, MAIN), b2: rect(x + ww + GAP, y, ww, MAIN), b3: rect(x + 2 * (ww + GAP), y, ww, MAIN), b4: rect(x + 3 * (ww + GAP), y, ww, MAIN) });
         o.grownups = rect(f.l, f.b - 64, GW, 64);
@@ -127,6 +128,14 @@ export function sceneLayout(kind, w, h, ins = {}) {
         o.b1 = rect(f.l, y - GAP - MAIN, Math.floor((f.w - GAP) / 2), MAIN);
         o.b2 = rect(f.l + Math.floor((f.w - GAP) / 2) + GAP, y - GAP - MAIN, Math.floor((f.w - GAP) / 2), MAIN);
         o.b3 = rect(f.l, y, f.w, MAIN);
+      }
+      if (kind === 'rest' && !f.portrait && !f.narrow) {
+        // landscape: the three choices stand in a column at the right, so the whole lane below stays in view and the
+        // sign board takes the bottom left, short enough to fade once the lines are said
+        const cwid = 216;
+        for (let i = 0; i < 3; i += 1) o[`b${i + 1}`] = rect(f.r - cwid, f.b - MAIN - (2 - i) * (MAIN + GAP), cwid, MAIN);
+        Object.assign(o, sign(f, f.l + 300, o.b1.x - GAP, f.b, 96));
+        return o;
       }
       const top = Math.min(...Object.keys(o).filter((k) => /^b\d$/.test(k)).map((k) => o[k].y));
       Object.assign(o, sign(f, f.l, f.r, top - GAP, 96));

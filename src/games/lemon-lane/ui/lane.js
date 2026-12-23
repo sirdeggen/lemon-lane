@@ -17,6 +17,9 @@ import { signMarkup } from './title.js';
 import { bindPress } from '../../../press.js';
 import { mendCoin } from './mend.js';
 
+// who stands in front at the resting scene of each chapter: the ones who built what is new
+const REST_FOCUS = { c1: ['luke'], c2: ['mia', 'olivia'], c3: ['daddy'], c4: ['luke', 'tristan'], c5: ['rosa', 'tomas'] };
+
 const NAMES = { rosa: 'Rosa', tomas: 'Tomas', ...Object.fromEntries(Object.entries(CAST).map(([k, v]) => [k, v.name])) };
 
 /** Corner points of pavement tile n (1 to 18) in art units, for the projected 3 by 6 grid. */
@@ -49,6 +52,14 @@ export function laneView(app, scene, props) {
   const lay = app.layout(rest ? 'rest' : 'lane');
   const land = app.o === 'l';
   const A = LANE[app.o];
+  const restAt = {};
+  if (rest) {
+    const focus = REST_FOCUS[props.chapter] || [];
+    const everyone = [...d.cast, ...(save.chapter === 'done' ? ['rosa'] : [])];
+    [...focus, ...everyone.filter((id) => !focus.includes(id))].filter((id, i, a) => a.indexOf(id) === i && id !== 'audrey').slice(0, 5).forEach((id, i) => {
+      restAt[id] = A.rest.slots[i % A.rest.slots.length];
+    });
+  }
   const skyEl = el('div', 'sky-fallback');
   scene.el.prepend(skyEl);
   let pic = null;
@@ -85,11 +96,12 @@ export function laneView(app, scene, props) {
     });
     // lantern glow and falling petals are drawn by the picture itself; here are the living things
     const people = ns('g', { class: 'people' });
-    const cast = ['audrey', ...d.cast.filter((c) => c !== 'tomas'), ...(save.chapter === 'done' ? ['rosa'] : [])];
-    const benchSeated = new Set(d.bench ? ['mia', 'olivia'] : []);
+    const cast = ['audrey', ...d.cast.filter((c) => c !== 'tomas'), ...(save.chapter === 'done' ? ['rosa'] : [])].filter((id) => !rest || id === 'audrey' || restAt[id]);
+    const benchSeated = new Set(d.bench && !rest ? ['mia', 'olivia'] : []);
     const figs = {};
     cast.forEach((id) => {
-      const spec = A.people[id];
+      // resting scene: Audrey large in front of her stand, and the neighbors in two calm rows, the ones who just built something first
+      const spec = (rest && (id === 'audrey' ? A.rest.audrey : restAt[id] && [...restAt[id], 'full'])) || A.people[id];
       if (!spec) return;
       const [x, y, k, mode] = spec;
       const bust = mode === 'bust';
@@ -108,8 +120,8 @@ export function laneView(app, scene, props) {
       bindPress(f.g, () => tapPerson(id, f));
       figs[id] = f;
     });
-    if (d.tomasPlays || d.tomasWaits) {
-      const spec = A.people.tomas;
+    if ((d.tomasPlays || d.tomasWaits) && (!rest || restAt.tomas)) {
+      const spec = rest && restAt.tomas ? [...restAt.tomas, 'full'] : A.people.tomas;
       const f = placePerson(people, 'tomas', d.tomasPlays ? 'playing' : 'waiting', { x: spec[0], y: spec[1], k: spec[2], bust: false, light: LIGHTS[chNo - 1] });
       f.g.setAttribute('role', 'button');
       f.g.setAttribute('tabindex', '0');
@@ -273,6 +285,16 @@ export function laneView(app, scene, props) {
       app.say('end.6', { silent: true });
     }
     if (app.pauseDue()) scene.scope.later(() => app.say('rest.pause'), 8000);
+    // on a wide screen the sign board steps away once its two lines are said, so the pavement shows in full
+    if (!lay.sign.w || (w > h && w >= 600)) {
+      scene.scope.later(() => {
+        for (const n of [sign.board, sign.speaker]) {
+          n.style.transition = 'opacity 1.2s ease';
+          n.style.opacity = '0';
+          n.style.pointerEvents = 'none';
+        }
+      }, ch === 'c5' && props.done ? 5000 : 9500);
+    }
   }
 
   function openAgain() {

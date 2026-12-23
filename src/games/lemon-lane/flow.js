@@ -77,7 +77,12 @@ export function continueTarget(save) {
   const next = PUZZLES.find((p) => !save.solved[p.id]);
   if (!next) return { to: 'lane' };
   const nextCh = chapterOf(next.id);
-  if (!save.seenPlates.includes(nextCh.id)) return chapterEntry(nextCh.id, save.solved);
+  if (!save.seenPlates.includes(nextCh.id)) {
+    // a chapter just finished and the next has not begun: she rests in the lane first, as the story always does
+    const prev = CHAPTERS[CHAPTERS.findIndex((c) => c.id === nextCh.id) - 1];
+    if (prev && prev.puzzles.every((id) => save.solved[id])) return { to: 'rest', chapter: prev.id };
+    return chapterEntry(nextCh.id, save.solved);
+  }
   return { to: 'puzzle', id: next.id };
 }
 

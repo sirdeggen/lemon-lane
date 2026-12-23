@@ -38,6 +38,17 @@ export function fitLabel(text, avail, start) {
   }
 }
 
+/** The width in px of `text` set in the label face at `size` px. */
+export function textWidth(text, size) {
+  try {
+    measureCtx ||= document.createElement('canvas').getContext('2d');
+    measureCtx.font = `700 ${size}px Andika, "Trebuchet MS", sans-serif`;
+    return measureCtx.measureText(text).width;
+  } catch {
+    return text.length * size * 0.6;
+  }
+}
+
 export function tile(parent, { name, icon: ic, label, rect, primary = false, wide = false, onPress, aria, repeat = false, small = false, sizeIcon }) {
   const b = el('button', `tile${primary ? ' primary' : ''}${wide ? ' wide' : ''}${small ? ' small' : ''}`, { type: 'button', 'aria-label': aria || label, 'data-name': name });
   const isz = sizeIcon || (rect.h >= 80 ? (wide ? 40 : 34) : wide ? 30 : 26);

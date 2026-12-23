@@ -58,8 +58,13 @@ test('Continue goes to the plate not yet seen, then the next puzzle, then the La
   save.seenPlates = ['c1'];
   assert.deepEqual(continueTarget(save), { to: 'puzzle', id: 'p01' });
   save.solved = { p01: 1, p02: 1, p03: 1 };
-  assert.equal(continueTarget(save).chapter, 'c2');
-  assert.equal(continueLabel(save), 'Chapter 2: Noon');
+  // a finished chapter whose resting scene was never seen rests first; the next plate follows from the rest scene
+  assert.deepEqual(continueTarget(save), { to: 'rest', chapter: 'c1' });
+  assert.equal(continueLabel(save), 'Chapter 1: First Light');
+  save.seenPlates = ['c1', 'c2'];
+  assert.deepEqual(continueTarget(save), { to: 'puzzle', id: 'p04' });
+  save.seenPlates = ['c1'];
+  assert.deepEqual(chapterEntry('c2', save.solved).to, 'plate');
   save.inPuzzle = { id: 'p04', state: { log: [] }, rung: 0, scene: 0 };
   assert.deepEqual(continueTarget(save), { to: 'puzzle', id: 'p04', resume: true });
   save.chapter = 'done';
@@ -80,7 +85,7 @@ test('quitting in front of a choice asks it again; quitting before the ending sh
   save.solved = { p01: 1, p02: 1, p03: 1, p04: 1, p05: 1, p06: 1, p07: 1 };
   assert.equal(continueTarget(save).beat, 'fiddler');
   save.choices.fiddler = 'gave';
-  assert.equal(continueTarget(save).chapter, 'c3');
+  assert.deepEqual(continueTarget(save), { to: 'rest', chapter: 'c2' });
   Object.assign(save.solved, { p08: 1, p09: 1, p10: 1, p11: 1 });
   save.seenPlates.push('c3');
   assert.equal(continueTarget(save).beat, 'coin');
