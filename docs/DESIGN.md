@@ -84,7 +84,7 @@ All names, hair colors and pronouns come from `src/cast.js`. Skin is `SKIN` for 
 
 | Who | Role | Voice (`who`) | Look in this game |
 |---|---|---|---|
-| Audrey | The player. Seen behind the counter, hands visible, in every puzzle | `audrey` | Lemon-yellow sundress, cobalt-and-white striped apron, high ponytail (`#E2BD5F`) with a cobalt bow, bare feet in sandals |
+| Audrey | The player. Seen behind the counter, hands visible, in every puzzle | `audrey` | Lemon-yellow sundress, cobalt-and-white striped apron, cream leggings, blue shoes, a high ponytail (`#E2BD5F`) with a hair tie and a cobalt bow |
 | Zia Rosa | Owner of the stand, away until night (invented; not a cast member) | `narrator` voice, shown as "Rosa" | Tall, silver bun with a coral flower, terracotta dress, white apron with a tile print, big warm hands |
 | Mia | Customer, sweet tooth (ch 1, 2, 4) | `mia` | Long black hair, turquoise sundress, straw hat |
 | Luke | Customer, buys with big coins (ch 1, 3) | `luke` | Swept dark hair, navy striped boat-neck shirt |
@@ -787,7 +787,7 @@ States for every person (face and arms): `idle` (small smile, arms relaxed, 4 s 
 
 | Who | Outfit and look | Extra states |
 |---|---|---|
-| **Audrey** | Lemon-yellow sundress `#F6D336` with white collar, cobalt-and-white striped apron, high ponytail `#E2BD5F` with a cobalt bow, bare arms, sandals | `counting` (lips move, right forefinger taps the air 3 times), `handing` (both hands out with a coin or glass), `pouring` (both hands on the jug), `squeeze` (lemon in fist), `relief` (shoulders drop, long breath), `run` (3-frame cycle for the stray coin run, 3 s total) |
+| **Audrey** | Lemon-yellow sundress `#F6D336` with white collar, cobalt-and-white striped apron, high ponytail `#E2BD5F` gathered at the back of the head with a tie and a cobalt bow, cap sleeves, cream leggings, blue shoes | `counting` (lips move, right forefinger taps the air 3 times), `handing` (both hands out with a coin or glass), `pouring` (both hands on the jug), `squeeze` (lemon in fist), `relief` (shoulders drop, long breath), `run` (3-frame cycle for the stray coin run, 3 s total) |
 | **Zia Rosa** | Tall, silver bun with a coral flower, terracotta dress `#C9532E`, white apron with a tile print, big warm hands, round glasses on a chain | `wave` (goodbye), `laugh`, `kind-stern` (one brow raised, small smile) |
 | **Mia** | Long black hair, turquoise sundress, straw hat | `sip` |
 | **Luke** | Swept dark-brown hair, navy-and-white striped shirt | `sip` |
@@ -1189,3 +1189,11 @@ These are the places where building the game showed a flaw or a better way. Ever
 - **Portrait counters.** The people behind the counter are about a fifth bigger in portrait (`fig` 1.5), so faces, not a wide empty counter, carry the picture.
 - **Lane and rest.** On the lane and at rest the neighbors stand round the pavement, never on it (`LANE.*.lane` and `LANE.*.rest.slots`); the sign board of a rest scene returns for every later line.
 
+## Round 4 changes (what the build now does)
+
+- **Children look like children.** `PEOPLE[id].kid` (Audrey, Mia, Olivia, Bella, Luke, Hugh) draws a wider, rounder head (`HEAD.rx + 5`, `ry - 2`) which sits 9 units lower on the shoulders (a short neck), with the face features 4 units lower, eyes 14 percent bigger, brows lowered and warm brown, fuller cheeks, and no eyelash wings (`lash` is for grown-ups only). Audrey's ponytail is a full tail gathered high at the back with a hair tie and a cobalt bow (`class="tail"` in the back-hair layer), the same on every screen because every screen draws her through `person('audrey')`. The girls in dresses wear cream leggings (`leggings`), the boys long trousers; nobody has bare thighs. Tests: `lemon-lane-art.test.js`.
+- **New game** is a picture: Audrey whole in front of the stand, the old lane packed into a wooden box (`PR.packedCrate`: story tiles standing in it, the awning folded on top, Limone asleep on it), a new sign in the stand, the awning's striped shadow across the cobbles. Nothing is crossed out.
+- **Free play chooser**: the Tile Studio (an easel with four tiles) and the Stand Lab (a bench with the brass scale) are things on the lane, each a whole button with its name on a small sign; Audrey and Limone stand between them. `play.mjs` checks both are whole on the screen, apart, and at least 120 px.
+- **Tall lane and resting scene**: a pot of bougainvillea and Rosa's lemon barrow stand beside the pavement (`laneForeground`); the portrait pavement is narrower (x 130 to 690 at the near edge) to leave them their corners, and a test keeps the tiles clear.
+- **Lantern Supper on a tall screen**: four swags of lanterns down the sky, each with a small halo (`lantern(..., halo)`), where one smear of light was.
+- **Reading the sky (p16, p17)**: the book, the weather tokens, the Tomorrow frame, the pantry and the shelf stand on one lamp-lit roof table (`LAY.*.table`); `roofBoxes(o)` names their boxes and a layout test keeps them apart and on the table. The vane's post stops at the table.
