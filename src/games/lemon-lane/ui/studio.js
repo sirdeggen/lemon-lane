@@ -244,6 +244,23 @@ export function studioView(app, scene, props) {
   scene.el.append(strip);
   function drawStrip() {
     strip.replaceChildren();
+    if (save.free.tiles.length) {
+      const nb = el('button', 'thumb', { type: 'button', 'aria-label': 'New tile: a blank board', 'data-name': 'tilebox:new', role: 'listitem' });
+      nb.style.cssText = `flex:none;width:72px;height:72px;position:relative;background:${P.tile};box-shadow:4px 5px 0 rgba(58,58,140,.42);border:3px dashed ${P.cobalt};display:flex;align-items:center;justify-content:center;font:700 44px/1 var(--ui, sans-serif);color:${P.cobalt};${editing === null ? `outline:5px solid ${P.lemonDeep}` : ''}`;
+      nb.textContent = '+';
+      bindPress(nb, () => {
+        if (!app.inputReady) return;
+        app.sfx.page();
+        editing = null;
+        src = blankCells();
+        history = [];
+        drawBoard();
+        drawStrip();
+        paintTools();
+        persist();
+      });
+      strip.append(nb);
+    }
     save.free.tiles.forEach((t, i) => {
       const b = el('button', 'thumb', { type: 'button', 'aria-label': `Open your tile ${t.name}`, 'data-name': `tilebox:${i}`, role: 'listitem' });
       b.style.cssText = `flex:none;width:72px;height:72px;position:relative;background:${P.tile};box-shadow:4px 5px 0 rgba(58,58,140,.42);${editing === t.id ? `outline:5px solid ${P.lemonDeep}` : ''}`;
@@ -383,7 +400,9 @@ export function studioView(app, scene, props) {
     const yes = tile(panel, { name: 'btn:clear-yes', icon: 'clear', label: 'Clear', rect: { x: 24, y: 150, w: 210, h: 84 }, primary: true, wide: true, onPress: () => {
       snapshot();
       src = blankCells();
+      editing = null; // a cleared board is a new tile: saving it adds to the box, it never replaces the one that was open
       drawBoard();
+      drawStrip();
       persist();
       panel.remove();
       layingPick = false;
