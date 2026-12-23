@@ -1,6 +1,8 @@
 // The top bar: Home (always top-left), Lane, chapter ribbon, Sound and Voice.
 import { el, place, tile, fitLabel } from './kit.js';
-import { CHAPTERS } from '../puzzles.js';
+import { CHAPTERS, PUZZLES } from '../puzzles.js';
+import { storyTile } from '../tiles.js';
+import { tileSvg } from '../art/tile.js';
 
 export function topBar(app, scene, rects, { lane = true, onLane = null, ribbon = null } = {}) {
   const out = {};
@@ -35,11 +37,28 @@ export function topBar(app, scene, rects, { lane = true, onLane = null, ribbon =
   out.sound = sound;
   out.voice = voice;
   if (ribbon && rects.ribbon) {
-    const r = el('div', 'ribbon', null, ribbon);
+    // one painted sign hangs at the top: the chapter's name, and its tiles (pale slots until they are laid)
+    const r = el('div', 'ribbon');
     place(r, rects.ribbon);
-    r.style.fontSize = `${fitLabel(ribbon.toUpperCase(), rects.ribbon.w - 56, 18)}px`;
+    const ids = ribbon.ids || [];
+    const cell = Math.min(40, Math.floor(rects.ribbon.h - 18));
+    const slotsW = ids.length * (cell + 5);
+    const title = el('span', 'rt', null, ribbon.title);
+    title.style.fontSize = `${fitLabel(ribbon.title.toUpperCase(), rects.ribbon.w - slotsW - 44, 18)}px`;
+    const slots = el('span', 'rs');
+    r.append(title, slots);
+    const paint = () => {
+      slots.innerHTML = ids.map((id) => {
+        const n = PUZZLES.findIndex((p) => p.id === id) + 1;
+        const done = !!app.save.solved[id];
+        const cur = !done && id === ids.find((x) => !app.save.solved[x]);
+        return `<span class="rtile${done ? ' done' : cur ? ' cur' : ''}" data-tile="${n}" style="width:${cell}px;height:${cell}px">${done ? tileSvg(storyTile(n), cell).replace(/width="\d+" height="\d+"/, `width="${cell}" height="${cell}"`) : ''}</span>`;
+      }).join('');
+    };
+    paint();
     scene.el.append(r);
     out.ribbon = r;
+    out.paintRibbon = paint;
   }
   return out;
 }

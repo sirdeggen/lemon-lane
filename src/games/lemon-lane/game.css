@@ -234,24 +234,59 @@
   visibility: hidden;
 }
 
-/* Top ribbon with the chapter name. */
+/* The chapter sign: one painted tile-white board on two cords, the chapter's name and its tiles. */
 .ll .ribbon {
   position: absolute;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-sizing: border-box;
   background: var(--tile);
   color: var(--cobalt-deep);
-  border-top: 3px solid var(--cobalt);
-  border-bottom: 3px solid var(--cobalt);
-  font-size: 18px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  box-shadow: 3px 4px 0 var(--shadow);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 12px 50%);
+  border: 4px solid var(--cobalt);
+  border-top: 9px solid var(--lemon);
+  border-radius: 10px;
+  box-shadow: 4px 5px 0 var(--shadow);
   pointer-events: none;
-  padding: 0 22px;
+  padding: 0 14px;
   white-space: nowrap;
+}
+.ll .ribbon::before,
+.ll .ribbon::after {
+  content: '';
+  position: absolute;
+  top: -22px;
+  width: 4px;
+  height: 14px;
+  background: #6b4a2e;
+  border-radius: 2px;
+}
+.ll .ribbon::before { left: 22%; }
+.ll .ribbon::after { right: 22%; }
+.ll .ribbon .rt {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.ll .ribbon .rs {
+  display: flex;
+  gap: 5px;
+}
+.ll .ribbon .rtile {
+  display: block;
+  box-sizing: border-box;
+  border-radius: 4px;
+  background: #e4ebf7;
+  box-shadow: inset 0 0 0 2px rgba(30, 79, 168, 0.18);
+}
+.ll .ribbon .rtile.done {
+  background: none;
+  box-shadow: 1px 2px 0 rgba(58, 58, 140, 0.4);
+}
+.ll .ribbon .rtile.cur {
+  background: #fbe98a;
+  box-shadow: inset 0 0 0 3px var(--lemon-deep, #d9a800);
 }
 
 /* Painted wipe between scenes. */

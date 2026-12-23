@@ -93,18 +93,30 @@ export function pan({ glaze = false, hollows = 0 } = {}) {
   return `<g class="pan">${s}</g>`;
 }
 
-/** The customer's linen purse (or Audrey's till tray): a soft pouch lying on the counter, 380 by 150. */
-export function purse({ till = false } = {}) {
-  const linen = till ? P.cobaltLight : '#E8D9B8';
-  const t = tone(linen, { lit: 0.3, shade: 0.28 });
-  let s = path(poly([[0, 6], [380, 6], [374, 150], [6, 150]], 7, 3), P.shadow, { opacity: 0.3, transform: 'translate(4 6)', style: 'mix-blend-mode:multiply' });
-  s += path(poly([[0, 0], [380, 0], [374, 146], [6, 146]], 3, 3), t.shade);
-  s += path(slab(0, 0, 376, 142, 4, 18), t.base);
-  s += path(slab(6, 6, 170, 60, 5, 12), t.lit, { opacity: 0.45 });
+/**
+ * The customer's leather purse, or Audrey's till tray (cobalt-painted wood with brass corners), lying open on the
+ * counter, 380 by 150. A little brass plate on the rim names it, so no word floats on the counter.
+ */
+export function purse({ till = false, label = '' } = {}) {
+  const rim = till ? tone(P.cobalt, { lit: 0.28, shade: 0.34 }) : tone('#9B5B32', { lit: 0.3, shade: 0.34 });
+  const floor = till ? tone('#DCE6F6', { lit: 0.2, shade: 0.2 }) : tone('#C99560', { lit: 0.22, shade: 0.26 });
+  let s = path(poly([[0, 8], [380, 8], [376, 152], [6, 152]], 7, 3), P.shadow, { opacity: 0.34, transform: 'translate(5 7)', style: 'mix-blend-mode:multiply' });
+  s += path(poly([[0, 0], [380, 0], [374, 148], [6, 148]], 3, 3), rim.shade);
+  s += path(slab(0, 0, 376, 140, 4, 18), rim.base);
+  s += path(slab(4, 2, 368, 22, 6, 10), rim.lit, { opacity: 0.55 });
+  // the floor of the tray sits lower than its rim: a dark lip under the far edge, light on the near one
+  s += path(slab(14, 16, 348, 112, 5, 12), rim.shade, { opacity: 0.85 });
+  s += path(slab(14, 24, 348, 104, 8, 10), floor.base);
+  s += path(slab(18, 28, 190, 46, 9, 9), floor.lit, { opacity: 0.4 });
   const r = rand(3);
-  for (let i = 0; i < 26; i += 1) s += line(`M${8 + r() * 360} ${8 + r() * 126}l${6 + r() * 8} 0`, t.shade, 1.2, { opacity: 0.35 });
-  // stitched edge
-  s += `<path d="M10 10H366V134H10Z" fill="none" stroke="${P.cobalt}" stroke-width="2.4" stroke-dasharray="9 7" opacity="0.7"/>`;
+  for (let i = 0; i < 30; i += 1) s += line(`M${22 + r() * 330} ${30 + r() * 92}l${6 + r() * 9} ${r() * 3 - 1.5}`, floor.shade, 1.3, { opacity: 0.32 });
+  // stitches (or painted dashes) round the rim
+  s += `<path d="M9 9H367V131H9Z" fill="none" stroke="${till ? P.tile : '#F3E3BC'}" stroke-width="2.6" stroke-dasharray="10 7" stroke-linecap="round" opacity="0.85"/>`;
+  if (till) for (const [cx, cy] of [[10, 10], [366, 10], [10, 130], [366, 130]]) s += circle(cx, cy, 9, P.lemonDeep) + circle(cx - 2, cy - 2, 4, P.lemonLight);
+  if (label) {
+    const pw = Math.round(label.length * 12 + 40);
+    s += `<g transform="translate(${190 - pw / 2} -13)"><rect x="2" y="3" width="${pw}" height="28" rx="6" fill="${P.shadow}" opacity=".35"/><rect width="${pw}" height="28" rx="6" fill="${P.lemonDeep}"/><rect x="2" y="2" width="${pw - 4}" height="24" rx="5" fill="${P.lemon}"/><rect x="5" y="4" width="${pw - 10}" height="6" rx="3" fill="${P.lemonLight}" opacity=".8"/><text x="${pw / 2}" y="21" text-anchor="middle" font-family="Andika, sans-serif" font-weight="700" font-size="18" fill="${P.cobaltDeep}">${label}</text><circle cx="9" cy="14" r="2.4" fill="${P.lemonDeep}"/><circle cx="${pw - 9}" cy="14" r="2.4" fill="${P.lemonDeep}"/></g>`;
+  }
   return `<g class="purse">${s}</g>`;
 }
 

@@ -1,5 +1,5 @@
 // The tape and the till (p18). Six sales on a paper tape; the totals agree. She judges each sale herself (adds up,
-// or check it) before the cloth lifts and the scale answers. Two sales tip it: she mends them with real coins.
+// or check it) before the scale answers. Two sales tip it: she mends them with real coins.
 import * as ledger from '../engines/ledger.js';
 import * as coin from '../engines/coin.js';
 import { P, COIN } from '../art/palette.js';
@@ -14,7 +14,7 @@ import { CAST, SKIN } from '../../../cast.js';
 import { L } from '../story.js';
 
 const BEAM = 176;
-const ROW = 82;
+const ROW = 78;
 
 const face = (id) => {
   const c = CAST[id];
@@ -38,12 +38,13 @@ export function ledgerView(shell, props) {
 
   // ---- the tape --------------------------------------------------------------------------------------------
   const tx = land ? 26 : 20;
-  const ty = land ? 100 : 150;
+  // the paper hangs below the sign and the buttons at the top, whatever the screen
+  const ty = Math.round(art.toArt(0, shell.lay.barBottom + 18)[1]);
   const tw = land ? 322 : 410;
   const rowH = land ? ROW : 76;
   const tape = ns('g', { transform: `translate(${tx} ${ty})`, class: 'tape' });
   const tapeBack = ns('g', {}, tape);
-  tapeBack.innerHTML = `<path d="M${tw / 2} -34V-4" stroke="#6B4A2E" stroke-width="5"/><path d="M${tw / 2 - 12} -34L${tw / 2} -52L${tw / 2 + 12} -34Z" fill="#8E9AB8"/><rect x="6" y="8" width="${tw}" height="${rowH * 6 + 84}" fill="${P.shadow}" opacity="0.32" style="mix-blend-mode:multiply"/><rect width="${tw}" height="${rowH * 6 + 84}" fill="#F7F1DC"/><path d="M0 0H${tw}" stroke="${P.cobalt}" stroke-width="6"/>`;
+  tapeBack.innerHTML = `<circle cx="${tw / 2}" cy="-2" r="7" fill="${P.lemonDeep}"/><circle cx="${tw / 2 - 2}" cy="-4" r="3" fill="${P.lemonLight}"/><rect x="6" y="8" width="${tw}" height="${rowH * 6 + 84}" fill="${P.shadow}" opacity="0.32" style="mix-blend-mode:multiply"/><rect width="${tw}" height="${rowH * 6 + 84}" fill="#F7F1DC"/><path d="M0 0H${tw}" stroke="${P.cobalt}" stroke-width="6"/>`;
   const rowsG = ns('g', {}, tape);
   let selected = -1;
   const drag = createDrag({
@@ -55,11 +56,20 @@ export function ledgerView(shell, props) {
     onTap: () => shell.active(),
   });
 
-  // ---- the scale, under a cloth ----------------------------------------------------------------------------
+  // ---- the scale ----------------------------------------------------------------------------
   // the tape takes the left of the picture, so the scale and the till shift away from it
   const px = land ? G.pivot[0] + 50 : 640;
   const py = land ? G.pivot[1] : 700;
-  const purseAt = land ? G.purse : [30, 800];
+  const purseAt = land ? [G.purse[0] - 56, G.purse[1] + 52] : [30, 800];
+  // a warm lamp over the counter: a pool of light on the tiles and the scale, and the lamp itself on its cord
+  const lampX = px + (land ? 250 : 150);
+  const lampY = land ? 188 : 250;
+  const lampG = ns('g', { 'pointer-events': 'none', class: 'lamp' });
+  lampG.innerHTML = `<defs><radialGradient id="lampPool" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFC25A" stop-opacity=".95"/><stop offset=".45" stop-color="#FF9B3E" stop-opacity=".42"/><stop offset="1" stop-color="#FF8A2E" stop-opacity="0"/></radialGradient><radialGradient id="lampHalo" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFF0B0" stop-opacity=".95"/><stop offset=".4" stop-color="#FFC25A" stop-opacity=".5"/><stop offset="1" stop-color="#FFB040" stop-opacity="0"/></radialGradient></defs>
+<ellipse cx="${px + 20}" cy="${py + 150 * K}" rx="${land ? 470 : 330}" ry="${land ? 250 : 200}" fill="url(#lampPool)" style="mix-blend-mode:screen" opacity=".62"/>
+<circle cx="${lampX}" cy="${lampY}" r="120" fill="url(#lampHalo)" style="mix-blend-mode:screen"/>
+<path d="M${lampX} -10V${lampY - 40}" stroke="#2B2468" stroke-width="4"/>
+<path d="M${lampX - 24} ${lampY - 28}L${lampX + 24} ${lampY - 28}L${lampX + 34} ${lampY + 8}L${lampX - 34} ${lampY + 8}Z" fill="${P.lemonDeep}"/><path d="M${lampX - 28} ${lampY + 6}H${lampX + 28}V${lampY + 34}Q${lampX} ${lampY + 44} ${lampX - 28} ${lampY + 34}Z" fill="#FFE9A0" stroke="${P.lemonDeep}" stroke-width="4"/><path d="M${lampX - 12} ${lampY + 10}Q${lampX} ${lampY + 30} ${lampX + 12} ${lampY + 10}" stroke="#FF9B3E" stroke-width="5" fill="none"/>`;
   const baseG = ns('g', { transform: `translate(${px} ${py}) scale(${K})` });
   baseG.innerHTML = PR.scaleBase(G.pillar);
   const beamG = ns('g', {});
@@ -107,37 +117,16 @@ export function ledgerView(shell, props) {
     });
   }
   drawBeam();
-  // the cloth over the scale
-  const cloth = ns('g', { class: 'cloth', 'pointer-events': 'none' });
-  const clothY = py - 80 * K;
-  // a linen cloth thrown over the scale: pillar, beam and pans all hide under it
-  const cw = 84 * K; // a small linen cloth over the beam's middle: the pans and the coins stay in sight
-  const ctop = py - 34 * K;
-  const cbot = py + 150 * K;
-  cloth.innerHTML = `<path d="M${px - cw} ${cbot}Q${px - cw - 14 * K} ${py + 60 * K} ${px - cw * 0.55} ${ctop + 30 * K}Q${px - 60 * K} ${ctop - 30 * K} ${px} ${ctop - 34 * K}Q${px + 60 * K} ${ctop - 30 * K} ${px + cw * 0.55} ${ctop + 30 * K}Q${px + cw + 14 * K} ${py + 60 * K} ${px + cw} ${cbot}Q${px} ${cbot + 26 * K} ${px - cw} ${cbot}Z" fill="#F1E8CF"/><path d="M${px - cw} ${cbot}Q${px - cw - 14 * K} ${py + 60 * K} ${px - cw * 0.55} ${ctop + 30 * K}Q${px - 60 * K} ${ctop - 30 * K} ${px} ${ctop - 34 * K}Q${px + 60 * K} ${ctop - 30 * K} ${px + cw * 0.55} ${ctop + 30 * K}" fill="none" stroke="#D9CBA3" stroke-width="5"/>${[-0.7, -0.3, 0.1, 0.5, 0.85].map((f) => `<path d="M${px + f * cw} ${cbot - 6 * K}Q${px + (f + 0.06) * cw} ${py + 80 * K} ${px + f * 0.7 * cw} ${ctop + 20 * K}" stroke="#D9CBA3" stroke-width="4" fill="none"/>`).join('')}<path d="M${px - cw * 0.9} ${cbot - 18 * K}Q${px} ${cbot + 10 * K} ${px + cw * 0.9} ${cbot - 18 * K}" stroke="${P.cobaltLight}" stroke-width="6" fill="none" stroke-dasharray="14 10" opacity="0.7"/>`;
-  const veil = ns('g', {});
-  let clothOn = true;
-  function setCloth(on, instant = false) {
-    clothOn = on;
-    const to = on ? 1 : 0;
-    cloth.style.transition = instant || reduced ? 'none' : 'opacity 0.5s ease, transform 0.6s ease';
-    cloth.style.opacity = String(to);
-    cloth.style.transform = on ? 'none' : `translateY(${-100 * K}px)`;
-    cloth.style.transformBox = 'view-box';
-  }
-  setCloth(true, true);
-
+  // the scale rests empty and level until she has judged a sale; the stamps stand beside it
   // ---- the till -----------------------------------------------------------------------------------------------
   const purseG = ns('g', { transform: `translate(${purseAt[0]} ${purseAt[1]})` });
-  purseG.innerHTML = PR.purse({ till: true });
-  const label = ns('text', { x: purseAt[0] + 190, y: purseAt[1] + 160, 'text-anchor': 'middle', 'font-family': 'Andika, sans-serif', 'font-weight': 700, 'font-size': 20, fill: P.cobaltDeep, opacity: 0.85, 'pointer-events': 'none' });
-  label.textContent = 'Till';
+  purseG.innerHTML = PR.purse({ till: true, label: 'Till' });
   const coinLayer = ns('g', {});
 
-  // ---- stamps (they sit on the cloth) -------------------------------------------------------------------------------
-  const [cx, cy] = art.toClient(px, py + 90 * K);
-  const stampOk = tile(scene.el, { name: 'stamp:ok', icon: 'ok', label: L('ledger.ok').text, rect: { x: Math.round(cx - 128), y: Math.round(cy - 42), w: 116, h: 100 }, primary: true, onPress: () => stamp('ok') });
-  const stampNo = tile(scene.el, { name: 'stamp:no', icon: 'look', label: L('ledger.no').text, rect: { x: Math.round(cx + 12), y: Math.round(cy - 42), w: 116, h: 100 }, onPress: () => stamp('no') });
+  // ---- stamps (they stand under the pans) -------------------------------------------------------------------------------
+  const [cx, cy] = art.toClient(px, py + 218 * K);
+  const stampOk = tile(scene.el, { name: 'stamp:ok', icon: 'ok', label: L('ledger.ok').text, rect: { x: Math.round(cx - 128), y: Math.round(cy - 50), w: 116, h: 100 }, primary: true, onPress: () => stamp('ok') });
+  const stampNo = tile(scene.el, { name: 'stamp:no', icon: 'look', label: L('ledger.no').text, rect: { x: Math.round(cx + 12), y: Math.round(cy - 50), w: 116, h: 100 }, onPress: () => stamp('no') });
   stampOk.style.display = 'none';
   stampNo.style.display = 'none';
 
@@ -197,11 +186,9 @@ ${sealed ? `<g transform="translate(${tw - 30} ${rowH / 2 - 3})"><circle r="20" 
     stampOk.style.display = selected >= 0 && st.stamps[selected] == null ? 'flex' : 'none';
     stampNo.style.display = stampOk.style.display;
     if (selected < 0 || !showing) {
-      setCloth(true);
       kick(0);
       return;
     }
-    if (clothOn) setCloth(false);
     const l = d.lines[selected];
     const heap = [];
     for (let k = 0; k < l.price; k += 1) {

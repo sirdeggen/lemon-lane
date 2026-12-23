@@ -147,10 +147,7 @@ export function counterView(shell, props) {
   const purseX = G.purse[0];
   const purseY = G.purse[1];
   const purseG = ns('g', { transform: `translate(${purseX} ${purseY})` });
-  purseG.innerHTML = PR.purse({ till: mode === 'change' });
-  const purseLabel = ns('text', { x: 190, y: 14, 'text-anchor': 'middle', 'font-family': 'Andika, sans-serif', 'font-weight': 700, 'font-size': 20, fill: P.cobaltDeep, opacity: 0.8, 'pointer-events': 'none' }, front);
-  purseLabel.setAttribute('transform', `translate(${purseX} ${purseY + 142})`);
-  purseLabel.textContent = mode === 'change' ? 'Till' : 'Purse';
+  purseG.innerHTML = PR.purse({ till: mode === 'change', label: mode === 'change' ? 'Till' : 'Purse' });
   const coinLayer = ns('g', { class: 'purse-coins' });
   const drag = createDrag({
     svg: front, art,

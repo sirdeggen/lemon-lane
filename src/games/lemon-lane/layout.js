@@ -43,11 +43,11 @@ function bar(f, { lane = true, ribbon = true, home = true } = {}) {
     const right = out.sound.x - GAP;
     const avail = right - left;
     if (avail >= 240) {
-      const rw = Math.min(avail, 420);
-      out.ribbon = rect(left + (avail - rw) / 2, f.t + (TILE - 48) / 2, rw, 48);
+      const rw = Math.min(avail, 440);
+      out.ribbon = rect(left + (avail - rw) / 2, f.t + (TILE - 56) / 2 + 4, rw, 56);
     } else {
-      const rw = Math.min(f.w - 2 * GAP, 360);
-      out.ribbon = rect(f.l + (f.w - rw) / 2, f.t + TILE + GAP, rw, 44);
+      const rw = Math.min(f.w - 2 * GAP, 372);
+      out.ribbon = rect(f.l + (f.w - rw) / 2, f.t + TILE + GAP + 6, rw, 56);
     }
   }
   out.barBottom = out.ribbon && out.ribbon.y > f.t + TILE ? out.ribbon.y + out.ribbon.h : f.t + TILE;

@@ -52,21 +52,14 @@ export function puzzleView(app, scene, props) {
   const bar = topBar(app, scene, lay, {
     lane: true,
     onLane: () => app.go('lane', { back: { screen: 'puzzle', props: { id: puzzle.id, resume: true } } }),
-    ribbon: `${CHAPTERS[chNo - 1].name}`,
+    ribbon: { title: CHAPTERS[chNo - 1].name, ids: CHAPTERS[chNo - 1].puzzles },
   });
   const sign = signBoard(scene.el, lay, { onRepeat: () => app.repeat(), w, h });
   app.setSign(sign);
 
-  // the pavement strip: the tiles she has laid so far, as a small row under the ribbon
-  const strip = el('div', 'pavement');
-  const sw = Math.min(w - 40, 18 * 30);
-  const cell = Math.floor(sw / 18);
-  strip.style.cssText = `position:absolute;left:${Math.round((w - cell * 18) / 2)}px;top:${lay.barBottom + 8}px;width:${cell * 18}px;height:${cell}px;display:flex;pointer-events:none;gap:0;box-sizing:content-box;padding:4px;margin:-4px;background:var(--tile);border:3px solid var(--cobalt);border-radius:5px;box-shadow:3px 4px 0 var(--shadow)`;
-  scene.el.append(strip);
-  const paintStrip = () => {
-    strip.innerHTML = PUZZLES.map((p, i) => `<span style="width:${cell}px;height:${cell}px;display:block;box-sizing:border-box${save.solved[p.id] ? '' : ';border:2px dashed rgba(30,79,168,0.28);border-radius:3px'}" data-tile="${i + 1}">${save.solved[p.id] ? tileSvg(storyTile(i + 1), cell).replace(/width="\d+" height="\d+"/, `width="${cell}" height="${cell}"`) : ''}</span>`).join('');
-  };
-  paintStrip();
+  // the chapter sign at the top holds this chapter's tiles: pale slots, and the painted tile where she has solved one
+  const paintStrip = () => bar.paintRibbon?.();
+  const strip = bar.ribbon;
 
   const needs = NEEDS[puzzle.kind];
   const undo = tile(scene.el, { name: 'btn:undo', icon: 'undo', label: 'Undo', rect: lay.undo, repeat: true, onPress: () => {
@@ -165,7 +158,7 @@ export function puzzleView(app, scene, props) {
     halo.style.cssText = `position:absolute;left:${Math.round(w / 2 - size)}px;top:${Math.round(h * 0.4 - size)}px;width:${size * 2}px;height:${size * 2}px;border-radius:50%;background:radial-gradient(circle,rgba(251,233,138,.9),rgba(251,233,138,0) 68%);z-index:19;pointer-events:none;opacity:0`;
     scene.el.append(halo, t);
     const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-    const slot = strip.querySelector(`[data-tile="${n}"]`)?.getBoundingClientRect();
+    const slot = strip?.querySelector(`[data-tile="${n}"]`)?.getBoundingClientRect();
     app.sfx.tileLaid();
     try {
       halo.animate([{ opacity: 0.9, transform: 'scale(.6)' }, { opacity: 0, transform: 'scale(1.4)' }], { duration: 700, easing: 'ease-out', fill: 'forwards' });
@@ -184,7 +177,7 @@ export function puzzleView(app, scene, props) {
         a.onfinish = () => {
           t.remove();
           halo.remove();
-          strip.querySelector(`[data-tile="${n}"]`)?.classList.add('settle');
+          strip?.querySelector(`[data-tile="${n}"]`)?.classList.add('settle');
         };
       } catch {
         t.remove();
