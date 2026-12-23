@@ -104,6 +104,20 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
   const piece = (name) => page.waitForFunction((n) => !!window.__sparkleTest.targets()[n], name, { timeout: 15000 });
   await press('btn:free');
   await waitScreen(page, 'chooser');
+  {
+    // the two doors of free play are pictures standing on the lane: both whole on the screen, apart, and big enough to tap
+    await piece('btn:studio');
+    const c = await targets(page);
+    const { innerWidth: vw, innerHeight: vh } = await page.evaluate(() => ({ innerWidth, innerHeight }));
+    for (const n of ['btn:studio', 'btn:lab']) {
+      const r = c[n];
+      assert(r.w >= 120 && r.h >= 120, `${n} is too small: ${r.w}x${r.h}`);
+      assert(r.x - r.w / 2 >= -1 && r.x + r.w / 2 <= vw + 1 && r.y - r.h / 2 >= -1 && r.y + r.h / 2 <= vh + 1, `${n} leaves the screen`);
+    }
+    const apart = Math.abs(c['btn:studio'].x - c['btn:lab'].x) >= (c['btn:studio'].w + c['btn:lab'].w) / 2 || Math.abs(c['btn:studio'].y - c['btn:lab'].y) >= (c['btn:studio'].h + c['btn:lab'].h) / 2;
+    assert(apart, 'the two doors of free play overlap');
+    await shot('chooser');
+  }
   await press('btn:lab');
   await waitScreen(page, 'lab');
   await piece('tab:jug');
