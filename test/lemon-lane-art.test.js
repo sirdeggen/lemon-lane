@@ -5,7 +5,7 @@ import path from 'node:path';
 import { rand, blob, slab, stroke, hatch, dab, poly, smooth, band } from '../src/games/lemon-lane/art/brush.js';
 import { P, SKY, LIGHTS, COIN, isHex, mix, tone } from '../src/games/lemon-lane/art/palette.js';
 import { STORY_TILES, GLAZES, expand, mirror, storyTile } from '../src/games/lemon-lane/tiles.js';
-import { person, PERSON_IDS, STATES } from '../src/games/lemon-lane/art/people.js';
+import { person, PERSON_IDS, STATES, PEOPLE } from '../src/games/lemon-lane/art/people.js';
 import { cat } from '../src/games/lemon-lane/art/cat.js';
 import * as PR from '../src/games/lemon-lane/art/props.js';
 import { icon, ICON_NAMES, hubIcon } from '../src/games/lemon-lane/art/icons.js';
@@ -153,4 +153,27 @@ test('src has no matter-js import, no Fredoka and no outside address', () => {
 test('the lane signature carries flags only, so a fresh lane is bare', async () => {
   const { sigOf } = await import('../src/games/lemon-lane/art/lane.js');
   assert.equal(sigOf({}), 'lane:');
+});
+
+test('the children are drawn as children: round faces, no eyelash wings, and Audrey has a plain ponytail with a tie and a bow', () => {
+  const kids = ['audrey', 'mia', 'olivia', 'bella', 'luke', 'hugh'];
+  for (const id of kids) {
+    assert.ok(PEOPLE[id].kid, `${id} is a child`);
+    assert.ok(!PEOPLE[id].lash, `${id} has no eyelash wings`);
+  }
+  for (const id of ['rosa', 'mommy', 'daddy', 'tomas']) assert.ok(!PEOPLE[id].kid, `${id} is a grown-up`);
+  assert.equal(PEOPLE.audrey.style, 'ponytail');
+  for (const s of STATES) {
+    for (const bust of [false, true]) {
+      const out = person('audrey', s, { bust });
+      assert.match(out, /class="tail"/, `the ponytail shows in ${s}`);
+      assert.match(out, /rotate\(-24 139 29\)/, `the bow shows in ${s}`);
+    }
+  }
+  // the child's head sits low on the shoulders (a short neck) and the face features are lowered with it
+  const a = person('audrey', 'idle');
+  const g = person('mia', 'idle');
+  assert.match(a, /class="head" transform="translate\([-0-9.]+ 9\)/);
+  assert.match(g, /class="head" transform="translate\([-0-9.]+ 9\)/);
+  assert.match(person('rosa', 'idle'), /class="head" transform="translate\([-0-9.]+ 0\)/);
 });

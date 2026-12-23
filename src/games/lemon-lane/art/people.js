@@ -19,13 +19,13 @@ const SKIN_SHADE = mix(P.skinShade, '#B85F6E', 0.28);
 // wa / hp: half waist and hip, turn: which way the face is turned (-1 left, 1 right), lean: weight shift in degrees.
 
 const PEOPLE = {
-  audrey: { hair: CAST.audrey.hair, style: 'ponytail', top: P.lemon, bottom: { kind: 'dress' }, apron: 'stripes', bow: P.cobalt, hs: 1, headS: 1.05, sh: 34, wa: 28, hp: 38, turn: -0.3, lean: -2, shoe: P.cobalt, iris: '#4C7FB8', lash: true, sleeve: 'cap' },
+  audrey: { hair: CAST.audrey.hair, style: 'ponytail', top: P.lemon, bottom: { kind: 'dress' }, apron: 'stripes', bow: P.cobalt, hs: 1, headS: 1.05, sh: 34, wa: 28, hp: 38, turn: -0.3, lean: -2, shoe: P.cobalt, iris: '#4C7FB8', kid: true, sleeve: 'cap' },
   rosa: { hair: '#D5D5DC', style: 'bun', top: P.terracotta, bottom: { kind: 'skirt', col: '#2B3F86', hem: 326 }, apron: 'tile', flower: '#FF7A6B', glasses: true, hs: 1.04, headS: 0.9, sh: 41, wa: 36, hp: 50, turn: 0.25, lean: 2, shoe: '#5A3A28', iris: '#6A4A2E', lash: true, sleeve: 'long' },
-  mia: { hair: CAST.mia.hair, style: 'bob', top: '#12B5C4', bottom: { kind: 'dress' }, hat: 'straw', hs: 1.02, headS: 1, sh: 34, wa: 27, hp: 37, turn: 0.55, lean: 3, shoe: P.terracotta, iris: '#3A2A22', lash: true, sleeve: 'cap' },
-  luke: { hair: CAST.luke.hair, style: 'swept', top: '#F8F5EC', shirt: 'navy', bottom: { kind: 'shorts', col: '#C9B27C' }, hs: 1.05, headS: 0.96, sh: 38, wa: 33, hp: 38, turn: -0.5, lean: -3, shoe: '#F8F5EC', iris: '#5A3A28', sleeve: 'cap' },
-  olivia: { hair: CAST.olivia.hair, style: 'bun', top: '#F2705A', bottom: { kind: 'dress' }, hat: 'sun', hs: 0.95, headS: 1.04, sh: 32, wa: 27, hp: 38, turn: 0.2, lean: 1, shoe: '#F8F5EC', iris: '#3F8F7F', lash: true, sleeve: 'cap' },
-  hugh: { hair: CAST.hugh.hair, style: 'short', top: '#F8F5EC', collar: P.cobaltDeep, sailor: true, bottom: { kind: 'shorts', col: '#1F3A6E' }, hat: 'bucket', hs: 0.97, headS: 1, sh: 36, wa: 32, hp: 36, turn: -0.35, lean: 3, shoe: '#6B4A2E', iris: '#5A3A28', sleeve: 'cap' },
-  bella: { hair: CAST.bella.hair, style: 'pigtails', top: '#F07AAA', bottom: { kind: 'dress' }, basket: true, hs: 1.02, headS: 1.02, sh: 33, wa: 27, hp: 40, turn: 0.4, lean: -2, shoe: '#F8F5EC', iris: '#5A3A28', lash: true, sleeve: 'cap' },
+  mia: { hair: CAST.mia.hair, style: 'bob', top: '#12B5C4', bottom: { kind: 'dress' }, hat: 'straw', hs: 1.02, headS: 1, sh: 34, wa: 27, hp: 37, turn: 0.55, lean: 3, shoe: P.terracotta, iris: '#3A2A22', kid: true, sleeve: 'cap' },
+  luke: { hair: CAST.luke.hair, style: 'swept', top: '#F8F5EC', shirt: 'navy', bottom: { kind: 'shorts', col: '#C9B27C' }, hs: 1.05, headS: 0.96, sh: 38, wa: 33, hp: 38, turn: -0.5, lean: -3, shoe: '#F8F5EC', iris: '#5A3A28', kid: true, sleeve: 'cap' },
+  olivia: { hair: CAST.olivia.hair, style: 'bun', top: '#F2705A', bottom: { kind: 'dress' }, hat: 'sun', hs: 0.95, headS: 1.04, sh: 32, wa: 27, hp: 38, turn: 0.2, lean: 1, shoe: '#F8F5EC', iris: '#3F8F7F', kid: true, sleeve: 'cap' },
+  hugh: { hair: CAST.hugh.hair, style: 'short', top: '#F8F5EC', collar: P.cobaltDeep, sailor: true, bottom: { kind: 'shorts', col: '#1F3A6E' }, hat: 'bucket', hs: 0.97, headS: 1, sh: 36, wa: 32, hp: 36, turn: -0.35, lean: 3, shoe: '#6B4A2E', iris: '#5A3A28', kid: true, sleeve: 'cap' },
+  bella: { hair: CAST.bella.hair, style: 'pigtails', top: '#F07AAA', bottom: { kind: 'dress' }, basket: true, hs: 1.02, headS: 1.02, sh: 33, wa: 27, hp: 40, turn: 0.4, lean: -2, shoe: '#F8F5EC', iris: '#5A3A28', kid: true, sleeve: 'cap' },
   tristan: { hair: CAST.tristan.hair, style: 'short', top: '#E9B44C', bottom: { kind: 'shorts', col: '#7A6A55' }, hat: 'cap', hs: 1.06, headS: 0.95, sh: 39, wa: 35, hp: 38, turn: -0.2, lean: 2, shoe: '#2F5A8A', iris: '#4C7FB8', sleeve: 'cap' },
   daddy: { hair: CAST.daddy.hair, style: 'short', top: '#F8F5EC', rolled: true, bottom: { kind: 'trousers', col: '#9FB0CF' }, hat: 'straw', hs: 1.13, headS: 0.88, sh: 48, wa: 42, hp: 44, turn: 0.35, lean: -2, shoe: '#6B4A2E', iris: '#4C7FB8', sleeve: 'rolled' },
   mommy: { hair: CAST.mommy.hair, style: 'long', top: P.cobalt, bottom: { kind: 'skirt', col: P.cobalt, hem: 322 }, hat: 'linen', hs: 1.1, headS: 0.9, sh: 38, wa: 29, hp: 42, turn: -0.4, lean: 3, shoe: '#C99A55', iris: '#6A4A2E', lash: true, sleeve: 'cap' },
@@ -164,7 +164,8 @@ function hair(def, back) {
       case 'long': return path('M56 52Q38 112 54 156Q78 166 84 148L80 70Z', t.shade) + path('M144 52Q162 112 146 156Q122 166 116 148L120 70Z', t.shade) + path('M58 54Q42 112 56 152Q74 158 82 146L78 72Z', t.base) + path('M142 54Q158 112 144 152Q126 158 118 146L122 72Z', t.base) + path(blob(100, 50, 53, 44, 11), t.base);
       case 'bob': return path('M52 48Q36 80 42 112Q66 122 82 110L80 60Z', t.shade) + path('M148 48Q164 80 158 112Q134 122 118 110L120 60Z', t.shade) + path(blob(100, 50, 53, 44, 12), t.base) + path('M54 56Q40 84 46 108Q64 114 78 106L76 62Z', t.base) + path('M146 56Q160 84 154 108Q136 114 122 106L124 62Z', t.base);
       case 'pigtails': return path(blob(100, 50, 52, 44, 13), t.base) + `<g transform="rotate(14 40 90)">${path(blob(38, 98, 14, 30, 33), t.shade)}${path(blob(36, 96, 13, 28, 34), t.base)}</g><g transform="rotate(-14 160 90)">${path(blob(162, 98, 14, 30, 35), t.shade)}${path(blob(164, 96, 13, 28, 36), t.base)}</g>`;
-      case 'ponytail': return path(blob(100, 50, 52, 44, 13), t.base);
+      // a high ponytail gathered at the back of the head: a full, rounded tail which swings out and hangs to the shoulder
+      case 'ponytail': return `<g class="tail">${path('M136 26C158 2 196 18 196 66C196 100 186 122 168 138C168 112 164 92 152 80L138 46Z', t.shade, { transform: 'translate(3 3)' })}${path('M136 26C158 2 196 18 196 66C196 100 186 122 168 138C168 112 164 92 152 80L138 46Z', t.base)}${path('M150 22C172 10 190 30 188 64C186 88 180 104 174 116C178 86 176 46 150 22Z', t.lit, { opacity: 0.55 })}${line('M158 40C176 52 182 82 174 118', t.shade, 2, { opacity: 0.5 })}${line('M150 56C164 70 168 92 164 112', t.shade, 2, { opacity: 0.4 })}</g>` + path(blob(100, 50, 52, 44, 13), t.base);
       case 'bun': return path(blob(100, 54, 50, 46, 14), t.base) + path(blob(100, 21, 20, 17, 15), t.shade) + path(blob(98, 19, 18, 15, 16), t.base) + path(blob(94, 15, 8, 6, 17), t.lit, { opacity: 0.8 });
       // a cap of hair only: it ends at the temples and never wraps the chin
       default: return path('M52 66Q44 22 100 12Q156 22 148 66Q138 50 126 44Q100 36 74 44Q62 50 52 66Z', t.shade, { transform: 'translate(1 2)' }) + path('M51 66Q44 20 100 11Q156 20 149 66Q140 48 126 42Q100 34 74 42Q60 48 51 66Z', t.base);
@@ -180,7 +181,11 @@ function hair(def, back) {
     swept: 'M52 62Q50 16 104 16Q150 18 148 62Q142 44 118 36Q92 30 70 46Q60 52 52 62Z',
   }[style] || '';
   let s = path(fringe, t.base) + path(fringe, t.lit, { opacity: 0.35, transform: 'translate(-2 -3) scale(.98)' });
-  if (style === 'ponytail') s += `<g class="swing">${path(blob(156, 36, 14, 32, 19), t.shade, { transform: 'rotate(24 156 36)' })}${path(blob(154, 34, 13, 30, 20), t.base, { transform: 'rotate(24 154 34)' })}${path('M146 22l12 -6l2 10l-12 6z', def.bow || P.cobalt)}${circle(152, 22, 5, def.bow || P.cobalt)}</g>`;
+  if (style === 'ponytail') {
+    const bow = def.bow || P.cobalt;
+    // the hair tie: a band round the gathered hair and a cobalt bow, so the tail is plainly a tail
+    s += path(blob(136, 28, 13, 11, 19), t.base) + `<g transform="rotate(-24 139 29)">${path('M139 29C128 14 114 20 118 31C121 40 132 39 139 29Z', bow)}${path('M139 29C150 14 164 20 160 31C157 40 146 39 139 29Z', bow)}${path('M139 29C130 21 123 24 124 30', 'none', { stroke: mix(bow, '#FFFFFF', 0.3), 'stroke-width': 2 })}${path('M139 29C148 21 155 24 154 30', 'none', { stroke: mix(bow, '#FFFFFF', 0.3), 'stroke-width': 2 })}${circle(139, 29, 5.5, mix(bow, '#000000', 0.18))}</g>`;
+  }
   if (style === 'pigtails') s += path('M36 74l12 -4l2 10l-12 4z', P.lemon) + path('M164 74l-12 -4l-2 10l12 4z', P.lemon);
   return s;
 }
@@ -352,8 +357,12 @@ function legs(def, lean) {
 }
 
 function face(def, spec, ink, tx) {
-  const t = tone(def.hair, { lit: 0.1, shade: 0.45 });
-  let s = path(blob(HEAD.x + 3, HEAD.y + 4, HEAD.rx, HEAD.ry, 61), SKIN_SHADE) + path(blob(HEAD.x, HEAD.y, HEAD.rx, HEAD.ry, 62), SKIN);
+  // a child's head is rounder and wider, with the features lower and the eyes a little bigger
+  const K = !!def.kid;
+  const hrx = K ? HEAD.rx + 5 : HEAD.rx;
+  const hry = K ? HEAD.ry - 2 : HEAD.ry;
+  const drop = K ? 4 : 0;
+  let s = path(blob(HEAD.x + 3, HEAD.y + 4, hrx, hry, 61), SKIN_SHADE) + path(blob(HEAD.x, HEAD.y, hrx, hry, 62), SKIN);
   // the far side of the face is in shade: one soft violet crescent; the near cheek catches the light
   const far = def.turn >= 0 ? -1 : 1;
   s += path(`M${100 + far * 46} 60Q${100 + far * 50} 100 ${100 + far * 20} 110Q${100 + far * 40} 96 ${100 + far * 38} 60Z`, SHADE, { opacity: 0.16, style: 'mix-blend-mode:multiply' });
@@ -362,15 +371,17 @@ function face(def, spec, ink, tx) {
   const eL = path(blob(54, 70, 8, 11, 64), SKIN_SHADE) + path(blob(55, 70, 4, 6, 74), P.blush, { opacity: 0.3 });
   const eR = path(blob(146, 70, 8, 11, 65), SKIN_SHADE) + path(blob(145, 70, 4, 6, 75), P.blush, { opacity: 0.3 });
   s += (def.turn > 0.45 ? '' : eL) + (def.turn < -0.45 ? '' : eR);
-  s += path(blob(70 + tx, 90, 10, 7, 66), P.blush, { opacity: 0.42 }) + path(blob(130 + tx, 90, 10, 7, 67), P.blush, { opacity: 0.42 });
+  s += `<g transform="translate(0 ${drop})">`;
+  s += path(blob(70 + tx, 90, K ? 12 : 10, K ? 8.5 : 7, 66), P.blush, { opacity: K ? 0.5 : 0.42 }) + path(blob(130 + tx, 90, K ? 12 : 10, K ? 8.5 : 7, 67), P.blush, { opacity: K ? 0.5 : 0.42 });
   if (spec.cheeks === 'drawn') s += path(blob(62 + tx, 88, 7, 11, 68), SKIN_SHADE, { opacity: 0.8 }) + path(blob(138 + tx, 88, 7, 11, 69), SKIN_SHADE, { opacity: 0.8 });
-  s += eyes(spec.eyes, def, ink, tx);
+  s += K ? `<g transform="translate(100 66) scale(1.14) translate(-100 -66)">${eyes(spec.eyes, def, ink, tx)}</g>` : eyes(spec.eyes, def, ink, tx);
   // the nose: a bridge shadow and a round tip that points where the face is turned
   const nx = 100 + tx * 1.3;
   s += path(`M${nx - 3} 72Q${nx - 5 + tx * 0.2} 84 ${nx - 4} 87Q${nx + 1} 91 ${nx + 6} 87Q${nx + 5} 84 ${nx + 3} 72Z`, SKIN_SHADE, { opacity: 0.55 }) + path(blob(nx + tx * 0.2, 85, 5, 3.6, 70), SKIN_SHADE) + path(blob(nx - 1 + tx * 0.2, 83.6, 2.4, 1.6, 71), '#FFF2E0', { opacity: 0.6 });
   if (def.glasses) s += circle(80 + tx, 68, 14, 'none', { stroke: '#8E5A3A', 'stroke-width': 2.8 }) + circle(120 + tx, 68, 14, 'none', { stroke: '#8E5A3A', 'stroke-width': 2.8 }) + line(`M${94 + tx} 66Q${100 + tx} 62 ${106 + tx} 66`, '#8E5A3A', 2.8);
   s += mouth(spec.mouth, ink, tx);
   if (def.moustache) s += path(`M${76 + tx} 88Q${88 + tx} 82 ${100 + tx} 88Q${112 + tx} 82 ${124 + tx} 88Q${114 + tx} 99 ${100 + tx} 92Q${86 + tx} 99 ${76 + tx} 88Z`, '#F2F2EC') + path(`M${80 + tx} 88Q${88 + tx} 84 ${100 + tx} 89`, '#CFCFC4', { opacity: 0.8 });
+  s += '</g>';
   if (spec.glint) s += path('M142 44l3 6l6 3l-6 3l-3 6l-3 -6l-6 -3l6 -3z', P.lemonLight);
   return s;
 }
@@ -416,8 +427,8 @@ export function person(id, state = 'idle', opts = {}) {
 <g transform="translate(0 ${lift})"><g class="breath">${torso(def, full)}
 ${neck}
 ${armL.svg}${armR.svg}${basket}${prop}
-<g class="head" transform="translate(${lean * -0.8} 0) rotate(${tilt} 100 112) translate(100 112) scale(${def.headS}) translate(-100 -112)"><g transform="${hairLift}">
-${hair(def, true)}${face(def, spec, INK, tx)}${hair(def, false)}${brows(spec.brows, tx, tone(def.hair, { lit: 0.1, shade: 0.55 }).shade)}${hat}${def.flower ? path(blob(142, 24, 11, 10, 80), def.flower) + circle(142, 24, 4, P.lemon) : ''}
+<g class="head" transform="translate(${lean * -0.8} ${def.kid ? 9 : 0}) rotate(${tilt} 100 112) translate(100 112) scale(${def.headS}) translate(-100 -112)"><g transform="${hairLift}">
+${hair(def, true)}${face(def, spec, INK, tx)}${hair(def, false)}<g transform="translate(0 ${def.kid ? 10 : 0})">${brows(spec.brows, tx, def.kid ? mix(def.hair, '#6A4528', 0.55) : tone(def.hair, { lit: 0.1, shade: 0.55 }).shade)}</g>${hat}${def.flower ? path(blob(142, 24, 11, 10, 80), def.flower) + circle(142, 24, 4, P.lemon) : ''}
 </g></g></g></g></g></g></g>`;
   cache.set(key, out);
   return out;
