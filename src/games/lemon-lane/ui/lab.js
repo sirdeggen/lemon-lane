@@ -17,6 +17,7 @@ import { L } from '../story.js';
 import { LIMITS } from '../save.js';
 import { person } from '../art/people.js';
 import { CAST } from '../../../cast.js';
+import { purseGeom, MIN_PX } from './geom.js';
 
 const TASTERS = {
   hugh: { ratio: [2, 1], cpl: 2 },
@@ -47,7 +48,10 @@ export function labView(app, scene, props) {
   tile(scene.el, { name: 'btn:back', icon: 'back', label: 'Back', rect: lay.back, onPress: () => { if (app.inputReady) { app.sfx.tap(); app.goBack(props.back); } } });
   const hello = el('div', 'label');
   const hx = lay.fewer.x + lay.fewer.w + 12;
-  hello.style.cssText = `left:${hx}px;top:${lay.save.y + 10}px;width:${Math.max(160, lay.save.x - 12 - hx)}px;text-align:center;font-size:18px;z-index:3;transition:opacity .4s`;
+  const room = lay.save.x - 12 - hx;
+  // beside the buttons if there is room, else on the line above them
+  if (room >= 170) hello.style.cssText = `left:${hx}px;top:${lay.save.y + Math.round((lay.save.h - 40) / 2)}px;width:${room}px;text-align:center;font-size:18px;z-index:3;transition:opacity .4s`;
+  else hello.style.cssText = `left:${lay.paint.x}px;top:${Math.min(lay.more.y, lay.save.y) - 50}px;width:${lay.paint.w}px;box-sizing:border-box;text-align:center;font-size:18px;z-index:3;transition:opacity .4s`;
   hello.textContent = L('lab.hello').text;
   scene.el.append(hello);
   scene.scope.later(() => { hello.style.opacity = '0'; }, 4500);
@@ -61,7 +65,12 @@ export function labView(app, scene, props) {
     tab = which;
     tabs.scale.classList.toggle('sel', which === 'scale');
     tabs.jug.classList.toggle('sel', which === 'jug');
-    inner = which === 'scale' ? scaleLab(app, scene, holder, lay) : jugLab(app, scene, holder, lay);
+    inner = which === 'scale' ? scaleLab(app, scene, holder, lay) : jugLab(app, scene, holder, lay, hello);
+    // on a phone on its side the jug tab has no free line for the greeting: it is said, not written, until a message needs it
+    if (which === 'jug' && lay.save.x - 12 - (lay.fewer.x + lay.fewer.w + 12) < 170) {
+      hello.style.opacity = '0';
+      hello.style.cssText += `;left:${lay.paint.x}px;top:${lay.paint.y + lay.paint.h - 150}px;width:${lay.paint.w}px;box-sizing:border-box;opacity:0`;
+    }
     app.sfx.tap();
   }
   open(tab);
@@ -81,7 +90,8 @@ function scaleLab(app, scene, holder, lay) {
   const art = stage.art;
   const front = stage.front;
   const ns = (n, a = {}, p = front) => svgEl(n, a, p);
-  const K = G.scaleK;
+  const small = art.s < 0.8; // a phone, upright or on its side: finger-sized coins, dish and cabinet
+  const K = lay.more.h < 62 ? 0.8 : G.scaleK;
   const px = G.pivot[0];
   const py = G.pivot[1];
   placePerson(stage.back, 'audrey', 'idle', { x: G.audreyX, y: G.back + 10, k: G.fig * 0.96 });
@@ -99,8 +109,14 @@ function scaleLab(app, scene, holder, lay) {
   const lemonG = svgEl('g', {}, panL);
   const coinsL = svgEl('g', {}, panL);
   const coinsR = svgEl('g', {}, panR);
-  const hitL = svgEl('rect', { x: -112, y: 40, width: 224, height: 124, fill: 'transparent', 'pointer-events': 'all', rx: 20 }, panL);
-  const hitR = svgEl('rect', { x: -112, y: 40, width: 224, height: 124, fill: 'transparent', 'pointer-events': 'all', rx: 20 }, panR);
+  const panH = Math.max(124, (MIN_PX + 2) / (K * art.s));
+  const hitL = svgEl('rect', { x: -112, y: 102 - panH / 2, width: 224, height: panH, fill: 'transparent', 'pointer-events': 'all', rx: 20 }, panL);
+  const hitR = svgEl('rect', { x: -112, y: 102 - panH / 2, width: 224, height: panH, fill: 'transparent', 'pointer-events': 'all', rx: 20 }, panR);
+  for (const [hh, nm] of [[hitL, 'left'], [hitR, 'right']]) {
+    hh.setAttribute('role', 'button');
+    hh.setAttribute('tabindex', '0');
+    hh.setAttribute('aria-label', `The ${nm} pan: put something in it, or touch it to take a coin back`);
+  }
   panL.prepend(hitL);
   panR.prepend(hitR);
   const spring = { a: 0, v: 0, t: 0 };
@@ -159,26 +175,9 @@ function scaleLab(app, scene, holder, lay) {
       list.forEach((v, i) => {
         const x = (i % 5 - Math.min(4, list.length - 1) / 2) * 36 + (who === 'left' ? 0 : 0);
         const y = 74 - Math.floor(i / 5) * 18;
-        const c = svgEl('g', { transform: `translate(${x} ${y}) scale(.56)`, role: 'button', tabindex: 0, 'aria-label': `Take the ${v} coin off`, 'data-name': `${who}coin:${i}`, class: 'dishcoin' }, g);
-        const hit = Math.max(art.px(64) / (0.56 * K), 100);
-        c.innerHTML = `<rect x="${-hit / 2}" y="${-hit / 2}" width="${hit}" height="${hit}" fill="transparent" pointer-events="all"/>${PR.coin(v, { shade: false })}`;
-        bindPress(c, (e) => {
-          if (drag.selected) {
-            const sel = drag.selected;
-            const mine = who === 'left' ? st.left : st.right;
-            if (mine.length < 10) {
-              mine.push(sel.data.value);
-              app.sfx.coinTink(sel.data.value);
-              drag.select(null);
-              refresh();
-            }
-            return;
-          }
-          const at = nearestIndex(g, e);
-          list.splice(at < 0 ? i : at, 1);
-          app.sfx.coinBack();
-          refresh();
-        });
+        // the coins in a pan are pictures; touching the pan takes back the one nearest the finger
+        const c = svgEl('g', { transform: `translate(${x} ${y}) scale(.56)`, class: 'dishcoin', 'aria-hidden': 'true', 'pointer-events': 'none' }, g);
+        c.innerHTML = PR.coin(v, { shade: false });
       });
     };
     put(coinsL, st.left, 'left');
@@ -198,36 +197,51 @@ function scaleLab(app, scene, holder, lay) {
       refresh();
       return true;
     },
+    onTargetTap: (t, e) => {
+      if (t.id !== 'panL' && t.id !== 'panR') return;
+      const list = t.id === 'panL' ? st.left : st.right;
+      if (!list.length) return;
+      const at = e?.clientX == null ? -1 : nearestIndex(t.id === 'panL' ? coinsL : coinsR, e);
+      list.splice(at < 0 ? list.length - 1 : at, 1);
+      app.sfx.coinBack();
+      refresh();
+    },
   });
   drag.target(hitL, { id: 'panL', accepts: (p) => p.id.startsWith('coin:') });
   drag.target(hitR, { id: 'panR', accepts: (p) => p.id.startsWith('coin:') });
   // the chest: unlimited coins
-  const chest = ns('g', { transform: `translate(${G.purse[0]} ${G.purse[1]})` });
+  const PG = small ? purseGeom(w, h, { play: lay.paint, coins: 4 }) : null;
+  const chest = ns('g', { transform: PG ? `translate(${PG.x} ${PG.y}) scale(${PG.k})` : `translate(${G.purse[0]} ${G.purse[1]})` });
   chest.innerHTML = PR.purse({});
   const cl = ns('g');
   [1, 2, 5, 10].forEach((v, i) => {
-    const x = G.purse[0] + 60 + i * 86;
-    const y = G.purse[1] + 70;
+    const x = PG ? PG.x + 44 * PG.k + i * PG.pitchX : G.purse[0] + 60 + i * 86;
+    const y = PG ? PG.y + 44 * PG.k : G.purse[1] + 70;
     const g = ns('g', { transform: `translate(${x} ${y})`, 'aria-label': `${v} coin from the chest`, 'data-name': `chest:${v}` }, cl);
-    const hit = Math.max(art.px(70), 84);
-    g.innerHTML = `<circle class="sel" r="${COIN[v].r + 10}" fill="none" stroke="${P.cobalt}" stroke-width="5" stroke-dasharray="9 6"/><rect x="${-hit / 2}" y="${-hit / 2}" width="${hit}" height="${hit}" fill="transparent" pointer-events="all"/>${PR.coin(v)}`;
+    const hit = PG ? art.px(MIN_PX + 2) : Math.max(art.px(70), 84);
+    g.innerHTML = `<rect x="${-hit / 2}" y="${-hit / 2}" width="${hit}" height="${hit}" fill="transparent" pointer-events="all"/><g transform="scale(${PG ? PG.k : 1})"><circle class="sel" r="${COIN[v].r + 10}" fill="none" stroke="${P.cobalt}" stroke-width="5" stroke-dasharray="9 6"/>${PR.coin(v)}</g>`;
     drag.piece(g, { id: `coin:${v}:0`, home: [x, y], clone: true, keep: true, data: { value: v } });
   });
   // the cabinet, always on
-  const cx = app.o === 'l' ? 286 : 90;
-  const cy = app.o === 'l' ? 560 : 520;
+  let cx = app.o === 'l' ? 286 : 90;
+  let cy = app.o === 'l' ? 560 : 520;
+  if (lay.more.h < 62) {
+    // a phone on its side: the cabinet stands at the lower left of the free space
+    cx = (lay.paint.x + 4 - art.ox) / art.s;
+    cy = (lay.paint.y + lay.paint.h - 150 * art.s - art.oy) / art.s;
+  }
   const cab = ns('g', { transform: `translate(${cx} ${cy})`, 'data-name': 'cabinet' });
   cab.innerHTML = PR.cabinet();
-  svgEl('rect', { x: 0, y: 0, width: 132, height: 150, fill: 'transparent', 'pointer-events': 'all' }, cab);
+  svgEl('rect', { x: 0, y: 0, width: Math.max(132, art.px(MIN_PX + 2)), height: Math.max(150, art.px(MIN_PX + 2)), fill: 'transparent', 'pointer-events': 'all' }, cab);
   drag.target(cab, { id: 'cabinet', accepts: (p) => p.id.startsWith('coin:') && p.data.value > 1 });
   cab.setAttribute('data-target', 'cabinet');
-  const fan = cabinetFan(front, { x: cx, y: cy, art, onPick: (v, into) => { fan.close(); into.forEach((c) => st.right.length < 10 && st.right.push(c)); app.sfx.coinTink(1); refresh(); }, onClose: () => {} });
+  const fan = cabinetFan(front, { x: cx, y: cy, art, bounds: () => ({ x0: 4, y0: 4, x1: app.w - 4, y1: app.h - 4 }), onPick: (v, into) => { fan.close(); into.forEach((c) => st.right.length < 10 && st.right.push(c)); app.sfx.coinTink(1); refresh(); }, onClose: () => {} });
   function openFan(v) {
     fan.open(v, coin.breakOptions(v), `${v}`);
     return false;
   }
-  const more = tile(scene.el, { name: 'btn:more', icon: 'more', label: 'More lemons', rect: lay.more, small: true, repeat: true, onPress: () => { if (st.lemons < 20) { st.lemons += 1; app.sfx.squeeze(); refresh(); } } });
-  const fewer = tile(scene.el, { name: 'btn:fewer', icon: 'fewer', label: 'Fewer lemons', rect: lay.fewer, small: true, repeat: true, onPress: () => { if (st.lemons > 0) { st.lemons -= 1; app.sfx.coinBack(); refresh(); } } });
+  const more = tile(scene.el, { name: 'btn:more', icon: 'more', label: lay.more.h < 62 ? 'More' : 'More lemons', aria: 'More lemons', rect: lay.more, small: true, repeat: true, onPress: () => { if (st.lemons < 20) { st.lemons += 1; app.sfx.squeeze(); refresh(); } } });
+  const fewer = tile(scene.el, { name: 'btn:fewer', icon: 'fewer', label: lay.fewer.h < 62 ? 'Fewer' : 'Fewer lemons', aria: 'Fewer lemons', rect: lay.fewer, small: true, repeat: true, onPress: () => { if (st.lemons > 0) { st.lemons -= 1; app.sfx.coinBack(); refresh(); } } });
   const tip = tile(scene.el, { name: 'btn:tipout', icon: 'tipout', label: 'Tip out', rect: lay.save, wide: true, onPress: () => { st.lemons = 0; st.left.length = 0; st.right.length = 0; app.sfx.coinBack(); refresh(); } });
   refresh();
   return {
@@ -244,7 +258,7 @@ function scaleLab(app, scene, holder, lay) {
 
 // ---- the jug -------------------------------------------------------------------------------------------------------------
 
-function jugLab(app, scene, holder, lay) {
+function jugLab(app, scene, holder, lay, hello) {
   const { w, h } = app;
   const save = app.save;
   const stage = createStage(holder, { ch: 2, w, h, kind: 'counter' });
@@ -253,8 +267,16 @@ function jugLab(app, scene, holder, lay) {
   let puzzle = null;
   const run = { puzzle: null, st: null };
   const nodes = [];
+  // a phone (upright, or on its side): the five tasters, the recipe box and the jug share the space, each in its own band
+  const small = stage.art.s < 0.62;
+  const compactLab = lay.more.h < 62;
+  const tSize = compactLab ? 58 : Math.min(72, Math.floor((lay.paint.w - 16) / 5));
+  const tPitch = compactLab ? 60 : Math.min(80, Math.floor((lay.paint.w - 8 - tSize) / 4));
+  const boxRows = app.w < 800 ? 2 : 1;
+  const boxH = compactLab ? 58 : boxRows * 80;
+  const play = small ? { x: lay.paint.x, y: lay.paint.y, w: lay.paint.w, h: lay.paint.h - (compactLab ? 62 : tSize + 8 + boxH + 8) } : null;
   const shell = {
-    app, scene, stage, run, lay,
+    app, scene, stage, run, lay: play ? { ...lay, play } : lay,
     state: () => run.st,
     active: () => app.inputReady,
     setState(n, info = {}) {
@@ -284,9 +306,9 @@ function jugLab(app, scene, holder, lay) {
   }
   // the five tasters, as portraits to tap
   Object.keys(TASTERS).forEach((id, i) => {
-    const r = { x: lay.paint.x + 8 + i * 80, y: lay.paint.y + lay.paint.h - 72, w: 72, h: 72 };
+    const r = compactLab ? { x: lay.more.x + i * tPitch, y: lay.more.y, w: tSize, h: lay.more.h } : { x: lay.paint.x + 8 + i * tPitch, y: lay.paint.y + lay.paint.h - tSize, w: tSize, h: tSize };
     const b = tile(scene.el, { name: `taster:${id}`, rect: r, aria: `${CAST[id].name} will taste`, small: true, onPress: () => { app.sfx.tap(); load(id); } });
-    b.innerHTML = `<svg viewBox="40 14 120 120" width="52" height="52" aria-hidden="true">${person(id, 'idle', { bust: true })}</svg>`;
+    b.innerHTML = `<svg viewBox="40 14 120 120" width="${compactLab ? 38 : Math.min(52, tSize - 16)}" height="${compactLab ? 38 : Math.min(52, tSize - 16)}" aria-hidden="true">${person(id, 'idle', { bust: true })}</svg>`;
     nodes.push(b);
   });
   const saveBtn = tile(scene.el, { name: 'btn:saverecipe', icon: 'save', label: 'Save this recipe', rect: lay.save, primary: true, wide: true, onPress: () => {
@@ -307,20 +329,19 @@ function jugLab(app, scene, holder, lay) {
     app.sfx.page();
     paintBox();
   } });
-  saveBtn.querySelector('.lab') && (saveBtn.querySelector('.lab').style.fontSize = '20px');
+  saveBtn.querySelector('.lab') && !compactLab && (saveBtn.querySelector('.lab').style.fontSize = '20px');
   let replacing = null;
   const box = el('div', 'recipebox', { role: 'list', 'aria-label': 'Recipe box' });
-  const boxRows = app.w < 800 ? 2 : 1;
-  box.style.cssText = `position:absolute;left:${lay.paint.x}px;top:${lay.paint.y + lay.paint.h - 72 - 8 - boxRows * 80}px;width:${lay.paint.w}px;height:${boxRows * 80}px;display:flex;flex-wrap:wrap;align-content:flex-end;gap:8px;overflow:hidden;pointer-events:none`;
+  box.style.cssText = `position:absolute;left:${lay.paint.x}px;top:${compactLab ? lay.paint.y + lay.paint.h - boxH : lay.paint.y + lay.paint.h - tSize - 8 - boxH}px;width:${lay.paint.w}px;height:${boxH}px;display:flex;flex-wrap:wrap;align-content:flex-end;gap:8px;overflow:hidden;pointer-events:none`;
   scene.el.append(box);
   function paintBox() {
     box.replaceChildren();
     save.free.recipes.forEach((r, i) => {
       const b = el('button', 'thumb', { type: 'button', 'aria-label': `Recipe: ${r.L} lemons, ${r.S} sugar, ${r.W} cups, for ${CAST[r.taster].name}`, 'data-name': `recipe:${i}`, role: 'listitem' });
-      b.style.cssText = `flex:none;width:72px;height:72px;position:relative;background:${P.tile};box-shadow:3px 4px 0 rgba(58,58,140,.42);border:3px solid ${P.cobalt};border-radius:6px;padding:0`;
+      b.style.cssText = `flex:none;width:${compactLab ? 56 : 72}px;height:${compactLab ? 56 : 72}px;position:relative;background:${P.tile};box-shadow:3px 4px 0 rgba(58,58,140,.42);border:3px solid ${P.cobalt};border-radius:6px;padding:0`;
       // a picture of the recipe: a lemon, a spoon and a cup, each with its number
       const num = (x, n) => `<text x="${x}" y="62" text-anchor="middle" font-family="Andika, sans-serif" font-weight="700" font-size="19" fill="${P.cobaltDeep}">${n}</text>`;
-      b.innerHTML = `<svg viewBox="0 0 66 66" width="60" height="60" aria-hidden="true"><g transform="translate(12 24) scale(.36)">${PR.lemon(0.9, { leaf: false })}</g><g transform="translate(33 26) scale(.36)">${PR.spoon()}</g><g transform="translate(54 20) scale(.3)">${PR.waterCup()}</g>${num(12, r.L)}${num(33, r.S)}${num(54, r.W)}</svg>`;
+      b.innerHTML = `<svg viewBox="0 0 66 66" width="${compactLab ? 46 : 60}" height="${compactLab ? 46 : 60}" aria-hidden="true"><g transform="translate(12 24) scale(.36)">${PR.lemon(0.9, { leaf: false })}</g><g transform="translate(33 26) scale(.36)">${PR.spoon()}</g><g transform="translate(54 20) scale(.3)">${PR.waterCup()}</g>${num(12, r.L)}${num(33, r.S)}${num(54, r.W)}</svg>`;
       bindPress(b, () => {
         app.sfx.page();
         if (replacing) {

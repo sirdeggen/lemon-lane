@@ -29,7 +29,8 @@ export function mixBoxes(fit, P, two) {
       const x0 = P.x + (P.w - rowW) / 2;
       ['lemon', 'sugar', 'water'].forEach((w, i) => { out.sprites[w] = sq(x0 + T / 2 + i * pitch, chipTop + T / 2); });
       const jx = x0 + 3 * pitch + 20 + 1.5 * pitch;
-      out.jugs.push({ cx: jx, base, hit: { x: Math.round(jx - 54), y: Math.round(base - 132), w: 108, h: 132 } });
+      const jh = Math.max(84, Math.min(132, base - P.y - 2));
+      out.jugs.push({ cx: jx, base, hit: { x: Math.round(jx - 54), y: Math.round(base - jh), w: 108, h: jh } });
       out.chips.push(chips3(jx, chipTop));
       out.cups.push(sq(jx + 54 + 8 + T / 2, base - T / 2 - 6));
       const cw = 118;
