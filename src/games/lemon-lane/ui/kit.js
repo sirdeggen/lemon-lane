@@ -24,11 +24,11 @@ export function place(node, r) {
  */
 let measureCtx = null;
 /** The largest label size, from `start` down to 15 px, that fits `avail` px of the button's face. Measured, never guessed. */
-export function fitLabel(text, avail, start) {
+export function fitLabel(text, avail, start, least = 15) {
   try {
     measureCtx ||= document.createElement('canvas').getContext('2d');
     let size = start;
-    for (; size > 15; size -= 1) {
+    for (; size > least; size -= 1) {
       measureCtx.font = `700 ${size}px Andika, "Trebuchet MS", sans-serif`;
       if (measureCtx.measureText(text).width * 1.05 <= avail) break;
     }
@@ -51,11 +51,13 @@ export function textWidth(text, size) {
 
 export function tile(parent, { name, icon: ic, label, rect, primary = false, wide = false, onPress, aria, repeat = false, small = false, sizeIcon }) {
   const b = el('button', `tile${primary ? ' primary' : ''}${wide ? ' wide' : ''}${small ? ' small' : ''}`, { type: 'button', 'aria-label': aria || label, 'data-name': name });
-  const isz = sizeIcon || (rect.h >= 80 ? (wide ? 40 : 34) : wide ? 30 : 26);
+  // a rail tile on a phone on its side is 56 high: a smaller icon and word, so both stay inside the frame
+  const short = rect.h < 62;
+  const isz = sizeIcon ? (short ? Math.min(sizeIcon, 20) : sizeIcon) : short ? 20 : rect.h >= 80 ? (wide ? 40 : 34) : wide ? 30 : 26;
   const paint = () => {
     b.innerHTML = `${ic ? icon(ic, isz) : ''}${label ? `<span class="lab">${label}</span>` : ''}`;
     const lab = b.querySelector('.lab');
-    if (lab && rect) lab.style.fontSize = `${fitLabel(label, rect.w - 20 - (wide && ic ? isz + 10 : 0), wide ? (primary ? 24 : 22) : 16)}px`;
+    if (lab && rect) lab.style.fontSize = `${fitLabel(label, rect.w - 20 - (wide && ic ? isz + 10 : 0), short ? 15 : wide ? (primary ? 24 : 22) : 16, short ? 12 : 15)}px`;
   };
   paint();
   if (rect) place(b, rect);
@@ -104,7 +106,10 @@ export function signBoard(parent, rects, { onRepeat, w, h }) {
   const plate = el('span', 'plate');
   plate.hidden = true;
   board.append(plate);
-  const base = Math.round(26 * fontScale(w, h));
+  // a board only a little over 60 high (a phone on its side) has smaller type and a slimmer frame
+  const slim = rects.sign.h < 80;
+  const base = slim ? 20 : Math.round(26 * fontScale(w, h));
+  if (slim) board.style.padding = '4px 14px';
   board.style.fontSize = `${base}px`;
   bindPress(board, () => onRepeat?.());
   parent.append(board);
@@ -123,7 +128,7 @@ export function signBoard(parent, rects, { onRepeat, w, h }) {
       // a long line shrinks to fit the board (never below 18 px) instead of being cut
       let size = base;
       board.style.fontSize = `${size}px`;
-      while (text && txt.scrollHeight > board.clientHeight - 22 && size > 18) {
+      while (text && txt.scrollHeight > board.clientHeight - (slim ? 14 : 22) && size > (slim ? 15 : 18)) {
         size -= 2;
         board.style.fontSize = `${size}px`;
       }

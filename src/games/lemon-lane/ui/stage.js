@@ -58,7 +58,7 @@ export { COMPACT_TOP, orientationOf };
  * `art` converts between art units and client pixels.
  */
 export function createStage(parent, { ch = 1, w, h, layers = ['far', 'mid', 'near'], kind = 'counter' }) {
-  const { o, W, H, s, ox, oy, fill } = stageFit(w, h);
+  const { o, W, H, s, ox, oy, fill } = stageFit(w, h, kind);
   const root = el('div', 'stage');
   root.style.width = `${W * s}px`;
   root.style.height = `${H * s}px`;

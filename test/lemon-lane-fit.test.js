@@ -9,7 +9,12 @@ for (const [w, h] of SHAPES) {
     const f = stageFit(w, h);
     const pw = f.W * f.s;
     const ph = f.H * f.s;
-    if (f.fill) {
+    if (f.compact) {
+      // a phone on its side shows the picture at 0.56: all its width (or the wall beside it) and a band of its height
+      assert.ok(f.oy <= 0 && f.oy + ph >= h - 0.5, 'the picture covers the window from top to bottom');
+      assert.ok(f.ox <= 0.5 || f.fill === 'x');
+      assert.ok(f.ox + pw >= w - 3 || f.fill === 'x');
+    } else if (f.fill) {
       assert.ok(f.ox >= -0.5 && f.oy >= -0.5 && f.ox + pw <= w + 0.5 && f.oy + ph <= h + 0.5, `the picture ${Math.round(pw)}x${Math.round(ph)} at ${f.ox},${f.oy} leaves the window`);
       if (f.fill === 'x') assert.ok(f.ox > 0 && Math.abs(f.oy) < 1);
     } else {

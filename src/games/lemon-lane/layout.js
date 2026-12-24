@@ -20,6 +20,8 @@ const M = 10; // margin from the safe edge
 const GAP = 12;
 export const TILE = 72;
 export const MAIN = 84;
+export const CTW = 64; // a rail tile on a phone on its side: 64 wide, 56 high (56 is the least a finger needs there)
+export const CTH = 56;
 const GL = 84; // a glaze tile is a little taller than the rest: its word needs room inside the frame
 const GW = 192; // the Grown-ups tile: wide enough for its word and its icon
 const rect = (x, y, w, h) => ({ x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) });
@@ -29,12 +31,28 @@ function frame(w, h, ins = {}) {
   const t = (ins.top || 0) + M;
   const r = w - (ins.right || 0) - M;
   const b = h - (ins.bottom || 0) - M;
-  return { l, t, r, b, w: r - l, h: b - t, portrait: h > w, narrow: w < 600 };
+  // a phone on its side: too short for a bar above and a row of tiles below, so the buttons stand in a rail down each side
+  return { l, t, r, b, w: r - l, h: b - t, portrait: h > w, narrow: w < 600, compact: w > h && h < 480 };
 }
 
 /** The top bar: Home, Lane, chapter ribbon, Sound, Voice. */
 function bar(f, { lane = true, ribbon = true, home = true } = {}) {
   const out = {};
+  if (f.compact) {
+    // Home and Lane stand at the top of the left rail, Voice and Sound at the top of the right rail; the chapter sign hangs between
+    if (home) out.home = rect(f.l, f.t, CTW, CTH);
+    if (lane) out.lane = rect(f.l, f.t + CTH + GAP / 2, CTW, CTH);
+    out.voice = rect(f.r - CTW, f.t, CTW, CTH);
+    out.sound = rect(f.r - CTW, f.t + CTH + GAP / 2, CTW, CTH);
+    if (ribbon) {
+      const left = f.l + CTW + GAP;
+      const right = f.r - CTW - GAP;
+      const rw = Math.min(right - left, 372);
+      out.ribbon = rect(left + (right - left - rw) / 2, f.t, rw, 44);
+    }
+    out.barBottom = f.t + (ribbon ? 44 : 0);
+    return out;
+  }
   if (home) out.home = rect(f.l, f.t, TILE, TILE);
   if (lane) out.lane = rect(f.l + TILE + GAP, f.t, TILE, TILE);
   out.voice = rect(f.r - TILE, f.t, TILE, TILE);
@@ -78,14 +96,60 @@ function puzzleLayout(f) {
   if (f.portrait) {
     const rowTop = f.narrow ? hint.y : Math.min(primary.y, hint.y);
     Object.assign(o, sign(f, f.l, f.r, rowTop - GAP, 96));
+    // what is left between the chapter sign and the line: where the pieces of the puzzle may stand
+    o.play = rect(f.l, o.barBottom + GAP, f.w, o.sign.y - GAP - (o.barBottom + GAP));
   } else {
     Object.assign(o, sign(f, tipout.x + TILE + GAP, hint.x - GAP, f.b, 96));
   }
   return o;
 }
 
+/**
+ * A phone on its side (844 x 390, 667 x 375): a rail of tiles down each side, the chapter sign at the top between
+ * them, the line on the sign board along the bottom, and the middle (`play`) left to the picture and its pieces.
+ */
+function compactLayout(kind, f) {
+  const o = bar(f, { lane: kind === 'puzzle', ribbon: kind === 'puzzle' });
+  const left = f.l + CTW + GAP;
+  const right = f.r - CTW - GAP;
+  const signH = 68;
+  const board = (l = left, r = right, bottom = f.b) => ({ speaker: rect(f.l, f.b - CTH, CTW, CTH), sign: rect(l, bottom - signH, r - l, signH) });
+  switch (kind) {
+    case 'title': {
+      // the four doors in a row along the bottom between the rails; the Grown-ups tile at the foot of the left rail
+      const n = 4;
+      const gw = Math.min(176, Math.floor((right - left - (n - 1) * GAP) / n));
+      const x0 = left + (right - left - (n * gw + (n - 1) * GAP)) / 2;
+      for (let i = 0; i < n; i += 1) o[`b${i + 1}`] = rect(x0 + i * (gw + GAP), f.b - MAIN, gw, MAIN);
+      o.grownups = rect(f.l, f.b - CTH, CTW + 56, CTH);
+      return o;
+    }
+    case 'plate': {
+      o.skip = rect(f.r - CTW, f.b - 84, CTW, 84);
+      Object.assign(o, board(left, right, f.b));
+      return o;
+    }
+    case 'puzzle': {
+      o.undo = rect(f.l, f.b - 2 * CTH - GAP / 2 - 0, CTW, CTH);
+      o.undo = rect(f.l, f.b - 2 * CTH - GAP / 2, CTW, CTH);
+      o.tipout = rect(f.l, f.b - 3 * CTH - GAP, CTW, CTH);
+      o.primary = rect(f.r - CTW, f.b - 84, CTW, 84);
+      o.hint = rect(f.r - CTW, f.b - 84 - GAP / 2 - CTH, CTW, CTH);
+      Object.assign(o, board());
+      o.play = rect(left, o.barBottom + GAP, right - left, o.sign.y - GAP - (o.barBottom + GAP));
+      return o;
+    }
+    default:
+      return null;
+  }
+}
+
 export function sceneLayout(kind, w, h, ins = {}) {
   const f = frame(w, h, ins);
+  if (f.compact) {
+    const c = compactLayout(kind, f);
+    if (c) return c;
+  }
   switch (kind) {
     case 'title': {
       const o = bar(f, { lane: false, ribbon: false });

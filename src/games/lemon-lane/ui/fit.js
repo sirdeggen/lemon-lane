@@ -16,9 +16,21 @@ export const orientationOf = (w, h) => (h > w ? 'p' : 'l');
  * The picture's box in the window: { o, W, H, s, ox, oy, fill }. `fill` says which edges the picture leaves bare:
  * 'x' (left and right), 'y' (top and bottom) or null (the window is the picture's own shape, or covered).
  */
-export function stageFit(w, h) {
+export const COMPACT_S = 0.56;
+
+export function stageFit(w, h, kind = 'counter') {
   const o = orientationOf(w, h);
   const { W, H } = SIZES[o];
+  if (isCompactLandscape(w, h)) {
+    // a phone on its side: the picture is a little over half size, so the faces, the counter and the floor are all in
+    // the window between the two rails. A counter scene hangs 100 px up (the scale clears the chapter sign, the
+    // counter's front runs under the sign board); the others stand on the window's floor
+    const s = COMPACT_S;
+    const anchor = kind === 'counter' ? -100 : h - H * s;
+    const oy = Math.max(h - H * s, Math.min(0, anchor));
+    const ox = (w - W * s) / 2;
+    return { o, W, H, s, ox, oy, fill: ox > 1 ? 'x' : null, compact: true };
+  }
   const cover = Math.max(w / W, h / H);
   const contain = Math.min(w / W, h / H);
   // a window within three percent of the picture's own shape is covered; there is nothing worth painting out

@@ -79,8 +79,9 @@ export function puzzleView(app, scene, props) {
   const hintTile = tile(scene.el, { name: 'btn:hint', icon: 'hint', label: 'Hint', rect: lay.hint, onPress: () => hint() });
   const prim = PRIMARY[puzzle.kind];
   let primary = null;
-  if (prim) primary = tile(scene.el, { name: 'btn:primary', icon: prim.icon, label: lay.primary.w < 190 && prim.label === 'Hand it over' ? 'Hand over' : prim.label, rect: lay.primary, primary: true, wide: true, onPress: () => active() && view.primary?.() });
-  const next = tile(scene.el, { name: 'btn:next', icon: 'next', label: 'Next', rect: lay.primary, primary: true, wide: true, onPress: () => goNext() });
+  const rail = lay.primary.w < 100; // a phone on its side: a narrow tile in the rail, a short word
+  if (prim) primary = tile(scene.el, { name: 'btn:primary', icon: prim.icon, label: rail && prim.label === 'Hand it over' ? 'Give' : lay.primary.w < 190 && prim.label === 'Hand it over' ? 'Hand over' : prim.label, aria: prim.label, rect: lay.primary, primary: true, wide: !rail, onPress: () => active() && view.primary?.() });
+  const next = tile(scene.el, { name: 'btn:next', icon: 'next', label: 'Next', rect: lay.primary, primary: true, wide: !rail, onPress: () => goNext() });
   next.style.display = 'none';
 
   const active = () => app.S.phase === 'play' && !app.S.busy && app.inputReady;
