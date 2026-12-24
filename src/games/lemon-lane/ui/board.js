@@ -9,6 +9,7 @@ import * as PR from '../art/props.js';
 import { createDrag } from './drag.js';
 import { bindPress } from '../../../press.js';
 import { L } from '../story.js';
+import { tallyLayout } from './tallygeom.js';
 
 const SLATE = '#25444F';
 const CHALK = '#F4F1E8';
@@ -68,25 +69,32 @@ export function boardView(shell, props) {
   const { puzzle } = run;
   const d = puzzle.data;
   const land = app.o === 'l';
-  const A = LAY[app.o];
+  const A = { ...LAY[app.o] };
   const front = stage.front;
   const back = stage.back;
   const art = stage.art;
   const sum = d.mode === 'sum';
+  // a phone (upright, or on its side) or any window the picture is shown small in: rows, bundles and baskets are placed
+  // in window pixels. Each row is one touch; the glasses lying in its lane are only pictures.
+  const PXB = shell.lay.play && art.s < 0.8 ? tallyLayout(art, shell.lay.play, sum ? 3 : d.rows.length, !!d.half, 7) : null;
+  if (PXB) A.slate = [PXB.slate.x, PXB.slate.y, PXB.slate.w, PXB.slate.h];
+  const kb = PXB ? PXB.rows[0].bundleW / 69 : 1; // the strokes stand bigger on a small picture: a bundle of five is a finger wide
   const ns = (name, attrs = {}, parent = front) => svgEl(name, attrs, parent);
 
   const [sx, sy, sw, sh] = A.slate;
   const audrey = placePerson(back, 'audrey', 'idle', land ? { x: A.audrey[0], y: A.audrey[1], k: 1.22, bust: false } : { x: A.audrey[0], y: A.audrey[1], k: 1.15, bust: true });
   // a crate of lemons on the cobbles beside the board fills the foreground
-  if (land) ns('g', { transform: 'translate(150 700)', 'pointer-events': 'none' }).innerHTML = PR.crate(6);
+  if (land && !PXB) ns('g', { transform: 'translate(150 700)', 'pointer-events': 'none' }).innerHTML = PR.crate(6);
   const limone = placeCat(front, 'watch', { x: A.cat[0], y: A.cat[1], k: 0.5 });
+  if (PXB) limone.g.setAttribute('display', 'none');
 
   // the slate and its frame
   const slate = ns('g', { role: 'img', 'aria-label': 'Chalk board' });
   // wiped-clean smudges on the slate, then the wooden frame, the chalk ledge with a stub of chalk and a felt eraser
   const smudge = [[0.18, 0.3, 120, 26], [0.55, 0.62, 160, 22], [0.82, 0.38, 100, 24], [0.4, 0.86, 180, 20], [0.7, 0.9, 110, 18]].map(([fx, fy, rx, ry], i) => `<ellipse cx="${sx + sw * fx}" cy="${sy + sh * fy}" rx="${rx}" ry="${ry}" transform="rotate(${-8 + i * 6} ${sx + sw * fx} ${sy + sh * fy})" fill="#FFFFFF" opacity="${0.05 + (i % 2) * 0.03}"/>`).join('');
   const ledgeY = sy + sh;
-  slate.innerHTML = `<rect x="${sx + 10}" y="${sy + 12}" width="${sw}" height="${sh + 24}" fill="${P.shadow}" opacity="0.36" style="mix-blend-mode:multiply"/><rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" fill="${SLATE}"/><rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" fill="#3C6070" opacity="0.2"/>${smudge}${woodFrame(sx, sy, sw, sh, 26)}
+  if (PXB) slate.innerHTML = `<rect x="${sx + 8}" y="${sy + 10}" width="${sw}" height="${sh}" fill="${P.shadow}" opacity="0.36" style="mix-blend-mode:multiply"/><rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" fill="${SLATE}"/><rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" fill="#3C6070" opacity="0.2"/>${smudge}${woodFrame(sx, sy, sw, sh, 9 / art.s)}`;
+  else slate.innerHTML = `<rect x="${sx + 10}" y="${sy + 12}" width="${sw}" height="${sh + 24}" fill="${P.shadow}" opacity="0.36" style="mix-blend-mode:multiply"/><rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" fill="${SLATE}"/><rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" fill="#3C6070" opacity="0.2"/>${smudge}${woodFrame(sx, sy, sw, sh, 26)}
 <path d="M${sx - 12} ${ledgeY + 2}H${sx + sw + 12}V${ledgeY + 26}H${sx - 12}Z" fill="#8A5428"/><path d="M${sx - 12} ${ledgeY + 2}H${sx + sw + 12}V${ledgeY + 9}H${sx - 12}Z" fill="#C28A55"/>
 <rect x="${sx + sw - 150}" y="${ledgeY - 9}" width="34" height="11" rx="4" fill="${CHALK}"/><rect x="${sx + sw - 104}" y="${ledgeY - 7}" width="20" height="9" rx="4" fill="#F2D7DD"/>
 <rect x="${sx + 70}" y="${ledgeY - 15}" width="64" height="17" rx="4" fill="#5C6D86"/><rect x="${sx + 70}" y="${ledgeY - 15}" width="64" height="6" rx="3" fill="#7F90AA"/><rect x="${sx + 70}" y="${ledgeY - 5}" width="64" height="7" fill="#3D2A18"/>`;
@@ -103,11 +111,11 @@ export function boardView(shell, props) {
   const STEP = 62;
   const rowY = (i) => top + i * rowH + rowH / 2;
   // the key
-  const key = ns('g', { transform: `translate(${sx + 44} ${sy + 64})`, 'pointer-events': 'none' });
+  const key = ns('g', { transform: `translate(${sx + 44} ${sy + 64})`, 'pointer-events': 'none', display: PXB ? 'none' : null });
   key.innerHTML = `<g transform="translate(14 -10) scale(.9)">${tokenFace(false)}</g><text x="52" y="-2" font-family="Andika, sans-serif" font-weight="700" font-size="28" fill="${CHALK}">${d.unit === 1 ? '= 1 glass' : '= 2 glasses'}</text>${d.half ? `<g transform="translate(290 -10) scale(.9)">${tokenFace(true)}</g><text x="328" y="-2" font-family="Andika, sans-serif" font-weight="700" font-size="28" fill="${CHALK}">= 1 glass</text>` : ''}`;
 
   // a small painted title, top right, in chalk
-  ns('text', { x: sx + sw - 44, y: sy + 70, 'text-anchor': 'end', 'font-family': 'Andika, sans-serif', 'font-weight': 700, 'font-size': 24, fill: CHALK, opacity: 0.55, 'pointer-events': 'none' }).textContent = 'Glasses sold';
+  if (!PXB) ns('text', { x: sx + sw - 44, y: sy + 70, 'text-anchor': 'end', 'font-family': 'Andika, sans-serif', 'font-weight': 700, 'font-size': 24, fill: CHALK, opacity: 0.55, 'pointer-events': 'none' }).textContent = 'Glasses sold';
 
   const drag = createDrag({
     svg: front, art, sfx: app.sfx,
@@ -116,6 +124,15 @@ export function boardView(shell, props) {
       return addTo(target.id.slice(4), piece.data.kind);
     },
     onTap: () => shell.active(),
+    // a touch on a row with nothing in hand takes its last glass back (until every row is covered, when a touch chooses the answer)
+    onTargetTap: (t) => {
+      if (!PXB || !t.id?.startsWith('row:') || !shell.active()) return;
+      const id = t.id.slice(4);
+      const st = shell.state();
+      if (d.mode === 'build' && tally.allCovered(puzzle, st)) return;
+      const have = st.rows[id] || [];
+      if (have.length) takeBack(id, have.length - 1);
+    },
   });
   const targets = {};
   const rowNodes = {};
@@ -123,7 +140,7 @@ export function boardView(shell, props) {
 
   // the basket on its stool: whole glasses, and half glasses in p15
   const bw = d.half ? 250 : 170;
-  const stool = ns('g', { transform: `translate(${Math.round(A.basket[0] - (land ? 60 : 124) - (bw / 2 - 40))} ${A.basket[1] + 10})` });
+  const stool = ns('g', { transform: `translate(${Math.round(A.basket[0] - (land ? 60 : 124) - (bw / 2 - 40))} ${A.basket[1] + 10})`, display: PXB ? 'none' : null });
   stool.innerHTML = `<g transform="translate(${land ? 60 : 124} 0)"><ellipse cx="${bw / 2 - 40}" cy="108" rx="${bw / 2 + 36}" ry="14" fill="${P.shadow}" opacity="0.32" style="mix-blend-mode:multiply"/><path d="M${-40} 30Q${bw / 2 - 40} 10 ${bw - 40} 30L${bw - 56} 104Q${bw / 2 - 40} 114 ${-24} 104Z" fill="#C99A55"/><path d="M${-40} 30Q${bw / 2 - 40} 10 ${bw - 40} 30L${bw - 56} 104Q${bw / 2 - 40} 114 ${-24} 104Z" fill="none" stroke="#8E6A3A" stroke-width="4"/>${[0, 1, 2, 3].map((i) => `<path d="M${-34 + i * 3} ${46 + i * 16}Q${bw / 2 - 40} ${36 + i * 16} ${bw - 46 - i * 3} ${46 + i * 16}" stroke="#8E6A3A" stroke-width="3.4" fill="none"/>`).join('')}<path d="M${-40} 30Q${bw / 2 - 40} -4 ${bw - 40} 30" stroke="#8E6A3A" stroke-width="7" fill="none" stroke-linecap="round"/></g>`;
   const sources = ns('g', { class: 'sources' });
 
@@ -140,7 +157,107 @@ export function boardView(shell, props) {
     });
   }
 
+  // the same board in window pixels: a row is one touch (a drop target; touching it with nothing in hand takes the last
+  // glass back); its name and its bundles of five strokes are touches of their own; its glasses are pictures
+  function drawSourcesPx() {
+    sources.replaceChildren();
+    const kinds = d.half ? ['w', 'h'] : ['w'];
+    kinds.forEach((k, i) => {
+      const r = PXB.baskets[i];
+      const x = r.x + r.w / 2;
+      const y = r.y + r.h / 2;
+      const g = ns('g', { transform: `translate(${x} ${y})`, 'aria-label': k === 'w' ? 'Whole glass' : 'Half glass', 'data-name': `basket:${k === 'w' ? 'whole' : 'half'}` }, sources);
+      const kk = Math.min(1.5, (r.h * art.s - 8) / (62 * art.s));
+      g.innerHTML = `<rect x="${-r.w / 2}" y="${-r.h / 2}" width="${r.w}" height="${r.h}" fill="transparent" pointer-events="all"/><g transform="scale(${kk})"><circle class="sel" r="44" fill="none" stroke="${P.cobalt}" stroke-width="5" stroke-dasharray="9 6"/>${tokenFace(k === 'h')}</g>`;
+      drag.piece(g, { id: `src:${k}`, home: [x, y], clone: true, keep: true, data: { kind: k } });
+      const worth = k === 'h' ? 1 : d.unit;
+      const words = `${worth} glass${worth === 1 ? '' : 'es'}`;
+      const cw = (words.length * 7.2 + 10) / art.s;
+      ns('rect', { x: r.cap.x + r.cap.w / 2 - cw / 2, y: r.cap.y, width: cw, height: 22 / art.s, rx: 6 / art.s, fill: P.tile, stroke: P.cobalt, 'stroke-width': 2 / art.s, 'pointer-events': 'none' }, sources);
+      const cap = ns('text', { x: r.cap.x + r.cap.w / 2, y: r.cap.y + 16 / art.s, 'text-anchor': 'middle', 'font-family': 'Andika, sans-serif', 'font-weight': 700, 'font-size': 13 / art.s, fill: P.cobaltDeep, 'pointer-events': 'none' }, sources);
+      cap.textContent = words;
+    });
+  }
+
+  function drawRowsPx(st) {
+    rowsG.replaceChildren();
+    drag.clear();
+    const u = 1 / art.s; // one window pixel, in the picture's units
+    rowDefs.forEach((r, i) => {
+      const R = PXB.rows[i];
+      const midY = R.row.y + R.row.h / 2;
+      const mine = r.build;
+      const tokens = mine ? st.rows[r.id] || [] : null;
+      const g = ns('g', { class: 'row', 'data-row': r.id }, rowsG);
+      const count = tally.strokes(puzzle, r.id);
+      const covered = mine ? tally.covered(puzzle, st, r.id) : count;
+      let inner = '';
+      if (i < rowDefs.length - 1) inner += `<path d="M${R.row.x + 8 * u} ${R.row.y + R.row.h}H${R.row.x + R.row.w - 8 * u}" stroke="${CHALK}" stroke-width="1.5" stroke-dasharray="3 7" opacity="0.35"/>`;
+      inner += `<text x="${R.label.x + 4 * u}" y="${midY + (r.label.length > 4 ? 6 : 8) * u}" font-family="Andika, sans-serif" font-weight="700" font-size="${(r.label.length > 4 ? 17 : 24) * u}" fill="${st.answer === r.id ? P.lemon : CHALK}">${r.label}</text>`;
+      // the strokes, bigger than on a tablet so that a bundle of five is a finger wide
+      const gx = R.strokes.x + 10 * u;
+      let sg;
+      let strokesSvg;
+      if (sum && r.id === d.target) {
+        const a = tally.strokes(puzzle, d.sumOf[0]);
+        const b = tally.strokes(puzzle, d.sumOf[1]);
+        const first = strokesOf(a, 0, 0, Math.min(a, covered));
+        const second = strokesOf(b, 0 + first.width + 34, 0, Math.max(0, covered - a));
+        strokesSvg = first.svg + `<text x="${first.width + 6}" y="10" font-family="Andika, sans-serif" font-weight="700" font-size="30" fill="${CHALK}">+</text>` + second.svg;
+      } else {
+        sg = strokesOf(count, 0, 0, covered);
+        strokesSvg = sg.svg + `<text x="${(sg.pos[sg.pos.length - 1] ?? 0) + 30}" y="9" font-family="Andika, sans-serif" font-weight="700" font-size="26" fill="${CHALK}" opacity=".7">${count}</text>`;
+        strokeCells[r.id] = sg;
+      }
+      inner += `<g transform="translate(${gx} ${midY}) scale(${kb})">${strokesSvg}</g>`;
+      g.innerHTML = inner;
+      if (mine && !sum && d.unit === 1 && !d.half && d.mode === 'build' && !tally.allCovered(puzzle, st)) {
+        for (let b = 0; b * 5 < count; b += 1) {
+          const hit = ns('rect', { x: R.strokes.x + b * R.bundleW, y: R.row.y, width: R.bundleW, height: R.row.h, fill: 'transparent', 'pointer-events': 'all', role: 'button', tabindex: 0, 'aria-label': `Fill the glasses up to ${Math.min(count, (b + 1) * 5)}`, 'data-name': `bundle:${r.id}:${b}`, class: 'bundle' }, g);
+          bindPress(hit, () => {
+            if (!shell.active() || drag.selected) return;
+            fillTo(r.id, Math.min(count, (b + 1) * 5));
+          });
+        }
+      }
+      if (d.mode === 'build') {
+        const lab = ns('rect', { x: R.label.x, y: R.label.y, width: R.label.w, height: R.label.h, fill: 'transparent', 'pointer-events': 'all', role: 'button', tabindex: 0, 'aria-label': `Choose ${r.label} as the answer`, 'data-name': `label:${r.id}` }, g);
+        bindPress(lab, () => { if (shell.active()) rowTap(r.id); });
+      }
+      // the lane: one touch for the whole row
+      const lane = ns('rect', { x: R.lane.x, y: R.lane.y, width: R.lane.w, height: R.lane.h, rx: 12 * u, fill: 'transparent', 'pointer-events': 'all', 'data-target': `row:${r.id}`, 'data-name': `row:${r.id}`, class: 'lane', role: 'button', 'aria-label': `${r.label} row: put a glass here, or touch to take one back`, tabindex: 0 }, g);
+      rowNodes[r.id] = lane;
+      if (mine) drag.target(lane, { id: `row:${r.id}`, accepts: (p) => p.id.startsWith('src:') });
+      const kk = (34 * u) / 62;
+      const list = mine ? tokens : r.id === 'tue' ? ['w', 'w', 'h'] : ['w'];
+      const pitch = Math.min(40 * u, (R.lane.w - 8 * u) / Math.max(5, list.length));
+      const extras = mine ? tally.extra(puzzle, st, r.id) : [];
+      if (mine) for (let j = 0; j < Math.max(count, 5); j += 1) ns('circle', { cx: R.lane.x + 14 * u + j * pitch, cy: midY, r: 4 * u, fill: CHALK, opacity: j < list.length ? 0 : 0.28, 'pointer-events': 'none' }, g);
+      list.forEach((k, j) => {
+        const t = ns('g', { transform: `translate(${R.lane.x + 14 * u + j * pitch} ${midY}) scale(${kk})`, 'pointer-events': 'none' }, g);
+        t.innerHTML = tokenFace(k === 'h', !!extras[j]);
+      });
+      // circle the strokes a glass covers, in cobalt chalk
+      if (mine && !sum && sg) {
+        let used = 0;
+        const cg = ns('g', { transform: `translate(${gx} ${midY}) scale(${kb})`, 'pointer-events': 'none' }, g);
+        tokens.forEach((k, j) => {
+          const per = k === 'w' ? d.unit : d.unit / 2;
+          const from = used;
+          used += per;
+          if (extras[j]) return;
+          const a = sg.pos[from];
+          const b = sg.pos[Math.min(sg.pos.length - 1, Math.max(from, Math.ceil(used) - 1))];
+          if (a == null) return;
+          ns('rect', { x: a - 9, y: -27, width: b - a + 20, height: 54, rx: 20, fill: 'none', stroke: COVER, 'stroke-width': 2.6, opacity: 0.9 }, cg);
+        });
+      }
+    });
+    drawSourcesPx();
+  }
+
   function drawRows(st) {
+    if (PXB) return drawRowsPx(st);
     rowsG.replaceChildren();
     drag.clear();
     rowDefs.forEach((r, i) => {
