@@ -13,6 +13,7 @@ import { cabinetFan } from './fan.js';
 import { nearestIndex } from './kit.js';
 import { scaleShadow } from './shadows.js';
 import { chapterOf } from '../puzzles.js';
+import { purseGeom, MIN_PX } from './geom.js';
 
 const PURSE_COLS = 5;
 const SLOT = 76;
@@ -25,7 +26,7 @@ export function counterView(shell, props) {
   const land = app.o === 'l';
   const G = GEOM[app.o];
   const art = stage.art;
-  const K = G.scaleK;
+  const K = shell.lay.play ? 0.8 : G.scaleK; // a phone on its side has a smaller scale, so the dish clears the chapter sign and the purse
   const front = stage.front;
   const back = stage.back;
   const mode = d.mode;
@@ -89,7 +90,8 @@ export function counterView(shell, props) {
     paidTag.innerHTML = PR.tag(d.paid);
   }
   // hit area of the dish: the pan that takes coins
-  const dishTarget = svgEl('rect', { x: -112, y: 52, width: 224, height: 110, fill: 'transparent', 'data-name': 'dish', 'pointer-events': 'all', rx: 20 }, mode === 'pay' ? panR : panL);
+  const dishH = Math.max(110, (MIN_PX + 2) / (K * art.s)); // a finger-sized dish whatever the scale
+  const dishTarget = svgEl('rect', { x: -112, y: 107 - dishH / 2, width: 224, height: dishH, fill: 'transparent', 'data-name': 'dish', 'pointer-events': 'all', rx: 20 }, mode === 'pay' ? panR : panL);
   dishTarget.removeAttribute('data-name');
   (mode === 'pay' ? panR : panL).prepend(dishTarget); // under the coins, so taking one back still works
   const dishRing = svgEl('rect', { x: -108, y: 56, width: 216, height: 102, rx: 22, class: 'want-ring', fill: 'none', stroke: P.lemonDeep, 'stroke-width': 5, 'stroke-dasharray': '10 8', opacity: 0 }, mode === 'pay' ? panR : panL);
@@ -147,9 +149,11 @@ export function counterView(shell, props) {
   const strip = ns('g', { class: 'countup', 'pointer-events': 'none' });
 
   // ---- purse or till -------------------------------------------------------------------------
-  const purseX = G.purse[0];
-  const purseY = G.purse[1];
-  const purseG = ns('g', { transform: `translate(${purseX} ${purseY})` });
+  // the purse stands where the window leaves room for it, big enough that its coins are a finger apart
+  const PG = purseGeom(app.w, app.h, { play: shell.lay.play || null, coins: 10 });
+  const purseX = PG.x;
+  const purseY = PG.y;
+  const purseG = ns('g', { transform: `translate(${purseX} ${purseY}) scale(${PG.k})` });
   purseG.innerHTML = PR.purse({ till: mode === 'change', label: mode === 'change' ? 'Till' : 'Purse' });
   const coinLayer = ns('g', { class: 'purse-coins' });
   const drag = createDrag({
@@ -165,16 +169,33 @@ export function counterView(shell, props) {
       if (!shell.active()) return false;
       return true;
     },
+    onTargetTap: (t, e) => {
+      if (t.id === 'dish') takeNearest(e);
+    },
   });
   drag.target(dishTarget, { id: 'dish', accepts: (p) => p.id.startsWith('coin:') });
   dishTarget.setAttribute('data-target', 'dish');
+  dishTarget.setAttribute('role', 'button');
+  dishTarget.setAttribute('tabindex', '0');
+  dishTarget.setAttribute('aria-label', 'The dish: put a coin in it, or touch it to take a coin back');
+  dishTarget.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      takeNearest(null);
+    }
+  });
 
   // ---- cabinet (p11) -----------------------------------------------------------------------------
   let cabinetEl = null;
   let fan = null;
   if (d.swap) {
-    const cx = land ? 286 : 90;
-    const cy = land ? 560 : 520;
+    let cx = land ? 286 : 90;
+    let cy = land ? 560 : 520;
+    if (shell.lay.play) {
+      // a phone on its side: the cabinet stands at the lower left of the free space, above the sign board
+      cx = (shell.lay.play.x + 4 - art.ox) / art.s;
+      cy = (shell.lay.play.y + shell.lay.play.h - 150 * art.s - art.oy) / art.s;
+    }
     cabinetEl = ns('g', { transform: `translate(${cx} ${cy})`, 'data-name': 'cabinet' });
     cabinetEl.innerHTML = PR.cabinet();
     const hit = svgEl('rect', { x: 0, y: 0, width: Math.max(132, art.px(80)), height: 150, fill: 'transparent', 'pointer-events': 'all' }, cabinetEl);
@@ -182,7 +203,7 @@ export function counterView(shell, props) {
     cabinetEl.setAttribute('role', 'img');
     cabinetEl.setAttribute('aria-label', 'Coin cabinet: break a coin into smaller coins');
     cabinetEl.setAttribute('data-target', 'cabinet');
-    fan = cabinetFan(front, { x: cx, y: cy, art, onPick: (coinValue, into) => { fanOpen = false; doBreak(coinValue, into); }, onClose: () => { fanOpen = false; } });
+    fan = cabinetFan(front, { x: cx, y: cy, art, bounds: () => ({ x0: 4, y0: 4, x1: app.w - 4, y1: app.h - 4 }), onPick: (coinValue, into) => { fanOpen = false; doBreak(coinValue, into); }, onClose: () => { fanOpen = false; } });
   }
   let fanOpen = false;
   function openFan(value) {
@@ -195,7 +216,7 @@ export function counterView(shell, props) {
   function purseSlots(st) {
     const list = [];
     for (const v of [1, 2, 5, 10]) for (let i = 0; i < st.purse[v]; i += 1) list.push({ v, i });
-    return list.map((c, n) => ({ ...c, x: purseX + 44 + (n % PURSE_COLS) * SLOT, y: purseY + 44 + Math.floor(n / PURSE_COLS) * 72 }));
+    return list.map((c, n) => ({ ...c, x: purseX + 44 * PG.k + (n % PG.cols) * PG.pitchX, y: purseY + 44 * PG.k + Math.floor(n / PG.cols) * PG.pitchY }));
   }
   const hitW = Math.max(64, 66 / 1);
   function drawPurse(st, { fresh = null } = {}) {
@@ -205,8 +226,8 @@ export function counterView(shell, props) {
     coinLayer.replaceChildren();
     for (const c of purseSlots(st)) {
       const g = svgEl('g', { transform: `translate(${c.x} ${c.y})`, 'aria-label': `${c.v} coin`, class: 'coinpiece' }, coinLayer);
-      const hit = Math.max(art.px(64), 70);
-      g.innerHTML = `<circle class="sel" r="${COIN[c.v].r + 9}" fill="none" stroke="${P.cobalt}" stroke-width="5" stroke-dasharray="9 6"/><circle class="focus-ring" r="${COIN[c.v].r + 11}"/><rect x="${-hit / 2}" y="${-hit / 2}" width="${hit}" height="${hit}" fill="transparent" pointer-events="all"/>${PR.coin(c.v)}`;
+      const hit = Math.max(art.px(MIN_PX + 2), 70);
+      g.innerHTML = `<rect x="${-hit / 2}" y="${-hit / 2}" width="${hit}" height="${hit}" fill="transparent" pointer-events="all"/><g transform="scale(${PG.k})"><circle class="sel" r="${COIN[c.v].r + 9}" fill="none" stroke="${P.cobalt}" stroke-width="5" stroke-dasharray="9 6"/><circle class="focus-ring" r="${COIN[c.v].r + 11}"/>${PR.coin(c.v)}</g>`;
       drag.piece(g, { id: `coin:${c.v}:${c.i}`, home: [c.x, c.y], data: { value: c.v } });
       if (fresh && fresh.v === c.v && fresh.i === c.i) g.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 260 });
     }
@@ -225,27 +246,23 @@ export function counterView(shell, props) {
     const pos = dishPositions(st.dish.length);
     st.dish.forEach((v, i) => {
       const [x, y] = pos[i] || [0, 80];
-      const g = svgEl('g', { transform: `translate(${x} ${y}) scale(${slots ? 0.74 : 0.74})`, class: 'dishcoin', role: 'button', tabindex: 0, 'aria-label': `Take the ${v} coin back`, 'data-name': `dishcoin:${i}` }, dishG);
-      const hit = Math.max(art.px(64) / (0.74 * K), 86);
-      g.innerHTML = `<rect x="${-hit / 2}" y="${-hit / 2}" width="${hit}" height="${hit}" fill="transparent" pointer-events="all"/>${PR.coin(v, { shade: false })}`;
-      bindPress(g, (e) => {
-        if (!shell.active()) return;
-        // with a coin in her hand (tap, tap), the dish is where it goes, even over the coins already in it
-        if (drag.selected) {
-          const sel = drag.selected;
-          if (doPlace(sel.data.value)) drag.select(null);
-          return;
-        }
-        // coins in the dish overlap a little: the one nearest the finger comes back
-        const at = nearestIndex(dishG, e);
-        const n = coin.take(puzzle, run.st, run.st.dish[at] ?? v);
-        if (n !== run.st) {
-          app.sfx.coinBack();
-          shell.setState(n);
-        }
-      });
+      // the coins in the dish are one thing to touch, the dish: a touch takes back the coin nearest the finger
+      const g = svgEl('g', { transform: `translate(${x} ${y}) scale(${slots ? 0.74 : 0.74})`, class: 'dishcoin', 'aria-hidden': 'true', 'pointer-events': 'none' }, dishG);
+      g.innerHTML = PR.coin(v, { shade: false });
       if (i === arrived) g.animate?.([{ transform: `translate(${x}px, ${y - 46}px) scale(.74)`, opacity: 0.2 }, { transform: `translate(${x}px, ${y + 3}px) scale(.74)`, opacity: 1, offset: 0.7 }, { transform: `translate(${x}px, ${y}px) scale(.74)` }], { duration: 320, easing: 'ease-in' });
     });
+  }
+
+  function takeNearest(e) {
+    if (!shell.active() || drag.selected) return;
+    const st = shell.state();
+    if (!st.dish.length) return;
+    const at = e?.clientX == null ? st.dish.length - 1 : nearestIndex(dishG, e);
+    const n = coin.take(puzzle, st, st.dish[Math.max(0, at)] ?? st.dish.at(-1));
+    if (n !== st) {
+      app.sfx.coinBack();
+      shell.setState(n);
+    }
   }
 
   function drawStrip(st) {

@@ -4,7 +4,7 @@ import * as PR from '../art/props.js';
 import { svgEl } from './stage.js';
 import { bindPress } from '../../../press.js';
 
-export function cabinetFan(svg, { x, y, art, onPick, onClose }) {
+export function cabinetFan(svg, { x, y, art, onPick, onClose, bounds = null }) {
   const g = svgEl('g', { class: 'fan', transform: `translate(${x} ${y})`, visibility: 'hidden' }, svg);
   let open = false;
   const api = {
@@ -26,8 +26,15 @@ export function cabinetFan(svg, { x, y, art, onPick, onClose }) {
         api.close();
         onClose?.();
       });
+      g.setAttribute('transform', `translate(${x} ${y})`);
       g.setAttribute('visibility', 'visible');
       open = true;
+      // the fan is always whole in the window: it slides back inside if the cabinet stands near an edge
+      const win = bounds?.() || { x0: 0, y0: 0, x1: window.innerWidth, y1: window.innerHeight };
+      const r = g.getBoundingClientRect();
+      const dx = Math.max(win.x0 - r.left, 0) - Math.max(r.right - win.x1, 0);
+      const dy = Math.max(win.y0 - r.top, 0) - Math.max(r.bottom - win.y1, 0);
+      if (dx || dy) g.setAttribute('transform', `translate(${x + dx / art.s} ${y + dy / art.s})`);
     },
     close() {
       g.setAttribute('visibility', 'hidden');
