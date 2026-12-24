@@ -162,7 +162,7 @@ function compactLayout(kind, f) {
       const top = f.t;
       const bottom = o.sign.y - GAP;
       const cw = Math.min(220, Math.floor((right - left - 2 * GAP) / 3));
-      const ch = Math.min(Math.round(cw * 1.1), bottom - top);
+      const ch = Math.min(Math.round(cw * 1.1), bottom - top, 200); // short enough to leave the people in view above and below
       const cy = top + Math.round((bottom - top - ch) / 2);
       const x0 = left + Math.round((right - left - (3 * cw + 2 * GAP)) / 2);
       o.choiceA = rect(x0, cy, cw, ch);
