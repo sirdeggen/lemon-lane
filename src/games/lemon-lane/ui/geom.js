@@ -32,7 +32,7 @@ export function purseGeom(w, h, { play = null, coins = 8 } = {}) {
   const hA = Math.max(PURSE_H * k, 44 * k + (rows - 1) * pitchY + 44 * k);
   let x = G.purse[0];
   let y = G.purse[1];
-  if (play) {
+  if (play && (fit.compact || fit.s < 0.8)) {
     const r = toArt(fit, play);
     x = r.x + r.w - wA;
     y = r.y + r.h - hA;

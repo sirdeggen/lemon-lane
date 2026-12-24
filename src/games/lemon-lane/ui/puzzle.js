@@ -218,6 +218,22 @@ export function puzzleView(app, scene, props) {
     app.goTarget(t);
   }
 
+  // a tall phone: the things the story left on the counter stand in a row above the pieces (a phone on its side has a place in each rail)
+  if (lay.play && !lay.giftA && stage.art.s < 0.8 && ['coin', 'mix', 'ledger'].includes(puzzle.kind)) {
+    const ch = save.choices;
+    if ((ch.coin === 'jar' && !ch.coinMended) || (ch.fiddler === 'waited' && !ch.fiddlerPoured)) {
+      const gy = lay.play.y;
+      if (puzzle.kind === 'ledger') {
+        // the tape needs every pixel of height, so the two stand in a column at its right
+        const gx = lay.play.x + lay.play.w - 62;
+        lay.giftRow = [{ x: gx, y: gy, w: 62, h: 62 }, { x: gx, y: gy + 66, w: 62, h: 62 }];
+        lay.play = { ...lay.play, w: lay.play.w - 66 };
+      } else {
+        lay.giftRow = [{ x: lay.play.x, y: gy, w: 62, h: 62 }, { x: lay.play.x + 66, y: gy, w: 62, h: 62 }];
+        lay.play = { ...lay.play, y: gy + 66, h: lay.play.h - 66 };
+      }
+    }
+  }
   const view = KINDS[puzzle.kind](shell, props);
   if (['coin', 'mix', 'ledger'].includes(puzzle.kind)) {
     // where the glass and the jar stand so that they cover nothing: each material has a free corner of the counter
