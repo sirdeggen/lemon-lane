@@ -29,6 +29,7 @@ const ICONS = {
   grownups: `<path d="M8 22L24 9L40 22" ${S}/><path d="M13 20V39H35V20" fill="${P.tile}" stroke="${C}" stroke-width="3.2" stroke-linejoin="round"/><path d="M24 35C16 30 17 24 21 24Q24 24 24 27Q24 24 27 24C31 24 32 30 24 35Z" fill="${P.boug}" stroke="${P.bougDeep}" stroke-width="1.6"/>`,
   check: `<path d="M10 25L20 35L38 13" ${SW(4.4)}/>`,
   ok: `<circle cx="24" cy="24" r="15" fill="${Y}" stroke="${C}" stroke-width="3.2"/><path d="M16 25L22 31L33 17" ${S}/>`,
+  book: `<path d="M24 13Q15 8 6 10V37Q15 35 24 40Q33 35 42 37V10Q33 8 24 13Z" fill="${P.tile}" stroke="${C}" stroke-width="3.2" stroke-linejoin="round"/><path d="M24 13V40" ${S}/><path d="M11 18Q16 17 20 19M11 24Q16 23 20 25" ${SW(2.4)}/><path d="M28 19Q32 17 37 18" ${SW(2.4)}/><circle cx="33" cy="26" r="3" fill="${Y}"/>`,
   look: `<circle cx="22" cy="22" r="12" fill="${P.tile}" stroke="${C}" stroke-width="3.4"/><path d="M31 31L40 40" ${SW(4)}/><path d="M16 22Q22 15 28 22" ${SW(2.6)}/>`,
   brush: `<path d="M34 8L42 16L24 34L16 26Z" fill="${Y}" stroke="${C}" stroke-width="3" stroke-linejoin="round"/><path d="M16 26Q8 28 8 40Q20 40 24 34Z" fill="${P.boug}" stroke="${C}" stroke-width="3" stroke-linejoin="round"/>`,
   fill: `<path d="M10 26L22 10L38 26L26 38Z" fill="${Y}" stroke="${C}" stroke-width="3.2" stroke-linejoin="round"/><path d="M40 30Q44 36 40 40Q36 36 40 30Z" fill="${P.sea}" stroke="${C}" stroke-width="2.4"/>`,
