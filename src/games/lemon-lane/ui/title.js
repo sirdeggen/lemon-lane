@@ -9,6 +9,7 @@ import { continueLabel } from '../flow.js';
 import { L } from '../story.js';
 import { bindPress } from '../../../press.js';
 import * as PR from '../art/props.js';
+import { isCompactLandscape } from './fit.js';
 
 export function signMarkup(w, h, text = 'Lemon Lane') {
   const r = 14;
@@ -44,8 +45,10 @@ export function titleView(app, scene, props) {
   // The name is lettered on the hanging sign
   const sw = land ? 540 : 440;
   const sh = land ? 170 : 150;
-  const sx = land ? 600 : 24;
-  const sy = land ? 205 : 210;
+  // on a phone on its side the name hangs beside Audrey, left of the Sound and Voice rail
+  const compact = isCompactLandscape(w, h);
+  const sx = compact ? 285 : land ? 600 : 24;
+  const sy = compact ? 250 : land ? 205 : 210;
   const signG = svgEl('g', { transform: `translate(${sx} ${sy})` }, stage.front);
   const swing = svgEl('g', { class: 'titleswing', 'aria-label': 'Lemon Lane', role: 'img' }, signG);
   swing.style.transformOrigin = `${sw / 2}px 0px`;

@@ -18,8 +18,9 @@ export function chooserView(app, scene, props) {
   // The two doors of free play are two things standing on the lane in front of the stand: an easel with four painted
   // tiles, and a bench with the brass scale. Each is the whole button; its name hangs under it on a small sign.
   // Audrey stands between them, glad, and Limone sits at her feet.
-  const bw = land ? Math.min(340, Math.floor((w - 330) / 2)) : Math.min(360, Math.floor((w - 56) / 2));
-  const bh = land ? Math.max(180, Math.min(420, h - (lay.home.y + lay.home.h) - 120)) : 310;
+  const compact = !!lay.area; // a phone on its side: the two doors fill the space between the rails
+  const bw = compact ? Math.min(300, Math.floor((lay.area.w - 24) / 2)) : land ? Math.min(340, Math.floor((w - 330) / 2)) : Math.min(360, Math.floor((w - 56) / 2));
+  const bh = compact ? Math.min(lay.area.h, 300) : land ? Math.max(180, Math.min(420, h - (lay.home.y + lay.home.h) - 120)) : 310;
   const easel = (() => {
     const t = [0, 1, 2, 3].map((i) => `<g transform="translate(${52 + (i % 2) * 102} ${34 + Math.floor(i / 2) * 102}) scale(1)">${tileGroup(storyTile(1 + i * 5), 96, { seed: 4 + i })}</g>`).join('');
     return `<svg viewBox="0 0 300 330" width="100%" height="100%" preserveAspectRatio="xMidYMax meet"><ellipse cx="156" cy="304" rx="132" ry="14" fill="${P.shadow}" opacity=".32" style="mix-blend-mode:multiply"/>
@@ -36,11 +37,11 @@ export function chooserView(app, scene, props) {
 <g transform="translate(34 172) scale(.5)">${PR.lemon(1)}</g><g transform="translate(24 176) scale(.46)">${PR.lemon(1, { seed: 3 })}</g>
 <g transform="translate(266 164) scale(.34)">${PR.coin(5)}</g><g transform="translate(266 160) scale(.34)">${PR.coin(2)}</g></svg>`;
   const panels = [{ id: 'studio', name: 'Tile Studio', art: easel }, { id: 'lab', name: 'Stand Lab', art: bench }];
-  const gap = land ? 170 : 16;
+  const gap = compact ? 24 : land ? 170 : 16;
   const total = 2 * bw + gap;
-  const x0 = (w - total) / 2;
+  const x0 = compact ? lay.area.x + (lay.area.w - total) / 2 : (w - total) / 2;
   const top = lay.home.y + lay.home.h + 30;
-  const y0 = land ? Math.max(top + 20, h - bh - 70) : Math.max(top + 20, Math.round(h * 0.45));
+  const y0 = compact ? lay.area.y + (lay.area.h - bh) / 2 : land ? Math.max(top + 20, h - bh - 70) : Math.max(top + 20, Math.round(h * 0.45));
   panels.forEach((p, i) => {
     const b = el('button', 'choice vignette', { type: 'button', 'data-name': `btn:${p.id}`, 'aria-label': p.name });
     const bx = x0 + i * (bw + gap);
@@ -56,7 +57,7 @@ export function chooserView(app, scene, props) {
   });
   // Audrey and Limone between them
   const sc = stage.art.s;
-  const phone = w < 500 && !land;
+  const phone = (w < 500 && !land) || compact;
   const [ax, ay] = stage.art.toArt(w / 2, h - 74);
   const ak = Math.min(1.1, (h * (land ? 0.44 : 0.3)) / 360 / sc);
   if (!phone) placePerson(stage.back, 'audrey', 'glad', { x: ax, y: ay, k: ak, bust: false, light: LIGHTS[0] });

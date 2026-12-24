@@ -159,7 +159,7 @@ export function choiceView(app, scene, props) {
     const last = lines.length ? lines[lines.length - 1][1] : 0;
     scene.scope.later(() => {
       app.syncAmbience();
-      const next = tile(scene.el, { name: 'btn:next', icon: 'next', label: 'Next', rect: lay.sign.x + lay.sign.w + 200 < w ? { x: lay.sign.x + lay.sign.w + 12, y: lay.sign.y + 6, w: 168, h: 84 } : { x: w - 180 - app.ins.right, y: lay.sign.y - 94, w: 168, h: 84 }, primary: true, wide: true, onPress: () => {
+      const next = tile(scene.el, { name: 'btn:next', icon: 'next', label: 'Next', rect: lay.next || (lay.sign.x + lay.sign.w + 200 < w ? { x: lay.sign.x + lay.sign.w + 12, y: lay.sign.y + 6, w: 168, h: 84 } : { x: w - 180 - app.ins.right, y: lay.sign.y - 94, w: 168, h: 84 }), primary: true, wide: true, onPress: () => {
         if (!app.inputReady) return;
         app.sfx.tap();
         app.silence();

@@ -109,19 +109,20 @@ function puzzleLayout(f) {
  * them, the line on the sign board along the bottom, and the middle (`play`) left to the picture and its pieces.
  */
 function compactLayout(kind, f) {
-  const o = bar(f, { lane: kind === 'puzzle', ribbon: kind === 'puzzle' });
+  const o = kind === 'studio' || kind === 'lab' ? {} : bar(f, { lane: kind === 'puzzle', ribbon: kind === 'puzzle' });
   const left = f.l + CTW + GAP;
   const right = f.r - CTW - GAP;
   const signH = 68;
   const board = (l = left, r = right, bottom = f.b) => ({ speaker: rect(f.l, f.b - CTH, CTW, CTH), sign: rect(l, bottom - signH, r - l, signH) });
+  // the lane and its resting scenes keep the whole pavement in view, so their line hangs at the top instead
+  const boardTop = (rows) => ({ speaker: rect(f.l, f.t + rows * (CTH + GAP / 2), CTW, CTH), sign: rect(left, f.t, right - left, signH) });
   switch (kind) {
     case 'title': {
-      // the four doors in a row along the bottom between the rails; the Grown-ups tile at the foot of the left rail
-      const n = 4;
-      const gw = Math.min(176, Math.floor((right - left - (n - 1) * GAP) / n));
-      const x0 = left + (right - left - (n * gw + (n - 1) * GAP)) / 2;
-      for (let i = 0; i < n; i += 1) o[`b${i + 1}`] = rect(x0 + i * (gw + GAP), f.b - MAIN, gw, MAIN);
-      o.grownups = rect(f.l, f.b - CTH, CTW + 56, CTH);
+      // the doors in a block of two rows at the lower right; the Grown-ups tile at the foot of the left rail
+      const bw = Math.min(176, Math.floor((f.w - 2 * (CTW + GAP) - GW - 2 * GAP) / 2));
+      const x1 = f.r - 2 * bw - GAP / 2;
+      for (let i = 0; i < 4; i += 1) o[`b${i + 1}`] = rect(x1 + (i % 2) * (bw + GAP / 2), f.b - 2 * CTH - GAP / 2 + Math.floor(i / 2) * (CTH + GAP / 2) - (i < 2 ? 0 : 0), bw, CTH);
+      o.grownups = rect(f.l, f.b - CTH, GW, CTH);
       return o;
     }
     case 'plate': {
@@ -130,14 +131,87 @@ function compactLayout(kind, f) {
       return o;
     }
     case 'puzzle': {
-      o.undo = rect(f.l, f.b - 2 * CTH - GAP / 2 - 0, CTW, CTH);
-      o.undo = rect(f.l, f.b - 2 * CTH - GAP / 2, CTW, CTH);
       o.tipout = rect(f.l, f.b - 3 * CTH - GAP, CTW, CTH);
+      o.undo = rect(f.l, f.b - 2 * CTH - GAP / 2, CTW, CTH);
       o.primary = rect(f.r - CTW, f.b - 84, CTW, 84);
       o.hint = rect(f.r - CTW, f.b - 84 - GAP / 2 - CTH, CTW, CTH);
       Object.assign(o, board());
       o.play = rect(left, o.barBottom + GAP, right - left, o.sign.y - GAP - (o.barBottom + GAP));
       return o;
+    }
+    case 'rest':
+    case 'confirm': {
+      const n = kind === 'rest' ? 3 : 2;
+      const bw = 168;
+      for (let i = 0; i < n; i += 1) o[`b${i + 1}`] = rect(f.r - bw, f.b - (n - i) * CTH - (n - 1 - i) * (GAP / 2), bw, CTH);
+      Object.assign(o, kind === 'rest' ? boardTop(1) : board(left, o.b1.x - GAP, f.b));
+      return o;
+    }
+    case 'lane': {
+      o.time = rect(f.l, f.t + CTH + GAP / 2, CTW, CTH);
+      o.back = rect(f.r - 130, f.b - CTH, 130, CTH);
+      Object.assign(o, boardTop(2));
+      return o;
+    }
+    case 'choice': {
+      Object.assign(o, board());
+      const top = f.t;
+      const bottom = o.sign.y - GAP;
+      const cw = Math.min(220, Math.floor((right - left - 2 * GAP) / 3));
+      const ch = Math.min(Math.round(cw * 1.1), bottom - top);
+      const cy = top + Math.round((bottom - top - ch) / 2);
+      const x0 = left + Math.round((right - left - (3 * cw + 2 * GAP)) / 2);
+      o.choiceA = rect(x0, cy, cw, ch);
+      o.choiceB = rect(x0 + cw + GAP, cy, cw, ch);
+      o.choiceC = rect(x0 + 2 * (cw + GAP), cy, cw, ch);
+      o.next = rect(f.r - 168, f.b - 84, 168, 84);
+      return o;
+    }
+    case 'chooser': {
+      o.back = rect(f.l, f.t + CTH + GAP / 2, CTW, CTH);
+      o.area = rect(left, f.t, right - left, f.h);
+      return o;
+    }
+    case 'grownups': {
+      o.close = rect(f.r - 168, f.b - CTH, 168, CTH);
+      o.area = rect(left, f.t, right - left, o.close.y - GAP - f.t);
+      return o;
+    }
+    case 'studio': {
+      const o2 = {};
+      // the top row is Home and Back, Sound and Voice; glazes down the left, tools down the right, the board between
+      o2.home = rect(f.l, f.t, CTW, CTH);
+      o2.back = rect(f.l + CTW + GAP / 2, f.t, CTW, CTH);
+      o2.voice = rect(f.r - CTW, f.t, CTW, CTH);
+      o2.sound = rect(f.r - 2 * CTW - GAP / 2, f.t, CTW, CTH);
+      const top = f.t + CTH + GAP;
+      const rowH = Math.floor((f.b - top - 3 * (GAP / 2)) / 4);
+      for (let i = 0; i < 7; i += 1) o2[`glaze${i}`] = rect(f.l + (i % 2) * (CTW + GAP / 2), top + Math.floor(i / 2) * (rowH + GAP / 2), CTW, rowH);
+      for (let i = 0; i < 7; i += 1) o2[`tool${i}`] = rect(f.r - 2 * CTW - GAP / 2 + (i % 2) * (CTW + GAP / 2), top + Math.floor(i / 2) * (rowH + GAP / 2), CTW, rowH);
+      const cl = f.l + 2 * CTW + GAP / 2 + GAP;
+      const cr = f.r - 2 * CTW - GAP / 2 - GAP;
+      const bw2 = Math.floor((cr - cl - GAP / 2) / 2);
+      o2.save = rect(cl, f.b - CTH, bw2, CTH);
+      o2.laying = rect(cl + bw2 + GAP / 2, f.b - CTH, bw2, CTH);
+      o2.strip = rect(cl, f.b - CTH - GAP / 2 - 72, cr - cl, 72);
+      o2.paint = rect(cl, top, cr - cl, o2.strip.y - GAP / 2 - top);
+      return o2;
+    }
+    case 'lab': {
+      const o2 = {};
+      o2.home = rect(f.l, f.t, CTW, CTH);
+      o2.back = rect(f.l + CTW + GAP / 2, f.t, CTW, CTH);
+      o2.voice = rect(f.r - CTW, f.t, CTW, CTH);
+      o2.sound = rect(f.r - 2 * CTW - GAP / 2, f.t, CTW, CTH);
+      const tw = Math.min(150, Math.floor((right - left - GAP) / 2));
+      const cx = f.l + f.w / 2;
+      o2.tabScale = rect(cx - tw - GAP / 2, f.t, tw, CTH);
+      o2.tabJug = rect(cx + GAP / 2, f.t, tw, CTH);
+      o2.save = rect(f.r - 168, f.b - CTH, 168, CTH);
+      o2.more = rect(f.l, f.b - CTH, CTW, CTH);
+      o2.fewer = rect(f.l + CTW + GAP / 2, f.b - CTH, CTW, CTH);
+      o2.paint = rect(f.l, f.t + CTH + GAP / 2, f.w, o2.save.y - GAP / 2 - (f.t + CTH + GAP / 2));
+      return o2;
     }
     default:
       return null;

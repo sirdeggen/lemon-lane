@@ -61,7 +61,7 @@ export function studioView(app, scene, props) {
   sign.speaker.style.display = 'none';
   // the line is shown in a small ribbon above the board instead (the bottom is full of tools)
   const note = el('div', 'label');
-  note.style.cssText = `left:${Math.round(lay.paint.x)}px;top:${Math.round(lay.paint.y - 12)}px;width:${Math.round(lay.paint.w)}px;box-sizing:border-box;text-align:center;font-size:18px;padding:3px 8px;z-index:6;opacity:0;transition:opacity .3s`;
+  note.style.cssText = `left:${Math.round(lay.paint.x)}px;top:${Math.round(lay.save.h < 62 ? Math.max(8, lay.paint.y - 52) : lay.paint.y - 12)}px;width:${Math.round(lay.paint.w)}px;box-sizing:border-box;text-align:center;font-size:18px;padding:3px 8px;z-index:6;opacity:0;transition:opacity .3s`;
   scene.el.append(note);
   const say = (id) => {
     const line = L(id);
@@ -80,18 +80,22 @@ export function studioView(app, scene, props) {
   let preview = null;
   let easel = null;
   const pr = lay.paint;
+  // a phone on its side: the board and its preview share a short space, so its cells are smaller and the thumbs 56 across
+  const small = lay.save.h < 62;
+  const TH = small ? 56 : 72;
 
   function sizes() {
     const z = zoneOf(ways);
     const prevShown = ways !== 1;
     // cells as big as fit, at least what the picture needs; the preview takes the rest of the width
     let c;
-    if (land) c = Math.floor(Math.min(104, pr.h / z.rows, (pr.w - (prevShown ? 300 : 0)) / z.cols));
+    if (small) c = Math.floor(Math.min(pr.h / z.rows, (pr.w - (prevShown ? 130 : 0)) / z.cols));
+    else if (land) c = Math.floor(Math.min(104, pr.h / z.rows, (pr.w - (prevShown ? 300 : 0)) / z.cols));
     else c = Math.floor(Math.min(100, (pr.h - (prevShown ? 170 : 0)) / z.rows, pr.w / z.cols));
-    c = Math.max(48, c);
+    c = Math.max(small ? 16 : 48, c);
     const pw = z.cols * c;
     const ph = z.rows * c;
-    const pv = prevShown ? Math.min(land ? 288 : 160, land ? pr.w - pw - 24 : pr.h - ph - 18) : 0;
+    const pv = prevShown ? (small ? Math.min(150, pr.h, pr.w - pw - 14) : Math.min(land ? 288 : 160, land ? pr.w - pw - 24 : pr.h - ph - 18)) : 0;
     return { z, c, pw, ph, pv };
   }
 
@@ -100,7 +104,8 @@ export function studioView(app, scene, props) {
     cell = c;
     zone = { z, pw, ph };
     const full = mirror(src, ways);
-    const totalW = land ? pw + (pv ? 24 + pv : 0) : Math.max(pw, pv);
+    const gapB = small ? 14 : 24;
+    const totalW = land ? pw + (pv ? gapB + pv : 0) : Math.max(pw, pv);
     const totalH = land ? ph : ph + (pv ? 18 + pv : 0);
     const x0 = pr.x + (pr.w - totalW) / 2;
     const y0 = pr.y + Math.max(0, (pr.h - totalH) / 2);
@@ -132,7 +137,7 @@ export function studioView(app, scene, props) {
     preview?.remove();
     if (pv) {
       preview = el('div', 'tilepreview', { role: 'img', 'aria-label': 'The whole tile, as it will look on the lane' });
-      const px = land ? x0 + pw + 24 : pr.x + (pr.w - pv) / 2;
+      const px = land ? x0 + pw + gapB : pr.x + (pr.w - pv) / 2;
       const py = land ? y0 + (ph - pv) / 2 : y0 + ph + 18;
       preview.style.cssText = `position:absolute;left:${Math.round(px)}px;top:${Math.round(py)}px;width:${pv}px;height:${pv}px;box-shadow:5px 7px 0 rgba(58,58,140,.42)`;
       const half = pv / 2;
@@ -211,7 +216,7 @@ export function studioView(app, scene, props) {
   // ---- palette and tools --------------------------------------------------------------------------------------------
   const swatches = GLAZES.map((g, i) => {
     const b = tile(scene.el, { name: `btn:glaze${i}`, rect: lay[`glaze${i}`], aria: `${g.name} glaze`, onPress: () => { glaze = i; if (tool === 'rub') tool = 'brush'; paintTools(); app.sfx.tap(); } });
-    b.innerHTML = `<svg width="38" height="38" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="${g.hex}" stroke="${P.cobaltDeep}" stroke-width="3"/><circle cx="17" cy="16" r="6" fill="#fff" opacity=".45"/></svg><span class="lab" style="margin-top:2px">${g.name === 'turquoise' ? 'sea' : g.name === 'terracotta' ? 'clay' : g.name}</span>`;
+    b.innerHTML = `<svg width="${lay[`glaze${i}`].h < 76 ? 28 : 38}" height="${lay[`glaze${i}`].h < 76 ? 28 : 38}" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="${g.hex}" stroke="${P.cobaltDeep}" stroke-width="3"/><circle cx="17" cy="16" r="6" fill="#fff" opacity=".45"/></svg><span class="lab" style="margin-top:2px">${g.name === 'turquoise' ? 'sea' : g.name === 'terracotta' ? 'clay' : g.name}</span>`;
     return b;
   });
   const toolDefs = [
@@ -246,7 +251,7 @@ export function studioView(app, scene, props) {
     strip.replaceChildren();
     if (save.free.tiles.length) {
       const nb = el('button', 'thumb', { type: 'button', 'aria-label': 'New tile: a blank board', 'data-name': 'tilebox:new', role: 'listitem' });
-      nb.style.cssText = `flex:none;width:72px;height:72px;position:relative;background:${P.tile};box-shadow:4px 5px 0 rgba(58,58,140,.42);border:3px dashed ${P.cobalt};display:flex;align-items:center;justify-content:center;font:700 44px/1 var(--ui, sans-serif);color:${P.cobalt};${editing === null ? `outline:5px solid ${P.lemonDeep}` : ''}`;
+      nb.style.cssText = `flex:none;width:${TH}px;height:${TH}px;position:relative;background:${P.tile};box-shadow:4px 5px 0 rgba(58,58,140,.42);border:3px dashed ${P.cobalt};display:flex;align-items:center;justify-content:center;font:700 ${small ? 34 : 44}px/1 var(--ui, sans-serif);color:${P.cobalt};${editing === null ? `outline:5px solid ${P.lemonDeep}` : ''}`;
       nb.textContent = '+';
       bindPress(nb, () => {
         if (!app.inputReady) return;
@@ -263,8 +268,8 @@ export function studioView(app, scene, props) {
     }
     save.free.tiles.forEach((t, i) => {
       const b = el('button', 'thumb', { type: 'button', 'aria-label': `Open your tile ${t.name}`, 'data-name': `tilebox:${i}`, role: 'listitem' });
-      b.style.cssText = `flex:none;width:72px;height:72px;position:relative;background:${P.tile};box-shadow:4px 5px 0 rgba(58,58,140,.42);${editing === t.id ? `outline:5px solid ${P.lemonDeep}` : ''}`;
-      b.innerHTML = tileSvg(t.cells, 64, { seed: i + 7 }).replace(/width="64" height="64"/, 'width="72" height="72"');
+      b.style.cssText = `flex:none;width:${TH}px;height:${TH}px;position:relative;background:${P.tile};box-shadow:4px 5px 0 rgba(58,58,140,.42);${editing === t.id ? `outline:5px solid ${P.lemonDeep}` : ''}`;
+      b.innerHTML = tileSvg(t.cells, 64, { seed: i + 7 }).replace(/width="64" height="64"/, `width="${TH}" height="${TH}"`);
       bindPress(b, () => {
         if (!app.inputReady) return;
         if (replacing) {
