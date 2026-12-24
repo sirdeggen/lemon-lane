@@ -13,6 +13,8 @@ import { L } from '../story.js';
 import { boxShadow } from './shadows.js';
 import { chapterOf } from '../puzzles.js';
 import { CAST } from '../../../cast.js';
+import { mixLayout } from './mixgeom.js';
+import { MIN_PX } from './geom.js';
 
 // Layouts in art units. Jug x is the centre; base y is where the glass stands on the counter.
 const LAY = {
@@ -35,7 +37,12 @@ export function jugView(shell, props) {
   const G = GEOM[app.o];
   const art = stage.art;
   const two = d.jugs.length === 2;
-  const lay = LAY[app.o][two ? 'two' : 'one'];
+  const baseLay = LAY[app.o][two ? 'two' : 'one'];
+  // a phone (upright, or on its side): the picture is too small for its own layout, so the pieces are placed in window
+  // pixels inside the free space and handed over in the picture's units
+  const PX = shell.lay.play && art.s < 0.62 ? mixLayout(art, shell.lay.play, two) : null;
+  const lay = PX ? { ...baseLay, jugs: PX.jugs.map((j) => ({ x: j.x, base: j.base })), glasses: PX.glasses } : baseLay;
+  const hitPx = PX ? PX.T : MIN_PX + 2;
   const back = stage.back;
   const front = stage.front;
   const ns = (name, attrs = {}, parent = front) => svgEl(name, attrs, parent);
@@ -83,13 +90,21 @@ export function jugView(shell, props) {
     }
   }
 
+  if (PX) {
+    const put = (node, r) => node.setAttribute('transform', `translate(${r.x} ${r.y}) scale(${r.w / 250})`);
+    put(cardG, PX.cards[0]);
+    if (two && cardG2) put(cardG2, PX.cards[1]);
+  }
+
   // the supply: sprites that are dragged, standing on their things
-  const cx = lay.crate;
-  const bx = lay.bowl;
-  const ex = lay.ewer;
-  const crateG = ns('g', { transform: `translate(${cx[0]} ${cx[1]})` });
-  const bowlG = ns('g', { transform: `translate(${bx[0]} ${bx[1]})` });
-  const ewerG = ns('g', { transform: `translate(${ex[0]} ${ex[1]})` });
+  const sp = PX?.sprites;
+  const cx = PX ? [sp.lemon[0], sp.lemon[1] + 70 * 0.55 - 12] : lay.crate;
+  const bx = PX ? [sp.sugar[0] - 4, sp.sugar[1] + 74 * 0.55 - 12] : lay.bowl;
+  const ex = PX ? [sp.water[0] - 4, sp.water[1] + 62 * 0.55 - 12] : lay.ewer;
+  const ks = PX ? 0.55 : 1;
+  const crateG = ns('g', { transform: `translate(${cx[0]} ${cx[1]}) scale(${ks})` });
+  const bowlG = ns('g', { transform: `translate(${bx[0]} ${bx[1]}) scale(${ks})` });
+  const ewerG = ns('g', { transform: `translate(${ex[0]} ${ex[1]}) scale(${ks})` });
   const supplyLayer = ns('g', { class: 'supply' });
   const drag = createDrag({
     svg: front, art, sfx: app.sfx,
@@ -105,20 +120,23 @@ export function jugView(shell, props) {
   lay.jugs.forEach((jp) => boxShadow(front, chapterOf(puzzle.id)?.n || 2, { x: jp.x, base: jp.base, w: 150, h: 250 }));
   const jugs = lay.jugs.map((jp, i) => {
     const g = ns('g', { transform: `translate(${jp.x} ${jp.base})`, role: 'img', 'aria-label': 'Jug' });
-    const hit = ns('rect', { x: -JUGHALF, y: -270, width: JUGHALF * 2, height: 280, fill: 'transparent', 'pointer-events': 'all', 'data-name': `jug:${i}` }, g);
+    const hr = PX ? { x: PX.jugs[i].hit.x - jp.x, y: PX.jugs[i].hit.y - jp.base, w: PX.jugs[i].hit.w, h: PX.jugs[i].hit.h } : { x: -JUGHALF, y: -270, w: JUGHALF * 2, h: 280 };
+    const hit = ns('rect', { x: hr.x, y: hr.y, width: hr.w, height: hr.h, fill: 'transparent', 'pointer-events': 'all', 'data-name': `jug:${i}` }, g);
     hit.removeAttribute('data-name');
     const art_ = ns('g', {}, g);
     drag.target(hit, { id: `jug:${i}`, accepts: (p) => p.id.startsWith('ing:') });
     hit.setAttribute('data-target', `jug:${i}`);
     return { g, art: art_, hit, shown: { cups: 0 }, base: jp.base, x: jp.x };
   });
-  const trays = lay.tray.map((tp, i) => {
-    const g = ns('g', { transform: `translate(${tp - 152} ${lay.jugs[i].base + 8})` });
+  const trays = lay.jugs.map((jp, i) => {
+    const tp = baseLay.tray[i] ?? jp.x;
+    const g = ns('g', { transform: PX ? 'translate(0 0)' : `translate(${tp - 152} ${lay.jugs[i].base + 8})` });
     return { g };
   });
-  const cups = lay.cup.map((cp, i) => {
+  const cupAt = PX ? PX.cups.map((r) => ({ x: r.x + r.w / 2, y: r.y + r.h - 14 - 0 + 0 })) : lay.cup;
+  const cups = cupAt.map((cp, i) => {
     const g = ns('g', { transform: `translate(${cp.x} ${cp.y})`, 'data-name': `taste:${i}`, role: 'button', tabindex: 0, 'aria-label': two ? `Taste ${CAST[d.jugs[i].taster].name}'s jug` : 'Taste the jug' });
-    const hit = Math.max(art.px(70), 92);
+    const hit = PX ? PX.cups[i].w : Math.max(art.px(70), 92);
     g.innerHTML = `<rect x="${-hit / 2}" y="${-hit + 14}" width="${hit}" height="${hit}" fill="transparent" pointer-events="all"/>${PR.tastingCup(true)}<text x="0" y="-66" text-anchor="middle" font-family="Andika, sans-serif" font-weight="700" font-size="22" fill="${P.cobaltDeep}">Taste</text>`;
     bindPress(g, () => taste(i));
     front.append(g);
@@ -127,7 +145,7 @@ export function jugView(shell, props) {
 
   const spriteAt = (what, x, y, home) => {
     const g = ns('g', { transform: `translate(${x} ${y})`, 'aria-label': `${what}`, class: 'ingpiece' }, supplyLayer);
-    const hit = Math.max(art.px(72), 88);
+    const hit = PX ? art.px(hitPx) : Math.max(art.px(72), 88);
     const inner = what === 'lemon' ? `<g transform="scale(1.1)">${PR.lemon(1.05, { seed: 2 })}</g>` : what === 'sugar' ? PR.spoon() : PR.waterCup();
     g.innerHTML = `<circle class="sel" r="${hit * 0.55}" fill="none" stroke="${P.cobalt}" stroke-width="5" stroke-dasharray="9 6"/><rect x="${-hit / 2}" y="${-hit / 2}" width="${hit}" height="${hit}" fill="transparent" pointer-events="all"/>${inner}`;
     drag.piece(g, { id: `ing:${what}`, home: home || [x, y], clone: true, keep: true, data: { what } });
@@ -144,9 +162,9 @@ export function jugView(shell, props) {
     drag.clear();
     jugs.forEach((j, i) => drag.target(j.hit, { id: `jug:${i}`, accepts: (p) => p.id.startsWith('ing:') }));
     // the sprites ride above their things; an empty one is drawn faint but stays tappable (it wobbles)
-    const lemonSprite = spriteAt('lemon', cx[0], cx[1] - 70);
-    const sugarSprite = spriteAt('sugar', bx[0] + 4, bx[1] - 74);
-    const waterSprite = spriteAt('water', ex[0] + 4, ex[1] - 62);
+    const lemonSprite = PX ? spriteAt('lemon', sp.lemon[0], sp.lemon[1]) : spriteAt('lemon', cx[0], cx[1] - 70);
+    const sugarSprite = PX ? spriteAt('sugar', sp.sugar[0], sp.sugar[1]) : spriteAt('sugar', bx[0] + 4, bx[1] - 74);
+    const waterSprite = PX ? spriteAt('water', sp.water[0], sp.water[1]) : spriteAt('water', ex[0] + 4, ex[1] - 62);
     lemonSprite.style.opacity = rem.L > 0 ? 1 : 0.35;
     sugarSprite.style.opacity = rem.S > 0 ? 1 : 0.35;
     waterSprite.style.opacity = rem.W > 0 ? 1 : 0.35;
@@ -173,9 +191,11 @@ export function jugView(shell, props) {
     t.replaceChildren();
     ['lemon', 'sugar', 'water'].forEach((what, k) => {
       const n = what === 'lemon' ? jug.L : what === 'sugar' ? jug.S : jug.W;
-      const chipG = ns('g', { transform: `translate(${k * 104} 0)`, role: 'button', tabindex: 0, 'aria-label': `Take one ${what === 'water' ? 'cup of water' : what} out of the jug. Now ${n}.`, 'data-name': `chip:${i}:${what}` }, t);
+      const cr = PX?.chips[i][k];
+      const ck = cr ? Math.min(cr.w / 96, cr.h / 76) : 1;
+      const chipG = ns('g', { transform: cr ? `translate(${cr.x} ${cr.y}) scale(${ck})` : `translate(${k * 104} 0)`, role: 'button', tabindex: 0, 'aria-label': `Take one ${what === 'water' ? 'cup of water' : what} out of the jug. Now ${n}.`, 'data-name': `chip:${i}:${what}` }, t);
       chipG.innerHTML = PR.chip(what, n);
-      const hit = ns('rect', { x: 0, y: 0, width: 96, height: Math.max(76, art.px(64)), fill: 'transparent', 'pointer-events': 'all' }, chipG);
+      const hit = ns('rect', { x: 0, y: 0, width: cr ? cr.w / ck : 96, height: cr ? cr.h / ck : Math.max(76, art.px(64)), fill: 'transparent', 'pointer-events': 'all' }, chipG);
       void hit;
       bindPress(chipG, () => {
         if (!shell.active()) return;
