@@ -239,6 +239,27 @@
   font-size: 18px;
   line-height: 1.1;
 }
+.ll .sign.slim {
+  flex-direction: row;
+  gap: 10px;
+  justify-content: flex-start;
+  padding: 4px 14px;
+  border-top-width: 6px;
+}
+.ll .sign.slim::before,
+.ll .sign.slim::after {
+  display: none;
+}
+.ll .sign.slim .plate {
+  position: static;
+  flex: none;
+  align-self: center;
+  font-size: 16px;
+  order: -1;
+}
+.ll .sign.slim .txt {
+  flex: 1;
+}
 .ll .sign.hidden {
   visibility: hidden;
 }

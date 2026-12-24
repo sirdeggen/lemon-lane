@@ -109,7 +109,7 @@ export function signBoard(parent, rects, { onRepeat, w, h }) {
   // a board only a little over 60 high (a phone on its side) has smaller type and a slimmer frame
   const slim = rects.sign.h < 80;
   const base = slim ? 20 : Math.round(26 * fontScale(w, h));
-  if (slim) board.style.padding = '4px 14px';
+  if (slim) board.classList.add('slim');
   board.style.fontSize = `${base}px`;
   bindPress(board, () => onRepeat?.());
   parent.append(board);
