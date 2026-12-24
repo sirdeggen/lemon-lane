@@ -67,7 +67,7 @@ export function labView(app, scene, props) {
     tabs.jug.classList.toggle('sel', which === 'jug');
     inner = which === 'scale' ? scaleLab(app, scene, holder, lay) : jugLab(app, scene, holder, lay, hello);
     // on a phone on its side the jug tab has no free line for the greeting: it is said, not written, until a message needs it
-    if (which === 'jug' && lay.save.x - 12 - (lay.fewer.x + lay.fewer.w + 12) < 170) {
+    if (which === 'jug' && (lay.more.h < 62 || lay.save.x - 12 - (lay.fewer.x + lay.fewer.w + 12) < 170)) {
       hello.style.opacity = '0';
       hello.style.cssText += `;left:${lay.paint.x}px;top:${lay.paint.y + lay.paint.h - 150}px;width:${lay.paint.w}px;box-sizing:border-box;opacity:0`;
     }
