@@ -18,7 +18,7 @@ const COVER = '#7FD6F2';
 // Landscape and portrait boxes: the slate, and where the basket stands.
 const LAY = {
   l: { slate: [44, 142, 790, 450], audrey: [1070, 790], basket: [800, 650], cat: [470, 700] },
-  p: { slate: [30, 440, 840, 410], audrey: [150, 440], basket: [450, 896], cat: [650, 900] },
+  p: { slate: [30, 428, 840, 432], audrey: [150, 440], basket: [450, 896], cat: [650, 900] },
 };
 
 /** A wooden chalkboard frame: four mitred boards with a lit upper edge and a dark lower one, `t` wide, inside the box. */
@@ -291,7 +291,7 @@ export function boardView(shell, props) {
           const a = sg.pos[b * 5] - 18;
           const z = sg.pos[Math.min(count - 1, b * 5 + 4)] + 24;
           const wide = Math.max(z - a, art.px(70));
-          const hit = ns('rect', { x: a, y: y - rowH / 2 + 3, width: wide, height: rowH - 6, rx: 14, fill: 'transparent', 'pointer-events': 'all', role: 'button', tabindex: 0, 'aria-label': `Fill the glasses up to ${Math.min(count, (b + 1) * 5)}`, 'data-name': `bundle:${r.id}:${b}`, class: 'bundle' }, g);
+          const hit = ns('rect', { x: a, y: y - rowH / 2 + 2, width: wide, height: rowH - 4, rx: 14, fill: 'transparent', 'pointer-events': 'all', role: 'button', tabindex: 0, 'aria-label': `Fill the glasses up to ${Math.min(count, (b + 1) * 5)}`, 'data-name': `bundle:${r.id}:${b}`, class: 'bundle' }, g);
           bindPress(hit, () => {
             if (!shell.active() || drag.selected) return;
             fillTo(r.id, Math.min(count, (b + 1) * 5));
@@ -299,11 +299,11 @@ export function boardView(shell, props) {
         }
       }
       if (d.mode === 'build') {
-        const lab = ns('rect', { x: sx + 36, y: y - rowH / 2 + 4, width: 112, height: rowH - 8, fill: 'transparent', 'pointer-events': 'all', role: 'button', tabindex: 0, 'aria-label': `Choose ${r.label} as the answer`, 'data-name': `label:${r.id}` }, g);
+        const lab = ns('rect', { x: sx + 36, y: y - rowH / 2 + 2, width: 112, height: rowH - 4, fill: 'transparent', 'pointer-events': 'all', role: 'button', tabindex: 0, 'aria-label': `Choose ${r.label} as the answer`, 'data-name': `label:${r.id}` }, g);
         bindPress(lab, () => { if (shell.active()) rowTap(r.id); });
       }
       // the lane: a hit area, dotted circles where nothing is yet, and the tokens
-      const lane = ns('rect', { x: laneX - 10, y: y - rowH / 2 + 6, width: laneW + 20, height: rowH - 12, rx: 14, fill: 'transparent', 'pointer-events': 'all', 'data-target': `row:${r.id}`, 'data-name': `row:${r.id}`, class: 'lane', role: 'button', 'aria-label': `${r.label} row` }, g);
+      const lane = ns('rect', { x: laneX - 10, y: y - rowH / 2 + 2, width: laneW + 20, height: rowH - 4, rx: 14, fill: 'transparent', 'pointer-events': 'all', 'data-target': `row:${r.id}`, 'data-name': `row:${r.id}`, class: 'lane', role: 'button', 'aria-label': `${r.label} row` }, g);
       rowNodes[r.id] = lane;
       if (mine) drag.target(lane, { id: `row:${r.id}`, accepts: (p) => p.id.startsWith('src:') });
       if (!mine) {

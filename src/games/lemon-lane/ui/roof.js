@@ -64,7 +64,7 @@ export function roofView(shell, props) {
   const A = { ...LAY[app.o] };
   const land = app.o === 'l';
   // a phone (upright, or on its side) or any window the picture is shown small in: the pieces are placed in window pixels
-  const PXR = shell.lay.play && art.s < 0.8 ? roofLayout(art, shell.lay.play) : null;
+  const PXR = shell.lay.play && (art.s < 0.8 || (app.o === 'p' && art.s < 0.9)) ? roofLayout(art, shell.lay.play) : null;
   const kt = PXR ? Math.min(1.5, (PXR.b.T - 6) / (76 * art.s)) : 1;
   const ctr = (r) => [r.x + r.w / 2, r.y + r.h / 2];
   if (PXR) A.table = [PXR.table.x, PXR.table.y, PXR.table.w, PXR.table.h];

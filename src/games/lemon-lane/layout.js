@@ -164,7 +164,7 @@ function compactLayout(kind, f) {
       o.choiceA = rect(x0, cy, cw, ch);
       o.choiceB = rect(x0 + cw + GAP, cy, cw, ch);
       o.choiceC = rect(x0 + 2 * (cw + GAP), cy, cw, ch);
-      o.next = rect(f.r - 168, f.b - 84, 168, 84);
+      o.next = rect(f.r - CTW, f.b - 84, CTW, 84);
       return o;
     }
     case 'chooser': {

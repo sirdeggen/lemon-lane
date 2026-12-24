@@ -49,18 +49,19 @@ export function ledgerView(shell, props) {
   const tw = PXL ? 322 : land ? 322 : 410;
   const rowH = PXL ? ROW : land ? ROW : 76;
   // the sales on a small window: where each stands, in window pixels (two columns, or one on a tall window)
+  const wideCells = (two) => two;
   const cellsPx = (() => {
     if (!PXL) return null;
     const P = shell.lay.play;
     const two = P.w / P.h > 1.5;
     const gap = 4;
-    const ch = 58;
-    const kc = Math.min(((two ? (P.w - gap) / 2 : P.w) / (tw * art.s)), 1.9);
-    const cw = Math.round(tw * kc * art.s);
     const cols = two ? 2 : 1;
-    const x0 = P.x + (P.w - (cols * cw + (cols - 1) * gap)) / 2;
     const rows = Math.ceil(6 / cols);
-    const rh = Math.max(ch, Math.min(66, Math.floor((P.h - 40) / rows)));
+    const rh = Math.max(wideCells(two) ? 58 : 62, Math.min(72, Math.floor((P.h - 40) / rows)));
+    // a row is as high as its cell and no wider than the room: so no two rows share a touch
+    const kc = Math.min((two ? (P.w - gap) / 2 : P.w) / (tw * art.s), rh / ((ROW - 2) * art.s));
+    const cw = Math.round(tw * kc * art.s);
+    const x0 = P.x + (P.w - (cols * cw + (cols - 1) * gap)) / 2;
     const y0 = P.y + 2;
     return { kc, cw, rh, cells: Array.from({ length: 6 }, (_, i) => ({ x: Math.round(x0 + (i % cols) * (cw + gap)), y: y0 + Math.floor(i / cols) * rh, w: cw, h: rh })), totals: { x: P.x, y: y0 + rows * rh + 4, w: P.w, h: 30 } };
   })();
@@ -223,7 +224,7 @@ ${sealed ? `<g transform="translate(${tw - 30} ${rowH / 2 - 3})"><circle r="20" 
     const till = d.lines.reduce((s, l) => s + l.paid - l.coins.reduce((a, c) => a + c, 0), 0);
     const ty2 = 12 + 6 * rowH + 6;
     const [tpx, tpy] = cellsPx ? art.toArt(cellsPx.totals.x, cellsPx.totals.y) : [0, ty2];
-    const t = ns('g', { transform: cellsPx ? `translate(${tpx} ${tpy}) scale(${cellsPx.kc * 0.9})` : `translate(0 ${ty2})`, 'pointer-events': 'none' }, rowsG);
+    const t = ns('g', { transform: cellsPx ? `translate(${tpx} ${tpy}) scale(${cellsPx.kc * 0.9})` : `translate(0 ${ty2})`, 'pointer-events': 'none', display: cellsPx && cellsPx.totals.y + cellsPx.totals.h > shell.lay.play.y + shell.lay.play.h ? 'none' : null }, rowsG);
     t.innerHTML = `${PXL ? `<rect x="4" y="-6" width="${tw - 8}" height="46" rx="8" fill="#F7F1DC"/>` : ''}<path d="M10 0H${tw - 10}" stroke="${P.cobaltDeep}" stroke-width="3"/><text x="22" y="34" font-family="Andika, sans-serif" font-weight="700" font-size="30" fill="${P.cobaltDeep}">sales ${tot}</text><text x="${tw / 2 + 12}" y="34" font-family="Andika, sans-serif" font-weight="700" font-size="30" fill="${P.cobaltDeep}">till ${till}</text>`;
   }
 
