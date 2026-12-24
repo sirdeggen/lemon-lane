@@ -54,7 +54,7 @@ export function roofPx(P) {
 
 /** The overlay of Rosa's book: three page buttons down the left, the history table to the right, a way to close it. */
 export function bookPx(P) {
-  const T = 58;
+  const T = P.w / P.h > 1.5 ? 58 : 62;
   const pad = 8;
   const pages = [0, 1, 2].map((i) => ({ x: P.x + pad, y: P.y + pad + i * (T + 4), w: Math.min(190, Math.floor(P.w * 0.42)), h: T }));
   const closeW = 96;

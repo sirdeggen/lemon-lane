@@ -136,7 +136,7 @@ function compactLayout(kind, f) {
       o.primary = rect(f.r - CTW, f.b - 84, CTW, 84);
       o.hint = rect(f.r - CTW, f.b - 84 - GAP / 2 - CTH, CTW, CTH);
       Object.assign(o, board());
-      o.play = rect(left, o.barBottom + GAP, right - left, o.sign.y - GAP - (o.barBottom + GAP));
+      o.play = rect(left, o.barBottom + 4, right - left, o.sign.y - 4 - (o.barBottom + 4));
       return o;
     }
     case 'rest':

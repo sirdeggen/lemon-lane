@@ -13,6 +13,8 @@ import { bindPress } from '../../../press.js';
 import { scaleShadow } from './shadows.js';
 import { CAST, SKIN } from '../../../cast.js';
 import { L } from '../story.js';
+import { purseGeom, MIN_PX } from './geom.js';
+import { toArt } from './geom.js';
 
 const BEAM = 176;
 const ROW = 78;
@@ -30,7 +32,10 @@ export function ledgerView(shell, props) {
   const land = app.o === 'l';
   const G = GEOM[app.o];
   const art = stage.art;
-  const K = land ? G.scaleK : 0.7;
+  // a phone (upright, or on its side) or any window the picture is shown small in: the tape is a grid of sales to choose
+  // from, and a chosen sale opens as the scale with its stamps and the till; "Sales" goes back to the tape
+  const PXL = !!shell.lay.play && art.s < 0.8;
+  const K = PXL ? (land ? 0.8 : 0.86) : land ? G.scaleK : 0.7;
   const front = stage.front;
   const back = stage.back;
   const ns = (name, attrs = {}, parent = front) => svgEl(name, attrs, parent);
@@ -41,11 +46,27 @@ export function ledgerView(shell, props) {
   const tx = land ? 26 : 20;
   // the paper hangs below the sign and the buttons at the top, whatever the screen
   const ty = Math.round(art.toArt(0, shell.lay.barBottom + 18)[1]);
-  const tw = land ? 322 : 410;
-  const rowH = land ? ROW : 76;
-  const tape = ns('g', { transform: `translate(${tx} ${ty})`, class: 'tape' });
+  const tw = PXL ? 322 : land ? 322 : 410;
+  const rowH = PXL ? ROW : land ? ROW : 76;
+  // the sales on a small window: where each stands, in window pixels (two columns, or one on a tall window)
+  const cellsPx = (() => {
+    if (!PXL) return null;
+    const P = shell.lay.play;
+    const two = P.w / P.h > 1.5;
+    const gap = 4;
+    const ch = 58;
+    const kc = Math.min(((two ? (P.w - gap) / 2 : P.w) / (tw * art.s)), 1.9);
+    const cw = Math.round(tw * kc * art.s);
+    const cols = two ? 2 : 1;
+    const x0 = P.x + (P.w - (cols * cw + (cols - 1) * gap)) / 2;
+    const rows = Math.ceil(6 / cols);
+    const rh = Math.max(ch, Math.min(66, Math.floor((P.h - 40) / rows)));
+    const y0 = P.y + 2;
+    return { kc, cw, rh, cells: Array.from({ length: 6 }, (_, i) => ({ x: Math.round(x0 + (i % cols) * (cw + gap)), y: y0 + Math.floor(i / cols) * rh, w: cw, h: rh })), totals: { x: P.x, y: y0 + rows * rh + 4, w: P.w, h: 30 } };
+  })();
+  const tape = ns('g', { transform: PXL ? 'translate(0 0)' : `translate(${tx} ${ty})`, class: 'tape' });
   const tapeBack = ns('g', {}, tape);
-  tapeBack.innerHTML = `<circle cx="${tw / 2}" cy="-2" r="7" fill="${P.lemonDeep}"/><circle cx="${tw / 2 - 2}" cy="-4" r="3" fill="${P.lemonLight}"/><rect x="6" y="8" width="${tw}" height="${rowH * 6 + 84}" fill="${P.shadow}" opacity="0.32" style="mix-blend-mode:multiply"/><rect width="${tw}" height="${rowH * 6 + 84}" fill="#F7F1DC"/><path d="M0 0H${tw}" stroke="${P.cobalt}" stroke-width="6"/>`;
+  if (!PXL) tapeBack.innerHTML = `<circle cx="${tw / 2}" cy="-2" r="7" fill="${P.lemonDeep}"/><circle cx="${tw / 2 - 2}" cy="-4" r="3" fill="${P.lemonLight}"/><rect x="6" y="8" width="${tw}" height="${rowH * 6 + 84}" fill="${P.shadow}" opacity="0.32" style="mix-blend-mode:multiply"/><rect width="${tw}" height="${rowH * 6 + 84}" fill="#F7F1DC"/><path d="M0 0H${tw}" stroke="${P.cobalt}" stroke-width="6"/>`;
   const rowsG = ns('g', {}, tape);
   let selected = -1;
   const drag = createDrag({
@@ -55,13 +76,21 @@ export function ledgerView(shell, props) {
       return mend(piece.data.value, 1);
     },
     onTap: () => shell.active(),
+    onTargetTap: (t, e) => {
+      if (t.id !== 'dish' || !shell.active() || selected < 0 || drag.selected) return;
+      const have = shell.state().coins[selected] || [];
+      if (!have.length) return;
+      const at = e?.clientX == null ? have.length - 1 : nearestIndex(dishG, e);
+      mend(have[Math.max(0, at)] ?? have.at(-1), -1);
+    },
   });
 
   // ---- the scale ----------------------------------------------------------------------------
   // the tape takes the left of the picture, so the scale and the till shift away from it
-  const px = land ? G.pivot[0] + 50 : 640;
-  const py = land ? G.pivot[1] : 700;
-  const purseAt = land ? [G.purse[0] - 56, G.purse[1] + 52] : [30, 800];
+  const px = PXL ? G.pivot[0] : land ? G.pivot[0] + 50 : 640;
+  const py = PXL ? G.pivot[1] : land ? G.pivot[1] : 700;
+  const PGL = PXL ? purseGeom(app.w, app.h, { play: shell.lay.play, coins: 10 }) : null;
+  const purseAt = PGL ? [PGL.x, PGL.y] : land ? [G.purse[0] - 56, G.purse[1] + 52] : [30, 800];
   // a warm lamp over the counter: a pool of light on the tiles and the scale, and the lamp itself on its cord
   const lampX = px + (land ? 250 : 150);
   const lampY = land ? 188 : 250;
@@ -71,7 +100,7 @@ export function ledgerView(shell, props) {
 <circle cx="${lampX}" cy="${lampY}" r="120" fill="url(#lampHalo)" style="mix-blend-mode:screen"/>
 <path d="M${lampX} ${Math.round(art.toArt(0, shell.lay.barBottom + 6)[1])}V${lampY - 40}" stroke="#2B2468" stroke-width="4"/>
 <path d="M${lampX - 24} ${lampY - 28}L${lampX + 24} ${lampY - 28}L${lampX + 34} ${lampY + 8}L${lampX - 34} ${lampY + 8}Z" fill="${P.lemonDeep}"/><path d="M${lampX - 28} ${lampY + 6}H${lampX + 28}V${lampY + 34}Q${lampX} ${lampY + 44} ${lampX - 28} ${lampY + 34}Z" fill="#FFE9A0" stroke="${P.lemonDeep}" stroke-width="4"/><path d="M${lampX - 12} ${lampY + 10}Q${lampX} ${lampY + 30} ${lampX + 12} ${lampY + 10}" stroke="#FF9B3E" stroke-width="5" fill="none"/>`;
-  scaleShadow(front, 5, { px, py, K, beam: BEAM, ground: py + (G.pillar - 4) * K });
+  if (!PXL) scaleShadow(front, 5, { px, py, K, beam: BEAM, ground: py + (G.pillar - 4) * K });
   const baseG = ns('g', { transform: `translate(${px} ${py}) scale(${K})` });
   baseG.innerHTML = PR.scaleBase(G.pillar);
   const beamG = ns('g', {});
@@ -83,7 +112,11 @@ export function ledgerView(shell, props) {
   const goodsG = ns('g', {}, panL);
   const dishG = ns('g', {}, panL);
   const paidG = ns('g', { transform: 'translate(0 96) scale(1.2)' }, panR);
-  const dishHit = ns('rect', { x: -112, y: 52, width: 224, height: 110, fill: 'transparent', 'pointer-events': 'all', rx: 20, 'data-target': 'dish' }, panL);
+  const dishH = Math.max(110, (MIN_PX + 2) / (K * art.s));
+  const dishHit = ns('rect', { x: -112, y: 107 - dishH / 2, width: 224, height: dishH, fill: 'transparent', 'pointer-events': 'all', rx: 20, 'data-target': 'dish' }, panL);
+  dishHit.setAttribute('role', 'button');
+  dishHit.setAttribute('tabindex', '0');
+  dishHit.setAttribute('aria-label', 'The dish: put a coin in it, or touch it to take a coin back');
   drag.target(dishHit, { id: 'dish', accepts: (p) => p.id.startsWith('coin:') });
   panL.prepend(dishHit); // under the coins, so giving one back still works
   const spring = { a: 0, v: 0, target: 0 };
@@ -121,14 +154,35 @@ export function ledgerView(shell, props) {
   drawBeam();
   // the scale rests empty and level until she has judged a sale; the stamps stand beside it
   // ---- the till -----------------------------------------------------------------------------------------------
-  const purseG = ns('g', { transform: `translate(${purseAt[0]} ${purseAt[1]})` });
+  const purseG = ns('g', { transform: `translate(${purseAt[0]} ${purseAt[1]}) scale(${PGL ? PGL.k : 1})` });
   purseG.innerHTML = PR.purse({ till: true, label: 'Till' });
   const coinLayer = ns('g', {});
 
   // ---- stamps (they stand under the pans) -------------------------------------------------------------------------------
   const [cx, cy] = art.toClient(px, py + 218 * K);
-  const stampOk = tile(scene.el, { name: 'stamp:ok', icon: 'ok', label: L('ledger.ok').text, rect: { x: Math.round(cx - 128), y: Math.round(cy - 50), w: 116, h: 100 }, primary: true, onPress: () => stamp('ok') });
-  const stampNo = tile(scene.el, { name: 'stamp:no', icon: 'look', label: L('ledger.no').text, rect: { x: Math.round(cx + 12), y: Math.round(cy - 50), w: 116, h: 100 }, onPress: () => stamp('no') });
+  let okRect = { x: Math.round(cx - 128), y: Math.round(cy - 50), w: 116, h: 100 };
+  let noRect = { x: Math.round(cx + 12), y: Math.round(cy - 50), w: 116, h: 100 };
+  let backRect = null;
+  if (PXL) {
+    // a chosen sale: "Sales" goes back to the tape; the two stamps stand at the lower left (or above the till on a tall window)
+    const Pl = shell.lay.play;
+    const tillTop = art.oy + PGL.y * art.s;
+    const wideP = Pl.w / Pl.h > 1.5;
+    const sw = 84;
+    const sh = wideP ? 56 : 60;
+    if (wideP) {
+      okRect = { x: Pl.x, y: Pl.y + Pl.h - 2 * sh - 6, w: sw, h: sh };
+      noRect = { x: Pl.x, y: Pl.y + Pl.h - sh, w: sw, h: sh };
+    } else {
+      // upright: Sales and the two stamps in a row along the top, the scale under them, the till at the foot
+      okRect = { x: Pl.x + 74, y: Pl.y, w: Math.floor((Pl.w - 74 - 6) / 2), h: sh };
+      noRect = { x: okRect.x + okRect.w + 6, y: Pl.y, w: okRect.w, h: sh };
+    }
+    backRect = { x: Pl.x, y: Pl.y, w: wideP ? sw : 70, h: sh };
+  }
+  const stampOk = tile(scene.el, { name: 'stamp:ok', icon: 'ok', label: L('ledger.ok').text, rect: okRect, primary: true, onPress: () => stamp('ok') });
+  const stampNo = tile(scene.el, { name: 'stamp:no', icon: 'look', label: L('ledger.no').text, rect: noRect, onPress: () => stamp('no') });
+  const backTile = backRect ? tile(scene.el, { name: 'btn:sales', icon: 'back', label: 'Sales', rect: backRect, aria: 'Back to the sales on the tape', onPress: () => { if (!shell.active()) return; app.sfx.page(); selected = -1; drawAll(shell.state()); } }) : null;
   stampOk.style.display = 'none';
   stampNo.style.display = 'none';
 
@@ -148,26 +202,29 @@ export function ledgerView(shell, props) {
     rowsG.replaceChildren();
     d.lines.forEach((l, i) => {
       const y = 12 + i * rowH;
-      const g = ns('g', { transform: `translate(0 ${y})`, role: 'button', tabindex: 0, 'aria-label': `Sale ${i + 1}`, 'data-name': `line:${i}`, class: i === selected ? 'sel' : '' }, rowsG);
+      const cp = cellsPx?.cells[i];
+      const [cxA, cyA] = cp ? art.toArt(cp.x, cp.y) : [0, 0];
+      const g = ns('g', { transform: cp ? `translate(${cxA} ${cyA}) scale(${cellsPx.kc})` : `translate(0 ${y})`, role: 'button', tabindex: 0, 'aria-label': `Sale ${i + 1}`, 'data-name': `line:${i}`, class: i === selected ? 'sel' : '' }, rowsG);
       const sealed = ledger.sealed(puzzle, st, i);
       const stamped = st.stamps[i];
-      const hit = Math.max(art.px(64), rowH - 4);
-      g.innerHTML = `<rect x="4" y="0" width="${tw - 8}" height="${rowH - 6}" rx="8" fill="${i === selected ? '#FFF6C4' : 'transparent'}" stroke="${i === selected ? P.lemonDeep : '#D9CBA3'}" stroke-width="${i === selected ? 4 : 2}" pointer-events="all"/>
+      const hit = PXL ? rowH - 2 : Math.max(art.px(64), rowH - 4);
+      g.innerHTML = `<rect x="4" y="0" width="${tw - 8}" height="${PXL ? rowH - 2 : rowH - 6}" rx="8" fill="${i === selected ? '#FFF6C4' : PXL ? '#F7F1DC' : 'transparent'}" stroke="${i === selected ? P.lemonDeep : '#D9CBA3'}" stroke-width="${i === selected ? 4 : 2}" pointer-events="all"/>
 <g transform="translate(34 ${rowH / 2 - 3})">${face(l.who)}</g>
 ${l.goods.map((gd, k) => `<g transform="translate(${86 + k * 40} ${rowH / 2 + 2}) scale(.7)">${PR.goods(gd)}</g>`).join('')}
 <text x="${tw * 0.36 + 28}" y="${rowH / 2 + 8}" font-family="Andika, sans-serif" font-weight="700" font-size="26" fill="${P.cobaltDeep}">${l.price}</text>
 <g transform="translate(${tw * 0.36 + 82} ${rowH / 2 - 3}) scale(.42)">${PR.coin(l.paid, { shade: false })}</g>
 ${st.coins[i].map((c, k) => `<g transform="translate(${tw * 0.36 + 122 + k * 26} ${rowH / 2 - 3}) scale(.3)">${PR.coin(c, { shade: false })}</g>`).join('')}
 ${sealed ? `<g transform="translate(${tw - 30} ${rowH / 2 - 3})"><circle r="20" fill="${P.lemon}" stroke="${P.cobaltDeep}" stroke-width="3"/><path d="M-9 1L-3 8L10 -8" stroke="${P.cobaltDeep}" stroke-width="4.4" fill="none" stroke-linecap="round"/></g>` : stamped ? `<g transform="translate(${tw - 30} ${rowH / 2 - 3})"><circle r="20" fill="none" stroke="${P.cobalt}" stroke-width="4" stroke-dasharray="6 4"/></g>` : ''}
-<rect x="0" y="0" width="${tw}" height="${Math.max(rowH - 6, hit)}" fill="transparent" pointer-events="all"/>`;
+<rect x="0" y="0" width="${tw}" height="${PXL ? rowH - 2 : Math.max(rowH - 6, hit)}" fill="transparent" pointer-events="all"/>`;
       bindPress(g, () => select(i));
     });
     // the two totals, which agree
     const tot = d.lines.reduce((s, l) => s + l.price, 0);
     const till = d.lines.reduce((s, l) => s + l.paid - l.coins.reduce((a, c) => a + c, 0), 0);
     const ty2 = 12 + 6 * rowH + 6;
-    const t = ns('g', { transform: `translate(0 ${ty2})`, 'pointer-events': 'none' }, rowsG);
-    t.innerHTML = `<path d="M10 0H${tw - 10}" stroke="${P.cobaltDeep}" stroke-width="3"/><text x="22" y="34" font-family="Andika, sans-serif" font-weight="700" font-size="30" fill="${P.cobaltDeep}">sales ${tot}</text><text x="${tw / 2 + 12}" y="34" font-family="Andika, sans-serif" font-weight="700" font-size="30" fill="${P.cobaltDeep}">till ${till}</text>`;
+    const [tpx, tpy] = cellsPx ? art.toArt(cellsPx.totals.x, cellsPx.totals.y) : [0, ty2];
+    const t = ns('g', { transform: cellsPx ? `translate(${tpx} ${tpy}) scale(${cellsPx.kc * 0.9})` : `translate(0 ${ty2})`, 'pointer-events': 'none' }, rowsG);
+    t.innerHTML = `${PXL ? `<rect x="4" y="-6" width="${tw - 8}" height="46" rx="8" fill="#F7F1DC"/>` : ''}<path d="M10 0H${tw - 10}" stroke="${P.cobaltDeep}" stroke-width="3"/><text x="22" y="34" font-family="Andika, sans-serif" font-weight="700" font-size="30" fill="${P.cobaltDeep}">sales ${tot}</text><text x="${tw / 2 + 12}" y="34" font-family="Andika, sans-serif" font-weight="700" font-size="30" fill="${P.cobaltDeep}">till ${till}</text>`;
   }
 
   function select(i) {
@@ -203,19 +260,9 @@ ${sealed ? `<g transform="translate(${tw - 30} ${rowH / 2 - 3})"><circle r="20" 
     paidG.innerHTML = PR.coin(l.paid);
     st.coins[selected].forEach((c, k) => {
       const pos = [[44, 104], [70, 100], [44, 80], [70, 78], [58, 60], [32, 62]][k] || [56, 70];
-      const g = ns('g', { transform: `translate(${pos[0]} ${pos[1]}) scale(.62)`, role: 'button', tabindex: 0, 'aria-label': `Give the ${c} coin back`, 'data-name': `dishcoin:${k}`, class: 'dishcoin' }, dishG);
-      const hit = Math.max(art.px(64) / (0.62 * K), 100);
-      g.innerHTML = `<rect x="${-hit / 2}" y="${-hit / 2}" width="${hit}" height="${hit}" fill="transparent" pointer-events="all"/>${PR.coin(c, { shade: false })}`;
-      bindPress(g, (e) => {
-        if (!shell.active()) return;
-        if (drag.selected) {
-          const sel = drag.selected;
-          if (mend(sel.data.value, 1)) drag.select(null);
-          return;
-        }
-        const at = nearestIndex(dishG, e);
-        mend(shell.state().coins[selected][at] ?? c, -1);
-      });
+      // the coins in the dish are one thing to touch, the dish: a touch takes back the coin nearest the finger
+      const g = ns('g', { transform: `translate(${pos[0]} ${pos[1]}) scale(.62)`, class: 'dishcoin', 'aria-hidden': 'true', 'pointer-events': 'none' }, dishG);
+      g.innerHTML = PR.coin(c, { shade: false });
     });
     const diff = ledger.lineDiff(puzzle, st, selected);
     const target = diff === 0 ? 0 : -Math.max(-14, Math.min(14, diff * 3.5));
@@ -229,11 +276,11 @@ ${sealed ? `<g transform="translate(${tw - 30} ${rowH / 2 - 3})"><circle r="20" 
     const list = [];
     for (const v of [1, 2, 5, 10]) for (let i = 0; i < st.till[v]; i += 1) list.push({ v, i });
     list.forEach((c, n) => {
-      const x = purseAt[0] + 44 + (n % 5) * 76;
-      const y = purseAt[1] + 44 + Math.floor(n / 5) * 72;
+      const x = PGL ? purseAt[0] + 44 * PGL.k + (n % 5) * PGL.pitchX : purseAt[0] + 44 + (n % 5) * 76;
+      const y = PGL ? purseAt[1] + 44 * PGL.k + Math.floor(n / 5) * PGL.pitchY : purseAt[1] + 44 + Math.floor(n / 5) * 72;
       const g = ns('g', { transform: `translate(${x} ${y})`, 'aria-label': `${c.v} coin in the till`, class: 'coinpiece' }, coinLayer);
-      const hit = Math.max(art.px(64), 70);
-      g.innerHTML = `<circle class="sel" r="${COIN[c.v].r + 9}" fill="none" stroke="${P.cobalt}" stroke-width="5" stroke-dasharray="9 6"/><rect x="${-hit / 2}" y="${-hit / 2}" width="${hit}" height="${hit}" fill="transparent" pointer-events="all"/>${PR.coin(c.v)}`;
+      const hit = PGL ? art.px(MIN_PX + 2) : Math.max(art.px(64), 70);
+      g.innerHTML = `<rect x="${-hit / 2}" y="${-hit / 2}" width="${hit}" height="${hit}" fill="transparent" pointer-events="all"/><g transform="scale(${PGL ? PGL.k : 1})"><circle class="sel" r="${COIN[c.v].r + 9}" fill="none" stroke="${P.cobalt}" stroke-width="5" stroke-dasharray="9 6"/>${PR.coin(c.v)}</g>`;
       drag.piece(g, { id: `coin:${c.v}:${c.i}`, home: [x, y], data: { value: c.v } });
     });
   }
@@ -253,6 +300,13 @@ ${sealed ? `<g transform="translate(${tw - 30} ${rowH / 2 - 3})"><circle r="20" 
     drawRows(st);
     drawScale(st);
     drawTill(st);
+    if (PXL) {
+      // the tape, or the chosen sale with its scale, stamps and till: never both on a small window
+      const detail = selected >= 0;
+      tape.style.display = detail ? 'none' : '';
+      for (const n of [baseG, beamG, panL, panR, purseG, coinLayer]) n.style.display = detail ? '' : 'none';
+      backTile.style.display = detail ? 'flex' : 'none';
+    }
   }
 
   let wasSolved = false;
@@ -289,7 +343,7 @@ ${sealed ? `<g transform="translate(${tw - 30} ${rowH / 2 - 3})"><circle r="20" 
       return;
     }
     if (step.do === 'coin') {
-      node = step.delta > 0 ? coinLayer.querySelector(`[data-piece^="coin:${step.coin}:"]`) : dishG.querySelector('[data-name^="dishcoin"]');
+      node = step.delta > 0 ? coinLayer.querySelector(`[data-piece^="coin:${step.coin}:"]`) : dishG.querySelector('.dishcoin');
       if (step.line !== selected) select(step.line);
     }
     if (node) {
